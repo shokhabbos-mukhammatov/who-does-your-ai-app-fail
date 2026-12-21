@@ -80,7 +80,9 @@
 
     var h1 = $("finding");
     var lo = items[0], hi = items.reduce(function (m, it) { return it.failExact > m.failExact ? it : m; }, items[0]);
-    h1.textContent = "Your AI app fails " + hi.lang + " speakers " + hi.fail + "% of the time.";
+    h1.textContent = "Your AI app fails " + hi.lang + " speakers ";
+    var pct = document.createElement("span"); pct.className = "finding-num"; pct.textContent = hi.fail + "%";
+    h1.append(pct, " of the time.");
 
     // One dot per person; wrong answers first so each cluster reads as a share.
     var svgNS = "http://www.w3.org/2000/svg", COLS = 40, STEP = 10, R = 3.6;
