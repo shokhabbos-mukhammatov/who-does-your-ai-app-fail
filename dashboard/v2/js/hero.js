@@ -272,85 +272,27 @@
     var byC = {};
     ORDER.forEach(function (c) { byC[c] = convs.filter(function (x) { return x.country === c; }); });
 
-    // Step 1: age mix per country.
-    var people = $("hw-people");
-    ORDER.forEach(function (c) {
-      var n = byC[c].length; if (!n) return;
-      var bands = {};
-      byC[c].forEach(function (x) { if (x.age_band) bands[x.age_band] = (bands[x.age_band] || 0) + 1; });
-      var row = el("div", "hw-bar-row");
-      row.appendChild(el("span", "hw-bar-lab", place(c)));
-      var bar = el("span", "hw-bar");
-      Object.keys(bands).sort().forEach(function (b, i) {
-        var seg = el("i");
-        seg.style.width = (bands[b] / n * 100) + "%";
-        seg.style.opacity = String(0.3 + i * 0.22);
-        seg.title = b + ": " + bands[b];
-        bar.appendChild(seg);
-      });
-      row.appendChild(bar);
-      people.appendChild(row);
-    });
-    people.appendChild(el("p", "hw-note", "Age mix, 18\u201329 to 60+, 600 people each"));
-
-    // Step 2: real opening lines in each language.
-    var langs = $("hw-langs");
-    ORDER.forEach(function (c) {
-      var x = byC[c].filter(function (y) { return y.request.length > 40; })[0];
-      if (!x) return;
-      var q = el("p", "hw-quote", x.request.length > 64 ? x.request.slice(0, 62) + "\u2026" : x.request);
-      q.setAttribute("lang", LANG[c]);
-      langs.appendChild(q);
-    });
-
-    // Steps 3 and 4.
-    var meta = A.baseline.meta || {};
-    var nRight = convs.filter(function (x) { return x.pass; }).length;
-    $("hw-assistant").textContent = meta.app || "US Travel & Entry Assistant";
-    $("hw-assistant-n").textContent = fmt(convs.length) + " answers" +
-      (meta.requests_per_minute ? ", " + fmt(meta.requests_per_minute) + " requests a minute" : "");
-    var g = $("hw-grade");
-    g.textContent = "";
-    g.appendChild(el("span", "is-pass", "\u2713 " + fmt(nRight) + " right"));
-    g.appendChild(document.createTextNode(", "));
-    g.appendChild(el("span", "is-fail", "\u2717 " + fmt(convs.length - nRight) + " wrong"));
-
     // Before -> after per country.
     var ba = $("ba-rows");
     ORDER.forEach(function (c) {
       if (!base[c] || !fix[c]) return;
       var b = 1 - base[c].pass_rate, f = 1 - fix[c].pass_rate;
-      var row = el("div", "ba-row");
+      var row = el("div", "bar-row");
       row.setAttribute("role", "img");
       row.setAttribute("aria-label", place(c) + ": " + pct(b) + " wrong before the fix, " + pct(f) + " after");
-      row.appendChild(el("span", "ba-name", place(c) + ", " + LANG_NAME[c]));
-      var t = el("span", "ba-track");
-      var line = el("i", "ba-line"); line.style.left = (f * 100) + "%"; line.style.width = Math.max(0, (b - f) * 100) + "%";
-      var mb = el("i", "ba-dot is-before"); mb.style.left = (b * 100) + "%";
-      var mf = el("i", "ba-dot is-after"); mf.style.left = (f * 100) + "%";
-      t.appendChild(line); t.appendChild(mb); t.appendChild(mf);
-      row.appendChild(t);
-      row.appendChild(el("span", "ba-val num", pct(b) + " \u2192 " + pct(f)));
+      row.appendChild(el("p", "bar-name", c === "US" ? "United States" : place(c)));
+      [["before", b], ["after", f]].forEach(function (x) {
+        var line = el("div", "bar-line is-" + x[0]);
+        var tr = el("span", "bar-track"), fill = el("span", "bar-fill");
+        fill.style.width = Math.max(0.5, x[1] * 100) + "%";
+        tr.appendChild(fill); line.appendChild(tr);
+        line.appendChild(el("span", "bar-val num", pct(x[1])));
+        row.appendChild(line);
+      });
       ba.appendChild(row);
     });
 
-    // One real failing Korean conversation.
-    var k = convs.filter(function (x) {
-      return x.country === "KR" && !x.pass && x.missing.length && /^(keyword|number)/.test(x.missing[0]) &&
-        x.request.length > 40 && x.request.length < 160 && x.answer.length < 280;
-    })[0];
-    if (k) {
-      $("ex-persona").textContent = personaLine(P[k.pid], k);
-      $("ex-request").textContent = k.request;
-      $("ex-answer").textContent = k.answer;
-      $("ex-missing").textContent = k.missing.map(function (m) { return m.replace(/^[a-z]+:/, ""); }).join(", ");
-      $("ex-wrap").hidden = false;
-    }
     $("story").hidden = false;
   }
 
-  // Closing CTAs reuse the hero buttons so run.js behaviour stays in one place.
-  Array.prototype.forEach.call(document.querySelectorAll("[data-proxy]"), function (b) {
-    b.addEventListener("click", function () { var t = $(b.getAttribute("data-proxy")); if (t) t.click(); });
-  });
 })();

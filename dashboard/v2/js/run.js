@@ -112,21 +112,13 @@
         h("div", { class: "cluster-head" },
           h("span", { class: "cluster-pct num", text: it.fail + "%" }),
           h("span", { class: "cluster-name", text: countryName(it.c) }),
-          h("span", { class: "cluster-sub num", text: it.lang + ", " + wrong + " of " + fmtN(n) + " wrong" })
+          h("span", { class: "cluster-sub", text: it.lang })
         ),
         svg
       ));
     });
     if (!still) field.classList.add("is-settling");
 
-    var href = sc.dashboard_url || "index.html";
-    var src = $("hero-source");
-    src.textContent = "";
-    src.appendChild(document.createTextNode(
-      "Each dot is one synthetic person; blue dots got a wrong or incomplete answer. Baseline run of the US Travel & Entry Assistant, " + fmtN(sc.n_total || 0) + " questions" +
-      (sc.requests_per_minute ? " at " + fmtN(sc.requests_per_minute) + " requests a minute" : "") + ". "
-    ));
-    src.appendChild(h("a", { href: href, text: "Read the full study" }));
     $("hero-fig").hidden = false;
   }
 
@@ -510,18 +502,17 @@
       (f ? $(f) : document.querySelector("#ask-countries input")).focus();
       return;
     }
-    var n = parseInt($("ask-n").value, 10) || 20;
-    var mode = (document.querySelector('input[name="ask_mode"]:checked') || {}).value || "baseline";
+    var n = parseInt($("ask-n").value, 10) || 10;
     var btn = $("ask-btn");
     btn.disabled = true;
     btn.textContent = "Starting\u2026";
-    postRun({ target_a: { type: "demo", mode: mode }, target_b: null, countries: countries, n_per_country: n,
+    postRun({ target_a: { type: "demo", mode: "baseline" }, target_b: { type: "demo", mode: "fixed" }, countries: countries, n_per_country: n,
       questions: one.questions, fresh_requests: true, seed: 42 },
-      { hasB: false, names: { a: MODE_LABEL[mode] }, n: n, countries: countries, title: "\u201C" + one.questions[0].intent_en + "\u201D" })
+      { hasB: true, names: { a: "Baseline", b: "Fix" }, n: n, countries: countries, title: "\u201C" + one.questions[0].intent_en + "\u201D" })
       .then(function (r) {
         if (r === true) return;
         btn.disabled = false;
-        btn.textContent = "Ask the crowd";
+        btn.textContent = "Ask";
         err.textContent = r.error;
         err.hidden = false;
       });
@@ -632,10 +623,10 @@
         ));
         blocks.push(h("div", { class: "grid-block", "data-target": t },
           cfg.hasB ? h("p", { class: "grid-label", text: targetRowLabel(t, cfg.names) }) : null,
+          h("p", { class: "grid-num num", text: "0 / " + cfg.n + " wrong" }),
           h("div", { class: "dots", role: "img", "aria-label": info.name + ": 0 of " + cfg.n + " answered" })
         ));
       });
-      col.appendChild(h("p", { class: "col-say", text: speaker(c) + ": no answers yet." }));
       col.appendChild(ivs);
       if (cfg.hasB) col.appendChild(h("p", { class: "col-gap", hidden: true }));
       blocks.forEach(function (b) { col.appendChild(b); });
@@ -673,6 +664,7 @@
         var pass = Math.max(0, Math.min(done, s.pass || 0));
         var wrong = done - pass;
         grid.block.classList.toggle("has-data", done > 0);
+        grid.block.querySelector(".grid-num").textContent = fmtN(wrong) + " / " + fmtN(done) + " wrong";
         var row = col.querySelector('.iv-row[data-target="' + t + '"]');
         var w = wilson(wrong, done);
         rates[t] = w;
@@ -699,14 +691,6 @@
           " answered, " + (failPct ? failPct + " wrong" : "no answers yet"));
       });
       live.rates[c] = rates;
-      var say = col.querySelector(".col-say");
-      var cnt = function (t) {
-        var s = liveData[t] && liveData[t][c];
-        return s && s.done ? fmtN(s.done - (s.pass || 0)) + " of " + fmtN(s.done) : null;
-      };
-      var ca = cnt("a"), cb = live.hasB ? cnt("b") : null;
-      say.textContent = !ca ? speaker(c) + ": no answers yet." : speaker(c) + ": " + ca +
-        " got a wrong or incomplete answer" + (live.hasB ? " from " + live.names.a + (cb ? ", " + cb + " from " + live.names.b : "") : "") + " so far.";
       var gapEl = col.querySelector(".col-gap");
       if (gapEl) {
         var wa = rates.a, wb = rates.b;
@@ -901,26 +885,10 @@
   }
 
   function renderTicker(items) {
-    var list = $("ticker-list");
     var all = items || [];
     var fresh = freshItems(all);
     live.prevRecent = all.slice();
     onNewEvents(fresh);
-    var top = all.slice(0, 4);
-    $("ticker-empty").hidden = top.length > 0;
-    list.textContent = "";
-    top.forEach(function (it, i) {
-      var isNew = i === 0 && fresh.length > 0 && !reducedMotion();
-      var who = (live.hasB && it.target ? targetRowLabel(it.target, live.names) + ", " : "") +
-        (it.persona || (COUNTRY_INFO[it.country] ? COUNTRY_INFO[it.country].name : it.country));
-      list.appendChild(h("li", { class: "tick" + (isNew ? " is-new" : "") },
-        h("p", { class: "tick-req", lang: it.lang || null, dir: "auto", text: it.request }),
-        h("p", { class: "tick-meta" },
-          h("span", { class: "tick-mark " + (it.pass ? "is-pass" : "is-fail"), text: it.pass ? "\u2713 right" : "\u2717 wrong" }),
-          h("span", { class: "tick-who", text: who })
-        )
-      ));
-    });
   }
 
   function updateAria(liveData) {
@@ -964,15 +932,12 @@
     $("live-title").textContent = cfg.title || (cfg.hasB ? cfg.names.a + " vs " + cfg.names.b : cfg.names.a);
     $("numbers").open = false;
     $("live").classList.remove("show-numbers");
-    $("done-ex").hidden = true;
     $("live-stage").textContent = "Starting\u2026";
     $("rpm").textContent = "0";
     $("timing").textContent = "0:00 elapsed";
     $("pbar-fill").style.width = "0%";
     $("pbar").setAttribute("aria-valuenow", "0");
     $("pbar-text").textContent = "";
-    $("ticker-list").textContent = "";
-    $("ticker-empty").hidden = false;
     $("live-aria").textContent = "";
     $("spark-line").setAttribute("points", "");
     live = {
@@ -1115,7 +1080,8 @@
     });
     var hasB = live.hasB && rows.some(function (r) { return r.failB != null; });
 
-    $("done-title").textContent = live.title || (hasB ? live.names.a + " vs " + live.names.b : live.names.a);
+    $("done-title").textContent = live.title || "Result";
+    $("done-keys").hidden = !hasB;
 
     var take = $("takeaway");
     var valid = rows.filter(function (r) { return r.pa != null; });
@@ -1123,15 +1089,13 @@
       take.textContent = "The run finished, but it returned no country totals.";
     } else if (!hasB) {
       var worst = valid.reduce(function (m, r) { return r.failA > m.failA ? r : m; }, valid[0]);
-      var rest = valid.filter(function (r) { return r !== worst; });
-      take.textContent = speaker(worst.c) + " got a wrong or incomplete answer " + worst.pa + "% of the time" +
-        (rest.length ? "; " + joinList(rest.map(function (r) { return speaker(r.c) + " " + r.pa + "%"; })) : "") + ".";
+        take.textContent = speaker(worst.c) + " got " + worst.pa + "% wrong.";
     } else {
       var both = valid.filter(function (r) { return r.delta != null; });
       var big = both.reduce(function (m, r) { return !m || Math.abs(r.delta) > Math.abs(m.delta) ? r : m; }, null);
-      if (!big || Math.abs(big.delta) < 1) take.textContent = "The fix did not change wrong answers for any language.";
-      else take.textContent = (big.delta < 0 ? "The fix cut" : "The fix raised") + " wrong answers for " + speaker(big.c) +
-        " from " + big.pa + "% to " + big.pb + "%.";
+      if (!big || Math.abs(big.delta) < 1) take.textContent = "The fix changed nothing.";
+      else take.textContent = (big.delta < 0 ? "Fix cut" : "Fix raised") + " wrong answers for " + speaker(big.c) +
+        ": " + big.pa + "% \u2192 " + big.pb + "%.";
     }
 
     // One plain bar per version, per country, on a shared 0-100% scale.
@@ -1141,28 +1105,17 @@
     valid.forEach(function (r) {
       var row = h("div", { class: "bar-row", role: "img", "aria-label": speaker(r.c) + ": " +
         (hasB && r.pb != null ? r.pa + "% wrong before, " + r.pb + "% after" : r.pa + "% wrong") });
-      row.appendChild(h("p", { class: "bar-name", text: speaker(r.c) }));
+      row.appendChild(h("p", { class: "bar-name", text: countryName(r.c) }));
       var pair = [["before", live.names.a, r.failA, r.pa]];
       if (hasB && r.failB != null) pair.push(["after", live.names.b, r.failB, r.pb]);
       pair.forEach(function (x) {
         row.appendChild(h("div", { class: "bar-line is-" + x[0], "aria-hidden": "true" },
-          hasB ? h("span", { class: "bar-lab", text: x[0] === "before" ? "Before" : "After" }) : null,
           h("span", { class: "bar-track" }, h("span", { class: "bar-fill", style: "width:" + Math.max(0.5, Math.min(100, x[2])) + "%" })),
           h("span", { class: "bar-val num", text: x[3] + "%" })
         ));
       });
       bars.appendChild(row);
     });
-    $("db-cap").textContent = hasB
-      ? "Wrong or incomplete answers, before (" + live.names.a + ") and after (" + live.names.b + ")"
-      : "Wrong or incomplete answers";
-
-    var nFirst = rows.length ? rows[0].n : null;
-    $("done-source").textContent = (nFirst != null ? fmtN(nFirst) + " people per country" : "Every person answered") +
-      ". Every answer was checked against the facts a right answer must mention.";
-
-    loadExample(live.runId, valid);
-
     var url = data.dashboard_url || "index.html";
     $("open-results").setAttribute("href", url);
   }
@@ -1292,20 +1245,12 @@
     });
     var askN = $("ask-n");
     askN.max = String(maxN);
-    askN.value = String(Math.min(20, maxN));
-    syncAskN();
+    askN.value = String(Math.min(10, maxN));
     $("ask-access-wrap").hidden = !d.access_code_required;
 
     renderDefaultsQuestions(d.questions || []);
     if (d.access_code_required) $("access-wrap").hidden = false;
     syncQuestionMode();
-  }
-
-  function syncAskN() {
-    var s = $("ask-n");
-    $("ask-n-value").textContent = s.value;
-    var min = parseFloat(s.min) || 0, max = parseFloat(s.max) || 100;
-    s.style.setProperty("--pct", ((parseFloat(s.value) - min) / Math.max(1, max - min) * 100) + "%");
   }
 
   function toggleBuilder(open) {
@@ -1356,7 +1301,7 @@
 
     $("live-btn").addEventListener("click", runLive);
     $("ask-form").addEventListener("submit", onAsk);
-    $("ask-n").addEventListener("input", syncAskN);
+    $("ask-link").addEventListener("click", function (e) { e.preventDefault(); $("ask-q").focus(); });
     $("numbers").addEventListener("toggle", function () { $("live").classList.toggle("show-numbers", $("numbers").open); });
     $("custom-btn").addEventListener("click", function () { toggleBuilder($("builder").hidden); });
     $("builder-close").addEventListener("click", function () { toggleBuilder(false); });
@@ -1386,5 +1331,4 @@
     return FALLBACK_DEFAULTS;
   });
   loadShowcase();
-  loadRecent();
 })();

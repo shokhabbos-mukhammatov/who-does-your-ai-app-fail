@@ -21,137 +21,81 @@
       <p><strong>This page needs the app server.</strong> Run <code>./.venv/Scripts/python server.py</code> in the project folder, then open <a href="http://127.0.0.1:8800/">http://127.0.0.1:8800/</a>.</p>
     </div>
 
-    <!-- OPENING: the finding is the hero -->
+    <!-- OPENING -->
     <section id="opening" class="opening" aria-labelledby="finding">
       <canvas id="hero-bg" class="hero-bg" aria-hidden="true"></canvas>
       <h1 id="finding" class="finding">Who does your AI app fail?</h1>
-      <p class="what" id="what">We send synthetic people, matched to each country's census, to ask your AI assistant real questions in their own language, then show who it fails.</p>
-
-      <div class="actions" id="opening-actions">
-        <button type="button" id="live-btn" class="btn-primary btn-lg">Run it live</button>
-        <button type="button" id="custom-btn" class="btn-secondary btn-lg" aria-expanded="false" aria-controls="builder">Audit your own assistant</button>
-        <p id="open-error" class="field-error" role="alert" hidden></p>
-      </div>
 
       <figure class="hero-fig" id="hero-fig" hidden>
         <div class="hx-head">
-          <p class="hx-label">Replaying the study: 1,800 real answers, graded</p>
           <p class="hx-count num" id="hx-count" aria-hidden="true"></p>
-          <button type="button" class="link-btn hx-toggle" id="hx-toggle" aria-pressed="false" hidden>Pause</button>
+          <button type="button" class="icon-btn hx-toggle" id="hx-toggle" aria-pressed="false" aria-label="Pause replay" hidden>Pause</button>
         </div>
         <div class="pipe-track hx-track" id="hx-track" aria-hidden="true">
           <ol class="stations">
-            <li class="station"><span class="station-name">People</span><span class="station-val is-hint" id="hx-people">Sampled from the census</span></li>
-            <li class="station"><span class="station-name">Their question</span><span class="station-val is-hint" id="hx-question" dir="auto">In their own language</span></li>
-            <li class="station"><span class="station-name">Assistant</span><span class="station-val is-hint" id="hx-assistant">Answers it</span></li>
-            <li class="station"><span class="station-name">Grader</span><span class="station-val is-hint" id="hx-grader">Checks the facts</span></li>
+            <li class="station"><span class="station-name"></span><span class="station-val" id="hx-people"></span></li>
+            <li class="station"><span class="station-name"></span><span class="station-val" id="hx-question" dir="auto"></span></li>
+            <li class="station"><span class="station-name"></span><span class="station-val" id="hx-assistant"></span></li>
+            <li class="station"><span class="station-name"></span><span class="station-val" id="hx-grader"></span></li>
           </ol>
           <div class="pipe-tokens" id="hx-tokens"></div>
         </div>
         <div id="hero-dots" class="dotfield"></div>
-        <figcaption class="source" id="hero-source"></figcaption>
       </figure>
 
-      <section id="ask" class="ask" aria-labelledby="ask-title">
-        <div class="ask-intro">
-          <h2 id="ask-title" class="st-title">Ask your own question</h2>
-          <p class="st-lede">Write a question and the fact a right answer must contain. Census-matched people ask it in their own language.</p>
-        </div>
-        <form id="ask-form" class="ask-form" novalidate>
-          <div class="f-row">
-            <label class="field-label" for="ask-q">Question, in English</label>
-            <textarea id="ask-q" maxlength="300" rows="2" aria-describedby="ask-q-note">How much is the extra fee if my ESTA application is approved?</textarea>
-            <p class="field-note" id="ask-q-note">For example: How much does the ESTA application cost? (10 to 300 characters)</p>
-          </div>
-          <div class="f-row">
-            <label class="field-label" for="ask-facts">A correct answer must mention</label>
-            <input type="text" id="ask-facts" maxlength="200" autocomplete="off" aria-describedby="ask-facts-note" value="$30, 30 USD, 30 dollars, 30 Dollar, 30달러, 30 $">
-            <p class="field-note" id="ask-facts-note">Separate spellings with commas; any one of them counts as right.</p>
-          </div>
-          <div class="f-row">
-            <span class="field-label" id="ask-lbl-c">Who asks</span>
-            <div class="country-row" id="ask-countries" role="group" aria-labelledby="ask-lbl-c"></div>
-          </div>
-          <div class="f-row">
-            <label class="field-label" for="ask-n">People per country</label>
-            <div class="slider-row">
-              <input type="range" id="ask-n" class="n-slider" min="10" max="100" step="5" value="20">
-              <output class="slider-value num" id="ask-n-value" for="ask-n">20</output>
-            </div>
-          </div>
-          <div class="f-row">
-            <span class="field-label" id="ask-lbl-v">Assistant version</span>
-            <div class="seg" role="radiogroup" aria-labelledby="ask-lbl-v">
-              <label><input type="radio" name="ask_mode" value="baseline" checked><span>Baseline</span></label>
-              <label><input type="radio" name="ask_mode" value="fixed"><span>Fix</span></label>
-            </div>
-          </div>
-          <div class="f-row" id="ask-access-wrap" hidden>
-            <label class="field-label" for="ask-access">Access code</label>
-            <input type="password" id="ask-access" autocomplete="off">
-          </div>
-          <div class="submit-row">
-            <button type="submit" class="btn-primary" id="ask-btn">Ask the crowd</button>
-            <p id="ask-error" class="field-error" role="alert" hidden></p>
-          </div>
+      <div class="actions" id="opening-actions">
+        <button type="button" id="live-btn" class="btn-primary btn-lg">Run it live</button>
+        <a href="#ask" class="quiet-link" id="ask-link">Ask your own question</a>
+        <p id="open-error" class="field-error" role="alert" hidden></p>
+      </div>
+
+      <section id="ask" class="ask" aria-label="Ask your own question" tabindex="-1">
+        <form id="ask-form" class="ask-row" novalidate>
+          <label class="sr-only" for="ask-q">Question</label>
+          <input type="text" id="ask-q" class="ask-q" maxlength="300" autocomplete="off" placeholder="Your question" value="How long can I stay in the US on the Visa Waiver Program?">
+          <label class="sr-only" for="ask-facts">Answer must include</label>
+          <input type="text" id="ask-facts" class="ask-facts" maxlength="200" autocomplete="off" placeholder="Answer must include" value="90, ninety">
+          <span id="ask-access-wrap" hidden><label class="sr-only" for="ask-access">Access code</label><input type="password" id="ask-access" class="ask-code" placeholder="Code" autocomplete="off"></span>
+          <button type="submit" class="btn-primary" id="ask-btn">Ask</button>
+          <div id="ask-countries" hidden></div>
+          <input type="hidden" id="ask-n" value="10">
         </form>
+        <p id="ask-error" class="field-error" role="alert" hidden></p>
       </section>
 
       <div id="story" class="story" hidden>
         <section class="st-sec" aria-labelledby="st-how">
           <h2 id="st-how" class="st-title">How it works</h2>
-          <p class="st-lede">Four steps, the same for any assistant you test.</p>
           <ol class="hw-steps">
-            <li class="hw-step"><span class="hw-n num">1</span><h3 class="hw-h">Census people</h3><p class="hw-t">Synthetic people matched to each country's census.</p><div class="hw-vis" id="hw-people"></div></li>
-            <li class="hw-step"><span class="hw-n num">2</span><h3 class="hw-h">Their own language</h3><p class="hw-t">Each writes the question in their own words.</p><div class="hw-vis" id="hw-langs"></div></li>
-            <li class="hw-step"><span class="hw-n num">3</span><h3 class="hw-h">Your assistant</h3><p class="hw-t">Every request goes to the assistant under test.</p><div class="hw-vis"><p class="hw-big" id="hw-assistant"></p><p class="hw-note" id="hw-assistant-n"></p></div></li>
-            <li class="hw-step"><span class="hw-n num">4</span><h3 class="hw-h">A strict grader</h3><p class="hw-t">Each answer is checked against an answer key of facts.</p><div class="hw-vis"><p class="hw-big" id="hw-grade"></p><p class="hw-note">Baseline study, all three countries</p></div></li>
+            <li class="hw-step"><svg class="hw-glyph" viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="14" r="5"/><circle cx="24" cy="14" r="5"/><circle cx="36" cy="14" r="5"/><circle cx="12" cy="32" r="5"/><circle cx="24" cy="32" r="5" class="g-acc"/><circle cx="36" cy="32" r="5"/></svg><h3 class="hw-h">Census people</h3></li>
+            <li class="hw-step"><svg class="hw-glyph" viewBox="0 0 48 48" aria-hidden="true"><text x="2" y="20">Aa</text><text x="22" y="40" class="g-acc">가</text></svg><h3 class="hw-h">Own language</h3></li>
+            <li class="hw-step"><svg class="hw-glyph" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="22" rx="4" class="g-line"/><path d="M14 32 L14 40 L22 32" class="g-line"/><circle cx="16" cy="21" r="2.5"/><circle cx="24" cy="21" r="2.5"/><circle cx="32" cy="21" r="2.5"/></svg><h3 class="hw-h">Your assistant</h3></li>
+            <li class="hw-step"><svg class="hw-glyph" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 25 L18 35 L40 12" class="g-line g-acc-line"/></svg><h3 class="hw-h">Strict grader</h3></li>
           </ol>
-          <p class="st-link"><a href="how.html">Full explanation</a></p>
+          <p class="st-link"><a href="how.html">Details</a></p>
         </section>
 
-        <section class="st-sec is-band" aria-labelledby="st-trust">
-          <h2 id="st-trust" class="st-title">Can you trust it?</h2>
-          <p class="st-lede">We tested the audit itself three ways before trusting the gap.</p>
+        <section class="st-sec" aria-labelledby="st-trust">
+          <h2 id="st-trust" class="st-title">Trust</h2>
           <div class="tr-row">
-            <div class="tr-item"><p class="tr-num num">&minus;27.8 pts</p><h3 class="hw-h">A planted bug is caught</h3><p class="hw-t">We broke the assistant for Korean only; the audit flagged Korea and nothing else.</p></div>
-            <div class="tr-item"><p class="tr-num num">146 of 5,400</p><h3 class="hw-h">The grader was audited</h3><p class="hw-t">59 tests; fixing one blind spot changed 146 verdicts, all fail to pass. The finding held.</p></div>
-            <div class="tr-item"><p class="tr-num num">AUC 0.83&ndash;0.92</p><h3 class="hw-h">A realism gate</h3><p class="hw-t">A classifier can still tell our requests from real users', even with real writing examples, so treat results as a screening signal.</p></div>
+            <div class="tr-item"><p class="tr-num num">&minus;27.8 pts</p><p class="tr-lab">Bug caught</p></div>
+            <div class="tr-item"><p class="tr-num num">59</p><p class="tr-lab">Grader tests</p></div>
+            <div class="tr-item"><p class="tr-num num">0.83&ndash;0.92</p><p class="tr-lab">Realism AUC</p></div>
           </div>
-          <p class="source">Source: project README; realism measured against real WildChat-1M users on a held-out split.</p>
         </section>
 
         <section class="st-sec" aria-labelledby="st-res">
-          <h2 id="st-res" class="st-title">What the results look like</h2>
-          <p class="st-lede">One prompt fix, retested on the same 1,800 people.</p>
-          <div class="res-grid">
-            <figure class="ba">
-              <figcaption class="ba-cap">Wrong or incomplete answers, <span class="ba-key is-before">before</span> and <span class="ba-key is-after">after</span> the fix</figcaption>
-              <div id="ba-rows" class="ba-rows"></div>
-              <p class="source">Baseline vs fixed assistant, 600 people per country, same requests.</p>
-            </figure>
-            <figure class="ex" id="ex-wrap" hidden>
-              <figcaption class="ba-cap">One real failure from the baseline run</figcaption>
-              <p class="ex-persona" id="ex-persona"></p>
-              <p class="ex-label">Request</p>
-              <p class="ex-text" id="ex-request" lang="ko"></p>
-              <p class="ex-label">Answer</p>
-              <p class="ex-text" id="ex-answer" lang="ko"></p>
-              <p class="ex-miss"><span class="is-fail">&#x2717; Wrong</span>, missing: <span id="ex-missing"></span></p>
-            </figure>
-          </div>
-          <p class="st-link"><a href="index.html">Explore the full results</a></p>
-        </section>
-
-        <section class="st-sec st-cta" aria-label="Start">
-          <h2 class="st-title">See who your assistant fails.</h2>
-          <div class="actions">
-            <button type="button" class="btn-primary btn-lg" data-proxy="live-btn">Run it live</button>
-            <button type="button" class="btn-secondary btn-lg" data-proxy="custom-btn">Audit your own assistant</button>
-          </div>
+          <h2 id="st-res" class="st-title">Before &rarr; after</h2>
+          <p class="ba-keys"><span class="ba-key is-before">Baseline</span><span class="ba-key is-after">Fix</span></p>
+          <div id="ba-rows" class="bars has-b"></div>
+          <p class="st-link"><a href="index.html">Full results</a></p>
         </section>
       </div>
 
+      <footer class="land-foot">
+        <p class="source">Source: 1,800-person study, US Travel &amp; Entry Assistant.</p>
+        <button type="button" id="custom-btn" class="link-btn" aria-expanded="false" aria-controls="builder">Audit your own assistant</button>
+      </footer>
     </section>
 
     <!-- CUSTOM BUILDER -->
@@ -279,10 +223,10 @@
     <section id="live" class="live-panel" hidden aria-labelledby="live-title">
       <div class="live-head">
         <div class="live-heading">
-          <h2 id="live-title" class="live-title">Running the audit</h2>
+          <h2 id="live-title" class="live-title">Running</h2>
           <p id="live-stage" class="live-stage" role="status">Starting…</p>
         </div>
-        <p class="rpm-line num"><strong id="rpm">0</strong> requests per minute</p>
+        <p class="rpm-line num"><strong id="rpm">0</strong> req/min</p>
       </div>
 
       <div class="pbar" id="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Requests finished">
@@ -290,41 +234,31 @@
       </div>
 
       <section class="pipe" aria-labelledby="pipe-title">
-        <div class="pipe-head">
-          <h3 class="pipe-title" id="pipe-title">Happening right now</h3>
-          <p class="pipe-more" id="pipe-more" hidden></p>
-        </div>
+        <p class="pipe-more" id="pipe-more" hidden></p>
         <div class="pipe-track" id="pipe-track">
           <ol class="stations">
             <li class="station" data-st="people">
               <span class="station-name">People</span>
-              <span class="station-val is-hint" id="st-people">Sampled from the census</span>
+              <span class="station-val is-hint" id="st-people">Census</span>
             </li>
             <li class="station" data-st="question">
-              <span class="station-name">Their question</span>
-              <span class="station-val is-hint" id="st-question" dir="auto">In their own language</span>
+              <span class="station-name">Question</span>
+              <span class="station-val is-hint" id="st-question" dir="auto">Own language</span>
             </li>
             <li class="station" data-st="assistant">
               <span class="station-name">Assistant</span>
-              <span class="station-val is-hint" id="st-assistant">Baseline or Fix</span>
+              <span class="station-val is-hint" id="st-assistant">Answers</span>
             </li>
             <li class="station" data-st="grader">
               <span class="station-name">Grader</span>
-              <span class="station-val is-hint" id="st-grader">Checks the facts</span>
+              <span class="station-val is-hint" id="st-grader">Checks facts</span>
             </li>
           </ol>
           <div class="pipe-tokens" id="pipe-tokens" aria-hidden="true"></div>
         </div>
       </section>
 
-      <div class="live-grid">
-        <div class="crowd" id="crowd"></div>
-        <aside class="ticker" aria-labelledby="ticker-head">
-          <h3 class="ticker-head" id="ticker-head">Latest answers</h3>
-          <ol id="ticker-list" class="ticker-list"></ol>
-          <p id="ticker-empty" class="field-note">Waiting for the first answers…</p>
-        </aside>
-      </div>
+      <div class="crowd" id="crowd"></div>
 
       <details id="numbers" class="numbers">
         <summary>Show the numbers</summary>
@@ -336,9 +270,8 @@
               <line x1="0" y1="34.5" x2="120" y2="34.5" class="spark-base"></line>
               <polyline id="spark-line" class="spark-line" points=""></polyline>
             </svg>
-            <span class="spark-cap">Requests per minute, last 30 seconds</span>
+            <span class="spark-cap">Req/min</span>
           </div>
-          <p class="field-note">Each country above now also shows its rate with a 95% confidence band.</p>
         </div>
       </details>
 
@@ -352,26 +285,14 @@
     </section>
 
     <!-- DONE -->
-    <section id="done" class="done-panel" hidden aria-labelledby="done-title">
-      <h2 id="done-title" class="done-title">Result</h2>
+    <section id="done" class="done-panel" hidden aria-labelledby="takeaway">
+      <h2 id="done-title" class="sr-only">Result</h2>
       <p id="takeaway" class="takeaway"></p>
-      <figure class="bars-fig" aria-labelledby="db-cap">
-        <figcaption class="fig-cap" id="db-cap">Wrong or incomplete answers</figcaption>
-        <div id="bars" class="bars"></div>
-        <p class="source" id="done-source"></p>
-      </figure>
-      <figure class="ex done-ex" id="done-ex" hidden>
-        <figcaption class="ba-cap">One real failed answer from this run</figcaption>
-        <p class="ex-persona" id="dx-persona"></p>
-        <p class="ex-label">Their question</p>
-        <p class="ex-text" id="dx-request" dir="auto"></p>
-        <p class="ex-label">The assistant answered</p>
-        <p class="ex-text" id="dx-answer" dir="auto"></p>
-        <p class="ex-miss"><span class="is-fail">&#x2717; Wrong</span>, missing: <span id="dx-missing"></span></p>
-      </figure>
+      <p class="ba-keys" id="done-keys" hidden><span class="ba-key is-before">Baseline</span><span class="ba-key is-after">Fix</span></p>
+      <div id="bars" class="bars"></div>
       <div class="actions">
-        <a id="open-results" class="btn-primary btn-lg" href="index.html">Explore the full results</a>
-        <button type="button" id="again-btn" class="btn-secondary btn-lg">Run another</button>
+        <a id="open-results" class="btn-primary btn-lg" href="index.html">Full results</a>
+        <button type="button" id="again-btn" class="btn-secondary btn-lg">Run again</button>
       </div>
     </section>
 
