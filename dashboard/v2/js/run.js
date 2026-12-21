@@ -105,6 +105,7 @@
       }
       field.appendChild(h("div", {
         class: "cluster" + (it === hi ? " is-worst" : ""),
+        "data-country": it.c,
         role: "img",
         "aria-label": it.lang + " speakers in " + countryName(it.c) + ": " + wrong + " of " + fmtN(n) + " got a wrong or incomplete answer"
       },
@@ -122,7 +123,7 @@
     var src = $("hero-source");
     src.textContent = "";
     src.appendChild(document.createTextNode(
-      "Each dot is one synthetic person; filled dots got a wrong or incomplete answer. Baseline run of the US Travel & Entry Assistant, " + fmtN(sc.n_total || 0) + " questions" +
+      "Each dot is one synthetic person; blue dots got a wrong or incomplete answer. Baseline run of the US Travel & Entry Assistant, " + fmtN(sc.n_total || 0) + " questions" +
       (sc.requests_per_minute ? " at " + fmtN(sc.requests_per_minute) + " requests a minute" : "") + ". "
     ));
     src.appendChild(h("a", { href: href, text: "Read the full study" }));

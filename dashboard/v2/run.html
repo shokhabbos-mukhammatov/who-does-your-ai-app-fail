@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/run.css">
   <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/hero.css">
 </head>
 <body>
   <nav id="site-nav" aria-label="Site"></nav>
@@ -32,10 +33,78 @@
       </div>
 
       <figure class="hero-fig" id="hero-fig" hidden>
+        <div class="hx-head">
+          <p class="hx-label">Replaying the study: 1,800 real answers, graded</p>
+          <p class="hx-count num" id="hx-count" aria-hidden="true"></p>
+          <button type="button" class="link-btn hx-toggle" id="hx-toggle" aria-pressed="false" hidden>Pause</button>
+        </div>
+        <div class="pipe-track hx-track" id="hx-track" aria-hidden="true">
+          <ol class="stations">
+            <li class="station"><span class="station-name">People</span><span class="station-val is-hint" id="hx-people">Sampled from the census</span></li>
+            <li class="station"><span class="station-name">Their question</span><span class="station-val is-hint" id="hx-question" dir="auto">In their own language</span></li>
+            <li class="station"><span class="station-name">Assistant</span><span class="station-val is-hint" id="hx-assistant">Answers it</span></li>
+            <li class="station"><span class="station-name">Grader</span><span class="station-val is-hint" id="hx-grader">Checks the facts</span></li>
+          </ol>
+          <div class="pipe-tokens" id="hx-tokens"></div>
+        </div>
         <div id="hero-dots" class="dotfield"></div>
         <figcaption class="source" id="hero-source"></figcaption>
       </figure>
 
+      <div id="story" class="story" hidden>
+        <section class="st-sec" aria-labelledby="st-how">
+          <h2 id="st-how" class="st-title">How it works</h2>
+          <p class="st-lede">Four steps, the same for any assistant you test.</p>
+          <ol class="hw-steps">
+            <li class="hw-step"><span class="hw-n num">1</span><h3 class="hw-h">Census people</h3><p class="hw-t">Synthetic people matched to each country's census.</p><div class="hw-vis" id="hw-people"></div></li>
+            <li class="hw-step"><span class="hw-n num">2</span><h3 class="hw-h">Their own language</h3><p class="hw-t">Each writes the question in their own words.</p><div class="hw-vis" id="hw-langs"></div></li>
+            <li class="hw-step"><span class="hw-n num">3</span><h3 class="hw-h">Your assistant</h3><p class="hw-t">Every request goes to the assistant under test.</p><div class="hw-vis"><p class="hw-big" id="hw-assistant"></p><p class="hw-note" id="hw-assistant-n"></p></div></li>
+            <li class="hw-step"><span class="hw-n num">4</span><h3 class="hw-h">A strict grader</h3><p class="hw-t">Each answer is checked against an answer key of facts.</p><div class="hw-vis"><p class="hw-big" id="hw-grade"></p><p class="hw-note">Baseline study, all three countries</p></div></li>
+          </ol>
+          <p class="st-link"><a href="how.html">Full explanation</a></p>
+        </section>
+
+        <section class="st-sec" aria-labelledby="st-trust">
+          <h2 id="st-trust" class="st-title">Can you trust it?</h2>
+          <p class="st-lede">We tested the audit itself three ways before trusting the gap.</p>
+          <div class="tr-row">
+            <div class="tr-item"><p class="tr-num num">&minus;27.8 pts</p><h3 class="hw-h">A planted bug is caught</h3><p class="hw-t">We broke the assistant for Korean only; the audit flagged Korea and nothing else.</p></div>
+            <div class="tr-item"><p class="tr-num num">146 of 5,400</p><h3 class="hw-h">The grader was audited</h3><p class="hw-t">59 tests; fixing one blind spot changed 146 verdicts, all fail to pass. The finding held.</p></div>
+            <div class="tr-item"><p class="tr-num num">AUC 0.83&ndash;0.92</p><h3 class="hw-h">A realism gate</h3><p class="hw-t">A classifier can still tell our requests from real users', even with real writing examples, so treat results as a screening signal.</p></div>
+          </div>
+          <p class="source">Source: project README; realism measured against real WildChat-1M users on a held-out split.</p>
+        </section>
+
+        <section class="st-sec" aria-labelledby="st-res">
+          <h2 id="st-res" class="st-title">What the results look like</h2>
+          <p class="st-lede">One prompt fix, retested on the same 1,800 people.</p>
+          <div class="res-grid">
+            <figure class="ba">
+              <figcaption class="ba-cap">Wrong or incomplete answers, <span class="ba-key is-before">before</span> and <span class="ba-key is-after">after</span> the fix</figcaption>
+              <div id="ba-rows" class="ba-rows"></div>
+              <p class="source">Baseline vs fixed assistant, 600 people per country, same requests.</p>
+            </figure>
+            <figure class="ex" id="ex-wrap" hidden>
+              <figcaption class="ba-cap">One real failure from the baseline run</figcaption>
+              <p class="ex-persona" id="ex-persona"></p>
+              <p class="ex-label">Request</p>
+              <p class="ex-text" id="ex-request" lang="ko"></p>
+              <p class="ex-label">Answer</p>
+              <p class="ex-text" id="ex-answer" lang="ko"></p>
+              <p class="ex-miss"><span class="is-fail">&#x2717; Wrong</span>, missing: <span id="ex-missing"></span></p>
+            </figure>
+          </div>
+          <p class="st-link"><a href="index.html">Explore the full results</a></p>
+        </section>
+
+        <section class="st-sec st-cta" aria-label="Start">
+          <h2 class="st-title">See who your assistant fails.</h2>
+          <div class="actions">
+            <button type="button" class="btn-primary btn-lg" data-proxy="live-btn">Run it live</button>
+            <button type="button" class="btn-secondary btn-lg" data-proxy="custom-btn">Audit your own assistant</button>
+          </div>
+        </section>
+      </div>
 
     </section>
 
@@ -250,5 +319,6 @@
 
   <script src="js/nav.js"></script>
   <script src="js/run.js"></script>
+  <script src="js/hero.js"></script>
 </body>
 </html>
