@@ -176,3 +176,9 @@
   .st-sec, .ask { padding: var(--s-8) 0; }
 }
 @media (prefers-reduced-motion: reduce) { .btn-primary, .btn-secondary { transition: none; } .btn-primary:active, .btn-secondary:active { transform: none; } }
+
+/* Headline background: one faint dot per participant (drawn by hero.js). */
+html { overflow-x: clip; } /* the 100vw canvas must not add a horizontal scrollbar */
+.run-page .opening { position: relative; }
+.hero-bg { position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 0; z-index: 0; pointer-events: none; }
+.run-page .opening > .finding, .run-page .opening > .what { position: relative; z-index: 1; }

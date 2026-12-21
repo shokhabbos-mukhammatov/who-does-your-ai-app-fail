@@ -14,6 +14,87 @@
   if (!field) return;
   if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // always open on the hero
   if (!still) field.classList.add("is-replay"); // dots render empty until the replay fills them
+  var bg = heroBg();
+
+  /* ---------- headline background: one faint dot per participant, lit as the replay grades them ---------- */
+  function heroBg() {
+    var cv = $("hero-bg"), box = $("opening"), what = $("what"), head = $("finding");
+    var noop = { lit: function () {}, reset: function () {}, run: function () {} };
+    if (!cv || !cv.getContext || !box || !what || !head) return noop;
+    var ctx = cv.getContext("2d"), N = 1800, DUR = 400;
+    var css = getComputedStyle(document.documentElement);
+    var NEU = css.getPropertyValue("--muted").trim() || "#5D6675";
+    var ACC = css.getPropertyValue("--accent").trim() || "#2a3fc7";
+    // [loud, under-text] alpha per state: quiet values keep text >= 4.5:1 over a lit dot.
+    var A = { u: [0.16, 0.05], r: [0.2, 0.06], w: [0.6, 0.1] };
+    var jx = new Float32Array(N), jy = new Float32Array(N), order = [], i;
+    for (i = 0; i < N; i++) { jx[i] = Math.random(); jy[i] = Math.random(); order.push(i); }
+    for (i = N - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+    var xs = new Float32Array(N), ys = new Float32Array(N), quiet = new Uint8Array(N);
+    var litAt = new Float64Array(N), wrong = new Uint8Array(N), w = 0, h = 0, dpr = 1, running = false, raf = 0, last = 0;
+
+    function layout() {
+      var br = box.getBoundingClientRect();
+      h = Math.max(40, Math.round(what.getBoundingClientRect().bottom - br.top + 32));
+      cv.style.height = h + "px";
+      var cr = cv.getBoundingClientRect();
+      w = cr.width; dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      var cols = Math.max(1, Math.round(Math.sqrt(N * w / h))), rows = Math.ceil(N / cols), cw = w / cols, ch = h / rows;
+      var rects = [head, what].map(function (e) {
+        var q = e.getBoundingClientRect();
+        return [q.left - cr.left - 12, q.top - cr.top - 12, q.right - cr.left + 12, q.bottom - cr.top + 12];
+      });
+      for (var k = 0; k < N; k++) {
+        var x = ((k % cols) + 0.2 + jx[k] * 0.6) * cw, y = (Math.floor(k / cols) + 0.2 + jy[k] * 0.6) * ch;
+        xs[k] = x; ys[k] = y;
+        quiet[k] = rects.some(function (r) { return x > r[0] && x < r[2] && y > r[1] && y < r[3]; }) ? 1 : 0;
+      }
+      draw(performance.now());
+    }
+    function dot(k, dx, dy, s) { ctx.moveTo(xs[k] + dx + 1.5 * s, ys[k] + dy); ctx.arc(xs[k] + dx, ys[k] + dy, 1.5 * s, 0, 6.2832); }
+    function batch(list, color, alpha, dx, dy) {
+      if (!list.length) return;
+      ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath();
+      for (var n = 0; n < list.length; n++) dot(list[n], dx, dy, 1);
+      ctx.fill();
+    }
+    function draw(now) {
+      var dx = still ? 0 : 2 * Math.sin(now / 5300), dy = still ? 0 : 2 * Math.sin(now / 7300 + 1); // drift <= 4 px
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      var b = { u: [[], []], r: [[], []], w: [[], []] }, anim = [];
+      for (var k = 0; k < N; k++) {
+        if (!litAt[k]) b.u[quiet[k]].push(k);
+        else if (now - litAt[k] < DUR) anim.push(k);
+        else b[wrong[k] ? "w" : "r"][quiet[k]].push(k);
+      }
+      ["u", "r", "w"].forEach(function (s) {
+        for (var q = 0; q < 2; q++) batch(b[s][q], s === "u" ? NEU : ACC, A[s][q], dx, dy);
+      });
+      anim.forEach(function (k) {
+        var p = (now - litAt[k]) / DUR, e = 1 - Math.pow(1 - p, 3), sc = 1 + 0.8 * Math.sin(Math.PI * p), q = quiet[k];
+        ctx.globalAlpha = A.u[q] * (1 - e); ctx.fillStyle = NEU; ctx.beginPath(); dot(k, dx, dy, sc); ctx.fill();
+        ctx.globalAlpha = A[wrong[k] ? "w" : "r"][q] * e; ctx.fillStyle = ACC; ctx.beginPath(); dot(k, dx, dy, sc); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+    function loop(now) {
+      raf = 0;
+      if (!running) return;
+      if (now - last >= 32) { last = now; draw(now); } // ~30 fps is plenty for a 4 px drift
+      raf = requestAnimationFrame(loop);
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(layout).observe(box);
+    else window.addEventListener("resize", layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    layout();
+    return {
+      lit: function (n, pass) { var k = order[n % N]; litAt[k] = performance.now(); wrong[k] = pass ? 0 : 1; },
+      reset: function () { litAt.fill(0); if (!running) draw(performance.now()); },
+      run: function (on) { running = on && !still; if (running && !raf) raf = requestAnimationFrame(loop); }
+    };
+  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -86,6 +167,7 @@
         k.subEl.textContent = k.lang + ", 0 of " + fmt(k.items.length) + " graded";
       });
       state = { t: 0, cursor: 0, filled: 0, nextFeature: 0, hold: 0 };
+      bg.reset();
       tokens.textContent = "";
       count.textContent = "0 of " + fmt(queue.length) + " graded";
     }
@@ -96,6 +178,7 @@
       k.done++; if (!it.pass) k.wrong++;
       var ci = k.circles[slot];
       if (ci) ci.classList.add("on");
+      bg.lit(state.filled, it.pass);
       k.pctEl.textContent = pct(k.wrong / k.done);
       k.subEl.textContent = k.lang + ", " + k.wrong + " of " + fmt(k.done) + " wrong";
       state.filled++;
@@ -159,6 +242,7 @@
       var want = !userPaused && onScreen && !document.hidden;
       if (want === running) return;
       running = want;
+      bg.run(running);
       if (running) { prevT = 0; if (!raf) raf = requestAnimationFrame(tick); }
     }
     btn.hidden = false;
