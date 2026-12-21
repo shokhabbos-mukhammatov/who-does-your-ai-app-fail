@@ -18,7 +18,7 @@
 
   /* ---------- headline background: one faint dot per participant, lit as the replay grades them ---------- */
   function heroBg() {
-    var cv = $("hero-bg"), box = $("opening"), what = $("what"), head = $("finding");
+    var cv = $("hero-bg"), box = $("opening"), head = $("finding"), what = $("what") || head;
     var noop = { lit: function () {}, reset: function () {}, run: function () {} };
     if (!cv || !cv.getContext || !box || !what || !head) return noop;
     var ctx = cv.getContext("2d"), N = 1800, DUR = 400;
