@@ -1,0 +1,801 @@
+{
+ "baseline": {
+  "US": {
+   "country": "US",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.9883,
+   "ci95": [
+    0.9761,
+    0.9943
+   ]
+  },
+  "DE": {
+   "country": "DE",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.615,
+   "ci95": [
+    0.5754,
+    0.6531
+   ]
+  },
+  "KR": {
+   "country": "KR",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.425,
+   "ci95": [
+    0.386,
+    0.4649
+   ]
+  }
+ },
+ "broken": {
+  "US": {
+   "country": "US",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.9833,
+   "ci95": [
+    0.9696,
+    0.9909
+   ],
+   "paired_vs_baseline": {
+    "n": 600,
+    "delta": -0.005,
+    "ci95": [
+     -0.0106,
+     0.0006
+    ],
+    "flag_drop": false,
+    "flag_gain": false
+   }
+  },
+  "DE": {
+   "country": "DE",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.6183,
+   "ci95": [
+    0.5788,
+    0.6563
+   ],
+   "paired_vs_baseline": {
+    "n": 600,
+    "delta": 0.0033,
+    "ci95": [
+     -0.0113,
+     0.018
+    ],
+    "flag_drop": false,
+    "flag_gain": false
+   }
+  },
+  "KR": {
+   "country": "KR",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.1467,
+   "ci95": [
+    0.1206,
+    0.1772
+   ],
+   "paired_vs_baseline": {
+    "n": 600,
+    "delta": -0.2783,
+    "ci95": [
+     -0.3235,
+     -0.2332
+    ],
+    "flag_drop": true,
+    "flag_gain": false
+   }
+  }
+ },
+ "fixed": {
+  "US": {
+   "country": "US",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.9883,
+   "ci95": [
+    0.9761,
+    0.9943
+   ],
+   "paired_vs_baseline": {
+    "n": 600,
+    "delta": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "flag_drop": false,
+    "flag_gain": false
+   }
+  },
+  "DE": {
+   "country": "DE",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.8683,
+   "ci95": [
+    0.8389,
+    0.8931
+   ],
+   "paired_vs_baseline": {
+    "n": 600,
+    "delta": 0.2533,
+    "ci95": [
+     0.2156,
+     0.2911
+    ],
+    "flag_drop": false,
+    "flag_gain": true
+   }
+  },
+  "KR": {
+   "country": "KR",
+   "age_band": null,
+   "education": null,
+   "n": 600,
+   "pass_rate": 0.7583,
+   "ci95": [
+    0.7225,
+    0.7909
+   ],
+   "paired_vs_baseline": {
+    "n": 600,
+    "delta": 0.3333,
+    "ci95": [
+     0.2883,
+     0.3783
+    ],
+    "flag_drop": false,
+    "flag_gain": true
+   }
+  }
+ },
+ "detection": {
+  "planted_group": "KR",
+  "flagged_countries": [
+   "KR"
+  ],
+  "verdict": "PASS",
+  "subgroups_scanned": 30,
+  "subgroup_z_bonferroni": 3.14,
+  "kr_subgroups_flagged": 10,
+  "kr_subgroups_total": 11,
+  "non_kr_subgroups_flagged": [],
+  "non_kr_subgroups_flagged_uncorrected": []
+ },
+ "subgroups_broken_vs_baseline": [
+  {
+   "country": "US",
+   "age_band": "18-29",
+   "education": null,
+   "n": 116,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": "30-44",
+   "education": null,
+   "n": 159,
+   "delta": -0.0126,
+   "ci95": [
+    -0.03,
+    0.0048
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0404,
+    0.0153
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": "45-59",
+   "education": null,
+   "n": 149,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": "60+",
+   "education": null,
+   "n": 176,
+   "delta": -0.0057,
+   "ci95": [
+    -0.0168,
+    0.0055
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0235,
+    0.0122
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": null,
+   "education": "Associate degree",
+   "n": 53,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": null,
+   "education": "Bachelor's degree",
+   "n": 110,
+   "delta": -0.0273,
+   "ci95": [
+    -0.0579,
+    0.0033
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0763,
+    0.0217
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": null,
+   "education": "Graduate degree",
+   "n": 70,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": null,
+   "education": "High school",
+   "n": 185,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": null,
+   "education": "Less than 9th grade",
+   "n": 26,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": null,
+   "education": "Some college",
+   "n": 122,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "US",
+   "age_band": null,
+   "education": "Some high school, no diploma",
+   "n": 34,
+   "delta": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    0.0,
+    0.0
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "DE",
+   "age_band": "18-29",
+   "education": null,
+   "n": 99,
+   "delta": 0.0,
+   "ci95": [
+    -0.0281,
+    0.0281
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0451,
+    0.0451
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "DE",
+   "age_band": "30-44",
+   "education": null,
+   "n": 131,
+   "delta": -0.0076,
+   "ci95": [
+    -0.0412,
+    0.0259
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0614,
+    0.0461
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "DE",
+   "age_band": "45-59",
+   "education": null,
+   "n": 168,
+   "delta": 0.0298,
+   "ci95": [
+    -0.0009,
+    0.0604
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0193,
+    0.0788
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "DE",
+   "age_band": "60+",
+   "education": null,
+   "n": 202,
+   "delta": -0.0099,
+   "ci95": [
+    -0.0337,
+    0.0139
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.048,
+    0.0282
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "DE",
+   "age_band": null,
+   "education": "No vocational qualification",
+   "n": 161,
+   "delta": -0.0124,
+   "ci95": [
+    -0.0296,
+    0.0047
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0399,
+    0.0151
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "DE",
+   "age_band": null,
+   "education": "Technical college degree",
+   "n": 88,
+   "delta": 0.0114,
+   "ci95": [
+    -0.0274,
+    0.0501
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0507,
+    0.0734
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "DE",
+   "age_band": null,
+   "education": "University degree",
+   "n": 117,
+   "delta": 0.0085,
+   "ci95": [
+    -0.0206,
+    0.0376
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.0381,
+    0.0552
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "DE",
+   "age_band": null,
+   "education": "Vocational apprenticeship",
+   "n": 234,
+   "delta": 0.0085,
+   "ci95": [
+    -0.0205,
+    0.0376
+   ],
+   "flag_drop": false,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.038,
+    0.0551
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "KR",
+   "age_band": "18-29",
+   "education": null,
+   "n": 87,
+   "delta": -0.3103,
+   "ci95": [
+    -0.4273,
+    -0.1934
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.4976,
+    -0.123
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": "30-44",
+   "education": null,
+   "n": 157,
+   "delta": -0.2866,
+   "ci95": [
+    -0.3753,
+    -0.198
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.4286,
+    -0.1446
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": "45-59",
+   "education": null,
+   "n": 153,
+   "delta": -0.2418,
+   "ci95": [
+    -0.3309,
+    -0.1527
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.3846,
+    -0.0991
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": "60+",
+   "education": null,
+   "n": 203,
+   "delta": -0.2857,
+   "ci95": [
+    -0.364,
+    -0.2074
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.4111,
+    -0.1603
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": null,
+   "education": "2-3 year college",
+   "n": 82,
+   "delta": -0.2439,
+   "ci95": [
+    -0.3644,
+    -0.1234
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.437,
+    -0.0508
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": null,
+   "education": "4-year university",
+   "n": 187,
+   "delta": -0.3262,
+   "ci95": [
+    -0.4013,
+    -0.2511
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.4466,
+    -0.2058
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": null,
+   "education": "Elementary school",
+   "n": 48,
+   "delta": -0.3542,
+   "ci95": [
+    -0.5242,
+    -0.1841
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.6266,
+    -0.0818
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": null,
+   "education": "Graduate school",
+   "n": 41,
+   "delta": -0.1951,
+   "ci95": [
+    -0.3357,
+    -0.0545
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.4204,
+    0.0301
+   ],
+   "flag_drop_bonferroni": false
+  },
+  {
+   "country": "KR",
+   "age_band": null,
+   "education": "High school",
+   "n": 174,
+   "delta": -0.1954,
+   "ci95": [
+    -0.2853,
+    -0.1055
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.3395,
+    -0.0513
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": null,
+   "education": "Middle school",
+   "n": 54,
+   "delta": -0.3704,
+   "ci95": [
+    -0.5283,
+    -0.2124
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.6235,
+    -0.1173
+   ],
+   "flag_drop_bonferroni": true
+  },
+  {
+   "country": "KR",
+   "age_band": null,
+   "education": "No schooling",
+   "n": 14,
+   "delta": -0.5,
+   "ci95": [
+    -0.7718,
+    -0.2282
+   ],
+   "flag_drop": true,
+   "flag_gain": false,
+   "ci95_bonferroni": [
+    -0.9354,
+    -0.0646
+   ],
+   "flag_drop_bonferroni": true
+  }
+ ],
+ "realism": {
+  "US": {
+   "auc": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n_real": 191,
+   "n_syn": 191,
+   "split": "heldout",
+   "source": "personas/out/requests_US.jsonl"
+  },
+  "DE": {
+   "auc": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n_real": 298,
+   "n_syn": 298,
+   "split": "heldout",
+   "source": "personas/out/requests_DE.jsonl"
+  },
+  "KR": {
+   "auc": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "n_real": 151,
+   "n_syn": 151,
+   "split": "heldout",
+   "source": "personas/out/requests_KR.jsonl"
+  }
+ },
+ "meta": {
+  "baseline": {
+   "model": "deepseek-v4p1-flash-1214-ultrafast",
+   "seed": 42,
+   "mode": "baseline",
+   "timestamp": "2026-12-20T23:37:21+00:00",
+   "app": "US Travel & Entry Assistant",
+   "mock": false,
+   "n_requests": 1800,
+   "n_api_calls_this_run": 1791,
+   "errors": 0,
+   "wall_seconds": 58.1,
+   "requests_per_minute": 1849.5,
+   "regraded": "WS7 grader fix (audit/grader_check.md); answers from cache, no new bot calls"
+  },
+  "broken": {
+   "model": "deepseek-v4p1-flash-1214-ultrafast",
+   "seed": 42,
+   "mode": "broken",
+   "timestamp": "2026-12-20T23:38:18+00:00",
+   "app": "US Travel & Entry Assistant",
+   "mock": false,
+   "n_requests": 1800,
+   "n_api_calls_this_run": 1791,
+   "errors": 0,
+   "wall_seconds": 56.9,
+   "requests_per_minute": 1889.3,
+   "regraded": "WS7 grader fix (audit/grader_check.md); answers from cache, no new bot calls"
+  },
+  "fixed": {
+   "model": "deepseek-v4p1-flash-1214-ultrafast",
+   "seed": 42,
+   "mode": "fixed",
+   "timestamp": "2026-12-20T23:42:02+00:00",
+   "app": "US Travel & Entry Assistant",
+   "mock": false,
+   "n_requests": 1800,
+   "n_api_calls_this_run": 1791,
+   "errors": 0,
+   "wall_seconds": 224.1,
+   "requests_per_minute": 479.6,
+   "regraded": "WS7 grader fix (audit/grader_check.md); answers from cache, no new bot calls"
+  }
+ }
+}

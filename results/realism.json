@@ -1,0 +1,35 @@
+{
+ "US": {
+  "auc": 1.0,
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "n_real": 191,
+  "n_syn": 191,
+  "split": "heldout",
+  "source": "personas/out/requests_US.jsonl"
+ },
+ "DE": {
+  "auc": 1.0,
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "n_real": 298,
+  "n_syn": 298,
+  "split": "heldout",
+  "source": "personas/out/requests_DE.jsonl"
+ },
+ "KR": {
+  "auc": 1.0,
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "n_real": 151,
+  "n_syn": 151,
+  "split": "heldout",
+  "source": "personas/out/requests_KR.jsonl"
+ }
+}

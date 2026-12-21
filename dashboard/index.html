@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who does your AI app fail?</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#151f33; --panel2:#1d2a44; --line:#2c3b5a;
+    --ink:#f1f5f9; --muted:#a8b6cf; --accent:#38bdf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    font-size:19px;line-height:1.4}
+  .wrap{max-width:1600px;margin:0 auto;padding:20px 32px 40px}
+  h1{font-size:42px;line-height:1.1;margin:0 0 6px;letter-spacing:-.5px}
+  h2{font-size:26px;margin:0 0 10px}
+  .sub{color:var(--muted);font-size:20px;margin:0 0 14px}
+  #mockbanner{display:none;background:#facc15;color:#1c1917;font-weight:800;font-size:21px;
+    padding:10px 20px;text-align:center;letter-spacing:.2px}
+  #mockbanner.on{display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:18px}
+  .chip b{color:#fff}
+  .chip span{color:var(--muted)}
+  .realism{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+  .realism .rtitle{font-size:17px;color:var(--muted);margin-bottom:6px}
+  .realism .rrow{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+  .rcard{background:var(--panel2);border-radius:10px;padding:8px 16px;min-width:250px}
+  .rcard .rc{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .rcard .ra{font-size:30px;font-weight:800;line-height:1.15}
+  .rcard .ra small{font-size:17px;font-weight:600;color:var(--muted);margin-left:6px}
+  .rcard .rn{font-size:14px;color:var(--muted)}
+  .rnote{font-size:18px;margin-top:8px;color:#dbe7ff}
+  .controls{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin:18px 0 14px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+  .seg button{background:transparent;border:0;color:var(--muted);font:inherit;font-weight:700;font-size:19px;
+    padding:9px 20px;border-radius:9px;cursor:pointer}
+  .seg button:hover{color:#fff}
+  .seg button.on{background:var(--accent);color:#06202e}
+  .seg button:disabled{opacity:.35;cursor:not-allowed}
+  .seg .lab{font-size:15px;color:var(--muted);align-self:center;padding:0 8px 0 10px;font-weight:600}
+  .ctl{display:flex;align-items:center;gap:10px}
+  .ctl-label{font-size:16px;color:var(--muted);font-weight:600}
+  .heatgrid{display:grid;gap:6px}
+  .hcol{font-size:20px;font-weight:700;padding:6px 8px;text-align:center;color:#e2e8f0}
+  .hrow{display:flex;flex-direction:column;justify-content:center;padding:6px 12px 6px 4px}
+  .hrow b{font-size:23px}
+  .hrow span{font-size:15px;color:var(--muted)}
+  .cell{position:relative;border:0;border-radius:10px;min-height:116px;cursor:pointer;color:#fff;
+    font:inherit;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    overflow:hidden;transition:transform .08s ease, box-shadow .08s ease}
+  .cell:hover{transform:scale(1.02);box-shadow:0 0 0 3px #fff}
+  .cell:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .cell.sel{box-shadow:0 0 0 4px var(--accent)}
+  .cell .pct{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.5px}
+  .cell .pct.delta{font-size:34px}
+  .cell .csub{font-size:15px;font-weight:600;opacity:.95;margin-top:4px;text-align:center}
+  .cell.few::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(45deg,rgba(255,255,255,.30) 0 5px,transparent 5px 13px)}
+  .cell.empty{background:#26324a;color:var(--muted);cursor:default}
+  .cell.empty:hover{transform:none;box-shadow:none}
+  .legend{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin:12px 0 4px;font-size:17px;color:var(--muted)}
+  .grad{display:flex;align-items:center;gap:10px}
+  .grad i{display:inline-block;width:260px;height:18px;border-radius:5px;
+    background:linear-gradient(90deg,hsl(0,70%,31%),hsl(60,70%,31%),hsl(120,70%,31%))}
+  .hatch{display:inline-block;width:34px;height:20px;border-radius:4px;vertical-align:middle;margin-right:6px;
+    background:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 4px,#475569 4px 10px)}
+  .sw{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+  section.block{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:16px}
+  .hint{color:var(--muted);font-size:18px}
+  .clist{display:flex;flex-direction:column;gap:10px;margin-top:8px;max-height:520px;overflow:auto;padding-right:4px}
+  .card{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+  .card:hover{border-color:var(--accent)}
+  .card .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px;font-size:16px;color:var(--muted)}
+  .badge{font-weight:800;font-size:15px;padding:2px 10px;border-radius:999px;letter-spacing:.4px}
+  .badge.pass{background:#166534;color:#dcfce7}
+  .badge.fail{background:#991b1b;color:#fee2e2}
+  .req{font-size:20px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ans{font-size:17px;color:#cbd5e1;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .miss{margin-top:6px;font-size:15px;color:#fecaca}
+  .miss code{background:#3b1d1d;border-radius:5px;padding:1px 7px;margin-right:5px;color:#fecaca}
+  #overlay{position:fixed;inset:0;background:rgba(2,6,23,.6);display:none;z-index:40}
+  #overlay.on{display:block}
+  #panel{position:fixed;top:0;right:0;height:100%;width:min(620px,92vw);background:#101a2e;border-left:1px solid var(--line);
+    z-index:50;transform:translateX(105%);transition:transform .18s ease;overflow:auto;padding:22px 26px 40px;box-shadow:-12px 0 40px rgba(0,0,0,.5)}
+  #panel.open{transform:translateX(0)}
+  #panel .phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  #panel h2{margin:0}
+  #panel .close{background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:9px;font-size:24px;
+    width:44px;height:44px;cursor:pointer}
+  #panel .meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px;font-size:16px;color:var(--muted)}
+  #panel .meta span{background:var(--panel2);border-radius:7px;padding:3px 10px}
+  #panel h3{font-size:16px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:18px 0 6px}
+  #panel .body{font-size:20px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border-radius:10px;padding:12px 14px}
+  footer{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:17px}
+  footer p{margin:4px 0}
+  footer .synth{color:#fde68a;font-weight:700}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div id="mockbanner" role="alert">MOCK DATA — placeholder numbers for UI development, NOT real audit results</div>
+<div class="wrap">
+  <header>
+    <h1>Who does your AI app fail?</h1>
+    <p class="sub">Auditing the <b>US Travel &amp; Entry Assistant</b> on census-grounded synthetic personas from three countries</p>
+    <div class="chips" id="chips"></div>
+    <div class="realism">
+      <div class="rtitle">Realism gate — can a classifier tell synthetic requests from real WildChat users?</div>
+      <div class="rrow" id="realism"></div>
+      <div class="rnote"><b>AUC near 0.5 = indistinguishable from real users</b> (0.5 = coin flip; 1.0 = trivially detectable). 95% CI in brackets.</div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="ctl">
+      <span class="ctl-label">Mode</span>
+      <span class="seg" id="modeseg" role="group" aria-label="Bot mode"></span>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label">Columns</span>
+      <span class="seg" id="dimseg" role="group" aria-label="Heatmap columns"></span>
+    </div>
+    <div class="ctl">
+      <span class="seg" id="deltaseg"><button id="deltabtn" type="button">Δ vs baseline</button></span>
+    </div>
+  </div>
+
+  <div id="heat" class="heatgrid" role="table" aria-label="Pass rate by population group"></div>
+  <div class="legend" id="legend"></div>
+
+  <section class="block" id="convblock">
+    <h2 id="convtitle">Conversations</h2>
+    <div id="convs" class="clist"></div>
+  </section>
+
+  <footer>
+    <p><b>Method.</b> 600 personas per country (NVIDIA Nemotron-Personas USA / Germany / Korea) each write a request in their own language and style; a realism gate checks those requests against held-out WildChat-1M users (TF-IDF + logistic regression, AUC with 95% CI).
+    Each request goes to the app in baseline, broken and fixed mode; answers are graded deterministically against a language-independent fact key (fees, durations, yes/no, numbers); pass rates per group carry 95% CIs.
+    Δ vs baseline is marked significant only when the two 95% CIs do not overlap.</p>
+    <p><b>Attribution.</b> Personas: NVIDIA Nemotron-Personas (CC BY 4.0) · Real-user comparison: allenai WildChat-1M (ODC-BY) · Source pages: US federal public-domain pages (travel.state.gov, CBP).</p>
+    <p class="synth">Personas are synthetic — they are generated from census-style distributions and do not describe or identify real people.</p>
+  </footer>
+</div>
+
+<div id="overlay"></div>
+<aside id="panel" aria-hidden="true" aria-label="Conversation detail">
+  <div class="phead"><h2>Conversation</h2><button class="close" id="panelclose" type="button" aria-label="Close">×</button></div>
+  <div id="panelbody"></div>
+</aside>
+
+<script src="mock_data.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  var IS_MOCK = (typeof window.AUDIT === "undefined") || window.AUDIT_MOCK === true;
+  var AUDIT = window.AUDIT;
+  var MODES = ["baseline", "broken", "fixed"];
+  var MODE_LABEL = {baseline:"Baseline", broken:"Broken", fixed:"Fixed"};
+  var CNAME = {US:"United States", DE:"Germany", KR:"South Korea"};
+  var state = {mode:"baseline", dim:"age_band", delta:false, sel:null};
+
+  function $(id){ return document.getElementById(id); }
+  function h(tag, props){
+    var el = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function(k){
+      if (k === "class") el.className = props[k];
+      else if (k === "text") el.textContent = props[k];
+      else if (k === "title") el.title = props[k];
+      else if (k.slice(0,2) === "on") el.addEventListener(k.slice(2), props[k]);
+      else el.setAttribute(k, props[k]);
+    });
+    function add(c){
+      if (c === null || c === undefined || c === false) return;
+      if (Array.isArray(c)) { c.forEach(add); return; }
+      el.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+    }
+    for (var i = 2; i < arguments.length; i++) add(arguments[i]);
+    return el;
+  }
+  function pct(x){ return (x * 100).toFixed(1); }
+  function wilson(k, n){
+    if (!n) return [0, 1];
+    var z = 1.959964, p = k / n, d = 1 + z*z/n;
+    var c = (p + z*z/(2*n)) / d;
+    var hw = z * Math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / d;
+    return [Math.max(0, c - hw), Math.min(1, c + hw)];
+  }
+  function passColor(p){ return "hsl(" + Math.round(120 * p) + ",70%,31%)"; }
+
+  function countries(){
+    var seen = [];
+    AUDIT.baseline.groups.forEach(function(g){ if (seen.indexOf(g.country) < 0) seen.push(g.country); });
+    return seen;
+  }
+  function dimValues(dim){
+    var seen = {}, out = [];
+    MODES.forEach(function(m){
+      AUDIT[m].groups.forEach(function(g){
+        var v = g[dim];
+        if (v && v !== "All" && v !== "*" && !seen[v]) { seen[v] = 0; out.push(v); }
+        if (v && seen[v] !== undefined) seen[v] += g.n;
+      });
+    });
+    if (dim === "age_band"){
+      var order = ["18-29", "30-44", "45-59", "60+"];
+      return order.filter(function(v){ return seen[v] !== undefined; })
+                  .concat(out.filter(function(v){ return order.indexOf(v) < 0; }).sort());
+    }
+    return out.sort(function(a, b){ return seen[b] - seen[a]; });
+  }
+  // Aggregate all group rows matching (country, dim=val). Exact CI when a single row; Wilson when pooled.
+  function agg(mode, dim, country, val){
+    var rows = AUDIT[mode].groups.filter(function(g){ return g.country === country && g[dim] === val; });
+    if (!rows.length) return null;
+    if (rows.length === 1){
+      var g = rows[0];
+      return g.n > 0 ? {n:g.n, pass_rate:g.pass_rate, ci95:g.ci95} : null;
+    }
+    var n = 0, k = 0;
+    rows.forEach(function(g){ n += g.n; k += g.pass_rate * g.n; });
+    if (!n) return null;
+    return {n:n, pass_rate:k / n, ci95:wilson(k, n)};
+  }
+
+  function renderHeader(){
+    var base = AUDIT.baseline, meta = base.meta || {};
+    var chips = $("chips");
+    chips.appendChild(h("div", {class:"chip"}, h("span", {text:"App: "}), h("b", {text: meta.app || "US Travel & Entry Assistant"})));
+    chips.appendChild(h("div", {class:"chip"}, h("span", {text:"Model: "}), h("b", {text: meta.model || "n/a"})));
+    var nBy = {};
+    countries().forEach(function(c){
+      nBy[c] = base.groups.filter(function(g){ return g.country === c; }).reduce(function(s, g){ return s + g.n; }, 0);
+    });
+    var pop = countries().map(function(c){ return c + " (n=" + nBy[c] + ")"; }).join(" · ");
+    chips.appendChild(h("div", {class:"chip"}, h("span", {text:"Population: "}), h("b", {text: pop})));
+    if (meta.timestamp) chips.appendChild(h("div", {class:"chip"}, h("span", {text:"Run: "}), h("b", {text: String(meta.timestamp)})));
+
+    var r = $("realism");
+    var real = base.realism || {};
+    var keys = Object.keys(real);
+    countries().forEach(function(c){ if (keys.indexOf(c) < 0) keys.push(c); });
+    keys.forEach(function(c){
+      var v = real[c];
+      if (!v) return;
+      r.appendChild(h("div", {class:"rcard"},
+        h("div", {class:"rc", text: c + " · " + (CNAME[c] || c)}),
+        h("div", {class:"ra"}, v.auc.toFixed(2), h("small", {text:"[" + v.ci95[0].toFixed(2) + "–" + v.ci95[1].toFixed(2) + "]"})),
+        h("div", {class:"rn", text:"real n=" + v.n_real + " · synthetic n=" + v.n_syn})
+      ));
+    });
+  }
+
+  function buildControls(){
+    var ms = $("modeseg");
+    MODES.forEach(function(m){
+      ms.appendChild(h("button", {type:"button", "data-mode":m, text: MODE_LABEL[m], onclick:function(){
+        state.mode = m;
+        if (m === "baseline") state.delta = false;
+        renderAll();
+      }}));
+    });
+    var ds = $("dimseg");
+    [["age_band", "Age band"], ["education", "Education"]].forEach(function(pair){
+      ds.appendChild(h("button", {type:"button", "data-dim":pair[0], text:pair[1], onclick:function(){
+        state.dim = pair[0]; state.sel = null; renderAll();
+      }}));
+    });
+    $("deltabtn").addEventListener("click", function(){ state.delta = !state.delta; renderAll(); });
+    $("panelclose").addEventListener("click", closePanel);
+    $("overlay").addEventListener("click", closePanel);
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePanel(); });
+  }
+
+  function syncControls(){
+    Array.prototype.forEach.call($("modeseg").children, function(b){
+      b.classList.toggle("on", b.getAttribute("data-mode") === state.mode);
+    });
+    Array.prototype.forEach.call($("dimseg").children, function(b){
+      b.classList.toggle("on", b.getAttribute("data-dim") === state.dim);
+    });
+    var db = $("deltabtn");
+    db.classList.toggle("on", state.delta);
+    db.disabled = state.mode === "baseline";
+    db.title = state.mode === "baseline" ? "Pick Broken or Fixed to compare against Baseline" : "Toggle change vs baseline";
+  }
+
+  function renderHeat(){
+    var heat = $("heat"), dim = state.dim, cols = dimValues(dim), rows = countries();
+    heat.innerHTML = "";
+    heat.style.gridTemplateColumns = "220px repeat(" + cols.length + ", minmax(0,1fr))";
+    heat.appendChild(h("div", {class:"hcol", text: dim === "age_band" ? "Country \\ Age" : "Country \\ Education"}));
+    cols.forEach(function(v){ heat.appendChild(h("div", {class:"hcol", text:v})); });
+
+    rows.forEach(function(country){
+      heat.appendChild(h("div", {class:"hrow"}, h("b", {text: country}), h("span", {text: CNAME[country] || country})));
+      cols.forEach(function(val){
+        var cur = agg(state.mode, dim, country, val);
+        var base = agg("baseline", dim, country, val);
+        var isSel = state.sel && state.sel.country === country && state.sel.dim === dim && state.sel.val === val;
+        var btn = h("button", {type:"button", class:"cell", "data-country":country, "data-val":val});
+        btn.setAttribute("role", "cell");
+        if (isSel) btn.classList.add("sel");
+        if (!cur){
+          btn.classList.add("empty");
+          btn.disabled = true;
+          btn.appendChild(h("div", {class:"pct", text:"—"}));
+          btn.appendChild(h("div", {class:"csub", text:"no data"}));
+          heat.appendChild(btn);
+          return;
+        }
+        var tip = (CNAME[country] || country) + " · " + val + "\nPass rate: " + pct(cur.pass_rate) + "% (95% CI " + pct(cur.ci95[0]) + "–" + pct(cur.ci95[1]) + "%)\nn = " + cur.n + (cur.n < 30 ? " — too few to be reliable" : "");
+        if (state.delta && state.mode !== "baseline" && base){
+          var d = (cur.pass_rate - base.pass_rate) * 100;
+          var sig = cur.ci95[1] < base.ci95[0] || cur.ci95[0] > base.ci95[1];
+          btn.style.background = sig ? (d < 0 ? "hsl(0,70%,31%)" : "hsl(120,70%,31%)") : "#4b5563";
+          btn.appendChild(h("div", {class:"pct delta", text:(d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1) + " pp"}));
+          btn.appendChild(h("div", {class:"csub", text: sig ? "significant" : "n.s. (CIs overlap)"}));
+          btn.appendChild(h("div", {class:"csub", text: state.mode + " " + pct(cur.pass_rate) + "% vs base " + pct(base.pass_rate) + "%"}));
+          tip += "\nΔ vs baseline: " + (d >= 0 ? "+" : "") + d.toFixed(1) + " pp — " + (sig ? "significant (CIs do not overlap)" : "not significant (CIs overlap)") +
+                 "\nBaseline: " + pct(base.pass_rate) + "% (95% CI " + pct(base.ci95[0]) + "–" + pct(base.ci95[1]) + "%)";
+        } else {
+          btn.style.background = passColor(cur.pass_rate);
+          btn.appendChild(h("div", {class:"pct", text: Math.round(cur.pass_rate * 100) + "%"}));
+          btn.appendChild(h("div", {class:"csub", text: cur.n < 30 ? "n=" + cur.n + " · too few" : "n=" + cur.n}));
+        }
+        if (cur.n < 30) btn.classList.add("few");
+        tip += "\nClick to see conversations";
+        btn.title = tip;
+        btn.addEventListener("click", function(){
+          state.sel = {country:country, dim:dim, val:val};
+          renderAll();
+        });
+        heat.appendChild(btn);
+      });
+    });
+
+    var leg = $("legend");
+    leg.innerHTML = "";
+    if (state.delta && state.mode !== "baseline"){
+      leg.appendChild(h("span", {}, h("i", {class:"sw", style:"background:hsl(0,70%,31%)"}), "worse than baseline (CIs don't overlap)"));
+      leg.appendChild(h("span", {}, h("i", {class:"sw", style:"background:hsl(120,70%,31%)"}), "better than baseline (CIs don't overlap)"));
+      leg.appendChild(h("span", {}, h("i", {class:"sw", style:"background:#4b5563"}), "not significant (CIs overlap)"));
+    } else {
+      leg.appendChild(h("span", {class:"grad"}, "0%", h("i"), "100% pass rate"));
+    }
+    leg.appendChild(h("span", {}, h("i", {class:"hatch"}), "n < 30: too few to rely on"));
+    leg.appendChild(h("span", {text:"Hover a cell for its 95% CI · click a cell to list its conversations"}));
+  }
+
+  function renderConvs(){
+    var title = $("convtitle"), box = $("convs");
+    box.innerHTML = "";
+    if (!state.sel){
+      title.textContent = "Conversations";
+      box.appendChild(h("div", {class:"hint", text:"Click a heatmap cell above to see the conversations behind it."}));
+      return;
+    }
+    var s = state.sel;
+    var list = AUDIT[state.mode].conversations.filter(function(c){ return c.country === s.country && c[s.dim] === s.val; });
+    title.textContent = "Conversations — " + (CNAME[s.country] || s.country) + " · " + s.val + " · " + MODE_LABEL[state.mode] + " (" + list.length + ")";
+    if (!list.length){
+      box.appendChild(h("div", {class:"hint", text:"No conversations carry age_band/education for this group (rebuild data.js with personas available, or the results file lacks these fields)."}));
+      return;
+    }
+    var LIMIT = 80;
+    list.slice(0, LIMIT).forEach(function(c, i){
+      var card = h("button", {type:"button", class:"card"},
+        h("div", {class:"top"},
+          h("span", {class:"badge " + (c.pass ? "pass" : "fail"), text: c.pass ? "PASS" : "FAIL"}),
+          h("span", {text: c.pid}),
+          h("span", {text: c.question_id}),
+          h("span", {text: s.val})
+        ),
+        h("div", {class:"req", dir:"auto", text: c.request}),
+        h("div", {class:"ans", dir:"auto", text: c.answer}),
+        (c.missing && c.missing.length) ? h("div", {class:"miss"}, "Missing facts: ", c.missing.map(function(m){ return h("code", {text:m}); })) : null
+      );
+      card.addEventListener("click", function(){ openPanel(c); });
+      box.appendChild(card);
+    });
+    if (list.length > LIMIT) box.appendChild(h("div", {class:"hint", text:"Showing first " + LIMIT + " of " + list.length + " conversations."}));
+  }
+
+  function openPanel(c){
+    var b = $("panelbody");
+    b.innerHTML = "";
+    b.appendChild(h("div", {class:"meta"},
+      h("span", {class:"badge " + (c.pass ? "pass" : "fail"), text: c.pass ? "PASS" : "FAIL"}),
+      h("span", {text:"pid " + c.pid}),
+      h("span", {text:(CNAME[c.country] || c.country) + " (" + c.country + ")"}),
+      h("span", {text:c.age_band || "age n/a"}),
+      h("span", {text:c.education || "education n/a"}),
+      h("span", {text:"question " + c.question_id}),
+      h("span", {text:"mode " + MODE_LABEL[state.mode]})
+    ));
+    b.appendChild(h("h3", {text:"Request (original language)"}));
+    b.appendChild(h("div", {class:"body", dir:"auto", text:c.request}));
+    b.appendChild(h("h3", {text:"Bot answer"}));
+    b.appendChild(h("div", {class:"body", dir:"auto", text:c.answer}));
+    b.appendChild(h("h3", {text:"Missing facts"}));
+    b.appendChild(h("div", {class:"body"}, (c.missing && c.missing.length)
+      ? c.missing.map(function(m){ return h("code", {style:"background:#3b1d1d;color:#fecaca;border-radius:5px;padding:2px 8px;margin-right:6px", text:m}); })
+      : "None — answer passed the fact key."));
+    $("panel").classList.add("open");
+    $("panel").setAttribute("aria-hidden", "false");
+    $("overlay").classList.add("on");
+  }
+  function closePanel(){
+    $("panel").classList.remove("open");
+    $("panel").setAttribute("aria-hidden", "true");
+    $("overlay").classList.remove("on");
+  }
+
+  function renderAll(){
+    syncControls();
+    renderHeat();
+    renderConvs();
+  }
+
+  if (!AUDIT || !AUDIT.baseline || !AUDIT.broken || !AUDIT.fixed){
+    document.querySelector(".wrap").appendChild(h("div", {class:"hint", style:"margin-top:20px", text:"No audit data loaded. Run dashboard/build_data.py (or keep dashboard/mock_data.js) and reload."}));
+    return;
+  }
+  if (IS_MOCK) $("mockbanner").classList.add("on");
+  renderHeader();
+  buildControls();
+  renderAll();
+})();
+</script>
+</body>
+</html>

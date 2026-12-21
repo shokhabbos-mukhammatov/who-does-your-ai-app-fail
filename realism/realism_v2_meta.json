@@ -1,0 +1,70 @@
+{
+ "model": "deepseek-v4p1-flash-1214-ultrafast",
+ "n_per_country": 300,
+ "grid": {
+  "default": {
+   "formality": 0.5,
+   "typo_rate": 0.15,
+   "length": 0.4,
+   "code_mix": 0.3
+  },
+  "short_neutral": {
+   "formality": 0.4,
+   "typo_rate": 0.3,
+   "length": 0.15,
+   "code_mix": 0.3
+  },
+  "short_casual": {
+   "formality": 0.2,
+   "typo_rate": 0.4,
+   "length": 0.1,
+   "code_mix": 0.3
+  },
+  "terse_sloppy": {
+   "formality": 0.05,
+   "typo_rate": 0.6,
+   "length": 0.0,
+   "code_mix": 0.5
+  }
+ },
+ "intent_seed": 0,
+ "tune_seed": 100,
+ "final_seed": 200,
+ "leakage_note": "intents are written only from held-in real turns; tuning compares against the other held-in half; the held-out split is used only for final AUCs",
+ "countries": {
+  "US": {
+   "n_heldin": 210,
+   "n_heldout": 191,
+   "n_intents": 210,
+   "n_personas": 600,
+   "n_fail_lang": {
+    "default": 0,
+    "short_casual": 0
+   },
+   "seconds": 61.1
+  },
+  "DE": {
+   "n_heldin": 320,
+   "n_heldout": 298,
+   "n_intents": 320,
+   "n_personas": 600,
+   "n_fail_lang": {
+    "default": 2,
+    "short_neutral": 6
+   },
+   "seconds": 119.6
+  },
+  "KR": {
+   "n_heldin": 152,
+   "n_heldout": 151,
+   "n_intents": 152,
+   "n_personas": 600,
+   "n_fail_lang": {
+    "default": 0,
+    "short_neutral": 0
+   },
+   "seconds": 126.3
+  }
+ },
+ "total_seconds": 307.0
+}

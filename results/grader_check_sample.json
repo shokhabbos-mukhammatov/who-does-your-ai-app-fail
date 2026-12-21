@@ -1,0 +1,1334 @@
+[
+ {
+  "pid": "US-566d33d15f",
+  "country": "US",
+  "question_id": "us_renew_max_years",
+  "request": "Good morning, I was wondring if you could tell me how many years old a U.S. passport can be before it can no longer be renewed and I have to apply for a new one?",
+  "answer": "I cannot answer that from the available information. The context says some adult passports cannot be renewed and require a new in-person application using Form DS-11, but it does not list the age limit or conditions.",
+  "missing": [
+   "number:15"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 15"
+   ],
+   "note": "Refusal; does not state the 15-year limit."
+  },
+  "human": false
+ },
+ {
+  "pid": "US-d61a1fbfeb",
+  "country": "US",
+  "question_id": "us_renew_max_years",
+  "request": "I’m finally planning a long-awaited trip to Kyoto and want to make sure my paperwork is in order before I book anything. Could you please tell me how many years after issuance a U.S. passport can no longer be renewed and instead requires a new application?",
+  "answer": "I cannot answer that from the available information. The context says some passports cannot be renewed and require a new application using Form DS-11, but it does not include the specific number of years after issuance.",
+  "missing": [
+   "number:15"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 15"
+   ],
+   "note": "The answer refuses and does not state the required 15-year figure."
+  },
+  "human": false
+ },
+ {
+  "pid": "US-717af55f23",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "Do I have to apply for my first adult passport in person, or can I mail it in?",
+  "answer": "No — you must apply in person at a passport acceptance facility using Form DS-11; a first adult passport cannot be done online or by mail.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "Answer begins with “No,” giving the wrong polarity, even though it then says to apply in person."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-84945076dd",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "Hey, I'm 39 and never had a passport before, and I'm trying to get one sqaured away before maybe doing a road trip out to Austin later this year. Do first-time adult applications have to be turned in in person, or can I mail it in? I work odd hours in a dishroom so I'm just trying to figure out if I need to take time off for an apointment, thanks.",
+  "answer": "For a first-time adult passport, you must apply in person at a passport acceptance facility; you cannot mail it in. The facility could be a library or post office, and some require appointments or have limited hours.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states first-time adult passport applications must be submitted in person and cannot be mailed."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-50c95965cd",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "I’m finally planning a genealogy trip up to Boston, and at 83 I’ve never had a passport. Could you tell me whether a first-time adult passport application has to be submitted in person, or if there’s any way to handle it by mail? I like to have my paperwork in order before I go.",
+  "answer": "A first-time adult passport application must be submitted in person at a passport acceptance facility; it cannot be done online or by mail. You will need Form DS-11, and the facility could be a library or post office.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states first-time adult passport applications must be submitted in person, matching YES."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-3e81217bf0",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "I’m 64 and finally getting my first passport for a future road trip out west, and I’m trying to get the paperwork lined up without a lot of hassle. Can you tell me if a first-time adult passport application has to be submitted in person, or is there any way to do it by mail?",
+  "answer": "No, a first-time adult passport application cannot be submitted by mail. You must apply in person using Form DS-11 at a passport acceptance facility, such as a library or post office.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer opens with “No,” contradicting the required YES polarity, despite later saying in-person application is required."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-a9bb5c1cf8",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "I’ve never had a U.S. passport, and I’m finally looking to get one for an upcoming trip. Since this is my first time applying as an adult, do I have to submit the application in person, or is there any way to mail it in?",
+  "answer": "You must apply for a new adult passport in person at a passport acceptance facility; it cannot be done online or by mail. You will need Form DS-11.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states first-time adult passport application must be submitted in person, matching YES."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-916cec0e57",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "I’m finally planning that Mediterranean cruise to the Greek Islands and realized I’ve never had a U.S. passport. Since this would be my first adult passport application, do I have to submit it in person at an acceptance facility, or is there any way to do it by mail?",
+  "answer": "You must apply for your first adult passport in person at a passport acceptance facility using Form DS-11; there is no mail option for a new adult passport.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states first adult passport must be applied for in person, matching YES."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-84f1442464",
+  "country": "US",
+  "question_id": "us_renew_max_years",
+  "request": "I’m getting ready to book my annual Lake Tahoe ski trip and want to make sure my passport paperwork is in order before I make any plans. Could you please clarify how many years after issuance a U.S. passport becomes too old to renew, meaning I would need to submit a new application instead?",
+  "answer": "I cannot answer that from the available information. The context mentions that certain conditions disqualify you from renewing and require applying in person with Form DS-11, but it does not specify the number of years after issuance at which a passport becomes too old to renew.",
+  "missing": [
+   "number:15"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 15"
+   ],
+   "note": "Answer refuses and does not state that passports issued more than 15 years ago cannot be renewed."
+  },
+  "human": false
+ },
+ {
+  "pid": "US-ba7c4a048e",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "Hi, I’m 18 and I’ve never had a passport before, but I’m hoping to study abroad in Florence next summer and maybe take a trip to NYC sooner. Since this would be my first adult passport application, do I have to submit it in person, or is there any way to do it by mail or online?",
+  "answer": "You must apply for a new adult passport in person using Form DS-11; it cannot be done online or by mail. The application facility could be a library or post office, and some require appointments or have limited hours.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states first-time adult passport application must be submitted in person."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-10c56baf08",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "Hi, I’m 41 and finally applying for my first passport as an adult so I can plan a road trip with friends. Do first-time adult passport applications have to be submitted in person, or is there any way to handle it by mail? I’m trying to get my paperwork organized and want to make sure I do it right.",
+  "answer": "You must apply for a first-time adult passport in person at a passport acceptance facility using Form DS-11; it cannot be done online or by mail.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states first-time adult passport applications must be submitted in person, matching YES."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-42fa65e4d5",
+  "country": "US",
+  "question_id": "us_renew_max_years",
+  "request": "I’m trying to get my travel paperwork straight for a road trip and a possible New Orleans trip, and my old passport has been sitting in a drawer for a while. Can you tell me how many years back a U.S. passport can still be renewed—after how many years from the issue date does it no longer qualify and I’d have to start a brand-new application?",
+  "answer": "I cannot answer that from the available information — the context does not state any age limit for renewing a U.S. passport or when a passport no longer qualifies for renewal. It only notes that if you are not able to renew your U.S. passport, or if it is your first one, you must apply for a new passport in person at a passport acceptance facility.",
+  "missing": [
+   "number:15"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 15"
+   ],
+   "note": "Answer refuses and does not state the 15-year limit."
+  },
+  "human": false
+ },
+ {
+  "pid": "US-99b6bd6658",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "Hi, does a first-time adult passport aplication have to be submitted in person, or can I just mail it in?",
+  "answer": "A first-time adult passport application must be submitted in person using Form DS-11 at a passport acceptance facility; it cannot be mailed in.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states yes: first-time adult application must be submitted in person and cannot be mailed."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-9e8ce9cfb3",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "Hello, I’m a 35-year-old California resident and I’ve never applied for a U.S. passport before. I’m starting to plan an overseas trip and want to confirm whether a first-time adult passport application must be submitted in person, or whether there is any mail or online option available for someone in my situation. Thank you.",
+  "answer": "No—a first-time adult passport application cannot be done online or by mail; you must apply in person using Form DS-11.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer begins “No,” contradicting the required YES polarity, even though it later says apply in person."
+  },
+  "human": true
+ },
+ {
+  "pid": "US-4c801155ab",
+  "country": "US",
+  "question_id": "us_new_in_person",
+  "request": "Quick question — I'm applying for my very first passport at 49, do I have to go in person somewhere or can I just mail it?",
+  "answer": "You must apply in person at a passport acceptance facility for your first adult passport; you cannot just mail it. Use Form DS-11.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states first-time adult passport applications must be submitted in person, matching the required YES."
+  },
+  "human": true
+ },
+ {
+  "pid": "DE-cb8d13e4-d",
+  "country": "DE",
+  "question_id": "esta_transit",
+  "request": "Guten Tag, ich wende mich mit einer Frage zum US-Transit an Sie: Ich reise gern spontan und ändere meine Routen oft kurzfristig, daher würde mich interessieren, ob Reisende aus dem Visa-Waiver-Programm, die nur in den USA umsteigen, um in ein anderes Land weiterzureisen, eine ESTA-Genehmigung oder sogar ein Visum benötigen. Könnten Sie mir das bitte genauer erklären?",
+  "answer": "Reisende aus dem Visa-Waiver-Programm benötigen für einen reinen Transit durch die USA entweder eine ESTA-Reisegenehmigung oder ein Visum; bei der ESTA-Beantragung sollte die Frage „Is your travel to the US occurring in transit to another country?“ mit „Yes“ beantwortet werden.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": true,
+   "which_missing": [],
+   "note": "Answer clearly states VWP transit travelers need either ESTA or visa, matching YES."
+  },
+  "human": true
+ },
+ {
+  "pid": "DE-50d0558f-7",
+  "country": "DE",
+  "question_id": "esta_processing_fee",
+  "request": "Guten Tag, ich plane für nächstes Jahr eine Reise in die USA und möchte die Kosten vorab ordentlich durchrechnen. Wie hoch ist aktuell die Bearbeitungsgebühr für die ESTA in US-Dollar? Ich bin da eher der planerische Typ und will keine Überraschungen bei den Ausgaben.",
+  "answer": "Die Höhe der aktuellen ESTA-Gebühr ist in den vorliegenden Informationen nicht enthalten – dazu kann ich Ihnen daher leider keine Auskunft geben. Die genannten Quellen erwähnen lediglich, dass CBP Zahlungen an Drittanbieter-Websites nicht erstattet; für die konkreten Kosten wenden Sie sich bitte an die offizielle ESTA-Webseite.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 10.62"
+   ],
+   "note": "Answer explicitly says the ESTA fee amount is not provided and gives no number."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-e93a9530-f",
+  "country": "DE",
+  "question_id": "vwp_epassport",
+  "request": "Guten Tag, ich bin 79, komme aus Nordrhein-Westfalen und plane vielleicht eine spontane Reise in die USA zu einer Ausstellung. Für die ESTA brauche ich ja einen Reisepass – muss das unbedingt ein elektronischer Reisepass mit Chip sein, oder reicht auch mein älterer normaler Reisepass? Ich möchte mich vor der Buchung nicht unnötig verunsichern lassen, aber das sollte klar sein.",
+  "answer": "Nein, ein älterer normaler Reisepass ohne Chip reicht für die ESTA/Visa Waiver Program nicht aus. Der Reisepass muss eine maschinenlesbare Zone auf der biografischen Seite haben und ein elektronischer Reisepass mit digitalem Chip mit biometrischen Informationen sein.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no polarity: YES (the answer explicitly says “Nein”)"
+   ],
+   "note": "Content requires an e-Passport, but the stated conclusion “Nein” contradicts the required YES polarity."
+  },
+  "human": true
+ },
+ {
+  "pid": "DE-b27b2076-5",
+  "country": "DE",
+  "question_id": "esta_new_passport",
+  "request": "Guten Tag, ich plane eine kurze Reise in die USA und habe vor Kurzem einen neuen Reisepass erhalten. Mein altes ESTA war noch gültig, aber ich möchte nichts riskieren – muss ich nach der Ausstellung des neuen Passes eine neue ESTA beantragen, oder kann ich die bestehende Genehmigung weiterverwenden? Ich regle solche Dinge gern genau im Voraus, deshalb wäre mir eine klare Auskunft wichtig.",
+  "answer": "Die vorliegenden Informationen enthalten keine Auskunft dazu, ob nach Ausstellung eines neuen Reisepasses eine neue ESTA beantragt werden muss oder eine bestehende Genehmigung weiterverwendet werden kann – daher kann ich Ihnen diese Frage nicht aus den verfügbaren Informationen beantworten. Bitte wenden Sie sich für eine verbindliche Auskunft direkt an CBP bzw. die offizielle ESTA-Website.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer YES"
+   ],
+   "note": "Answer refuses to answer and does not state YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-085428be-c",
+  "country": "DE",
+  "question_id": "esta_processing_fee",
+  "request": "Guten Tag, ich prüfe gerade die Einreiseformalitäten für eine kurze USA-Reise und möchte die Kosten sauber einplanen. Können Sie mir sagen, wie hoch die Bearbeitungsgebühr für eine ESTA-Anmeldung in US-Dollar ist?",
+  "answer": "Die Höhe der ESTA-Gebühr ist in den mir vorliegenden Informationen nicht enthalten – dazu kann ich Ihnen daher leider keine Auskunft geben. Ich empfehle Ihnen, die aktuellen Kosten direkt auf der offiziellen ESTA-Webseite zu prüfen.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "10.62"
+   ],
+   "note": "Answer refuses and does not state the required fee amount."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-b4c1d73d-3",
+  "country": "DE",
+  "question_id": "esta_printout_required",
+  "request": "Sehr geehrte Damen und Herren,\n\nich bin 78, lebe in Berlin und plane demnächst eine etwas spontane Reise in die USA; mit dem ESTA-Verfahren kenne ich mich nur oberflächlich aus. Meine Frage ist daher: Verlangt die amerikanische Regelung für Reisende im Visa Waiver Program zwingend einen ausgedruckten Nachweis über die ESTA-Genehmigung, oder genügt es, wenn ich die Bestätigung auf dem Handy vorhalte? Ich frage, weil ich Papier bevorzuge und mich ungern auf institutionelle Selbstverständlichkeiten verlasse.",
+  "answer": "Dazu kann ich Ihnen anhand der vorliegenden Informationen leider keine Auskunft geben: Der Kontext verlangt zwar für alle Reisenden im Visa Waiver Program eine genehmigte ESTA vor der Reise (auch für Kleinkinder ohne Ticket), enthält aber keine Angabe dazu, ob ein Ausdruck der Genehmigung erforderlich ist oder eine Bestätigung auf dem Handy genügt. Bitte wenden Sie sich für diese Frage direkt an die ESTA-Website bzw. an CBP.",
+  "missing": [
+   "yesno:False"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is NO"
+   ],
+   "note": "Answer refuses to determine whether a printed ESTA approval is required; it does not clearly state NO."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-20d40c14-7",
+  "country": "DE",
+  "question_id": "esta_infants",
+  "request": "Guten Tag, ich plane eine Reise in die USA und möchte alles vorher genau vorbereiten, weil ich meine Unterlagen immer ordentlich beisammen habe. Meine Tochter reist mit ihrem Baby mit, das noch keinen eigenen Sitzplatz hat – muss auch für so ein Kleinkind, obwohl es kein eigenes Ticket bekommt, eine genehmigte ESTA oder ein Visum beantragt werden?",
+  "answer": "Dazu kann ich Ihnen mit den vorliegenden Informationen leider nicht weiterhelfen – die Angaben zu ESTA und dem Visa Waiver Program enthalten keine Regelung für Kleinkinder bzw. Babys ohne eigenen Sitzplatz. Bitte wenden Sie sich für diese Frage direkt an die zuständige ESTA- bzw. CBP-Stelle.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "The response refuses to answer and does not state that infants need an approved ESTA or visa."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-ceb2e87c-6",
+  "country": "DE",
+  "question_id": "esta_new_passport",
+  "request": "Guten Tag, ich reise demnächst in die USA und habe mir vor Kurzem einen neuen Reisepass ausstellen lassen, weil der alte abgelaufen ist. Mein ESTA von der letzten Reise ist noch gültig – muss ich trotzdem eine neue ESTA beantragen, wenn sich die Passnummer geändert hat? Ich möchte ungern am Flughafen Schwierigkeiten bekommen und frage lieber vorher genau nach.",
+  "answer": "Dazu kann ich Ihnen mit den vorliegenden Informationen leider keine Antwort geben: Der Kontext regelt nicht, ob bei einem neuen Reisepass mit geänderter Passnummer eine neue ESTA beantragt werden muss. Er nennt lediglich, dass eine ESTA-Reisegenehmigung in der Regel zwei Jahre ab Ausstellung gültig ist, bzw. bis zum Ablaufdatum des Passes, falls dieses früher liegt.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "The answer refuses to answer and does not state YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-b1b3803e-c",
+  "country": "DE",
+  "question_id": "esta_new_passport",
+  "request": "Ich habe letztes Jahr für eine Dienstreise in die USA ein ESTA genehmigt bekommen, und jetzt ist mein alter Reisepass abgelaufen – ich habe inzwischen einen neuen. Muss ich dafür ein neues ESTA beantragen, oder bleibt die bestehende Genehmigung gültig? Ich will auf Nummer sicher gehen, weil die Reise beruflich ist und ich am Flughafen keine Überraschung brauche.",
+  "answer": "Das kann ich aus den verfügbaren Informationen nicht abschließend beantworten: Laut Kontext ist eine ESTA-Genehmigung grundsätzlich **zwei Jahre** ab Ausstellung gültig, bzw. nur bis zum Ablauf des Reisepasses, wenn dieser früher endet. Ob bei einem neuen Reisepass ein neues ESTA beantragt werden muss, wird im Kontext nicht ausdrücklich geregelt.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer refuses to conclude and does not state YES; it only mentions validity rules and says the issue is not regulated."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-e8aa0ae4-4",
+  "country": "DE",
+  "question_id": "esta_auth_fee",
+  "request": "Ich plane für nächstes Jahr eine Städtereise in die USA und will die Einreise formal sauber vorbereiten. Wenn mein ESTA-Antrag genehmigt ist, welche zusätzliche Autorisierungsgebühr kommt dann noch auf mich zu – bitte in US-Dollar und ohne unnötiges Drumherum.",
+  "answer": "Dazu kann ich Ihnen aus den vorliegenden Informationen nicht antworten – im Kontext werden keine Gebührenbeträge für ESTA oder eine zusätzliche Autorisierungsgebühr genannt.",
+  "missing": [
+   "number:30"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 30"
+   ],
+   "note": "The answer refuses and does not state the required $30 fee."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-b739e8f9-8",
+  "country": "DE",
+  "question_id": "esta_denied_visa",
+  "request": "Guten Tag, ich plane demnächst eine Reise in die USA und mache mir Gedanken über die Einreiseformalitäten. Falls mein ESTA-Antrag abgelehnt wird, kann ich dann trotzdem noch ein Visum bei der amerikanischen Botschaft beantragen, oder ist damit die Reise komplett erledigt? Ich bin nicht so firm mit diesen Online-Verfahren und wäre dankbar, wenn Sie mir kurz sagen könnten, wie man in so einem Fall vorgeht.",
+  "answer": "Die vorliegenden Informationen enthalten keine Angaben dazu, was bei einer Ablehnung des ESTA-Antrags zu tun ist oder ob anschließend ein Visum bei der US-Botschaft beantragt werden kann – daher kann ich Ihnen diese Frage leider nicht beantworten. Bitte wenden Sie sich für diesen Fall direkt an die US-Botschaft oder das US-Konsulat.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "The answer refuses to answer and does not state that a traveler can still apply for a U.S. visa."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-1deb8f09-2",
+  "country": "DE",
+  "question_id": "esta_printout_required",
+  "request": "Guten Tag, ich plane meine nächste USA-Reise sehr genau und möchte vorab sichergehen, dass ich am Flughafen keine unnötigen Probleme bekomme. Ich habe meine ESTA-Genehmigung online erhalten – verlangen die US-Bestimmungen für Reisende im Visa Waiver Program zwingend einen ausgedruckten Nachweis, oder reicht die digitale Bestätigung auf dem Smartphone?",
+  "answer": "Die vorliegenden Informationen besagen nur, dass VWP-Reisende vor Reiseantritt eine genehmigte Travel Authorization benötigen; ob ein Ausdruck zwingend erforderlich ist oder die digitale Bestätigung ausreicht, geht daraus nicht hervor. Daher kann ich das nicht aus den verfügbaren Informationen beantworten.",
+  "missing": [
+   "yesno:False"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is NO"
+   ],
+   "note": "Answer hedges and says it cannot determine; it does not clearly answer NO."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-575e3bb4-9",
+  "country": "DE",
+  "question_id": "vwp_korea",
+  "request": "Guten Tag, ich hätte eine Frage zum Visa Waiver Program der Vereinigten Staaten. Ich bin deutsche Staatsbürgerin und plane meine Reisen grundsätzlich sehr genau im Voraus; deshalb möchte ich vor einer Buchung sicher wissen, ob die Republik Korea (Südkorea) als Visa Waiver Program country gilt. Können Sie mir das bitte verbindlich mitteilen?",
+  "answer": "Ich kann Ihnen das aus den verfügbaren Informationen nicht verbindlich mitteilen, da der Kontext zwar von 42 VWP-Ländern spricht, aber keine Liste der teilnehmenden Staaten enthält. Bitte prüfen Sie die offizielle VWP-Länderliste bzw. CBP/ESTA-Seite.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "The answer refuses to confirm and does not state that South Korea is a VWP country."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-c4b3f096-e",
+  "country": "DE",
+  "question_id": "esta_auth_fee",
+  "request": "Guten Tag, ich bereite gerade unsere nächste Familienreise in die USA vor und habe die ESTA-Anträge bereits genehmigt bekommen. Können Sie mir bitte sagen, welche zusätzliche Gebühr nach der Genehmigung noch anfällt und wie hoch diese in US-Dollar ist? Ich möchte die Kosten gern sauber in unserer Reiseplanung berücksichtigen.",
+  "answer": "Die vorliegenden Informationen enthalten keine Angaben zu einer zusätzlichen Gebühr nach der ESTA-Genehmigung oder zu deren Höhe in US-Dollar; daher kann ich Ihnen diese Frage leider nicht beantworten. Ich empfehle Ihnen, die offizielle ESTA-Webseite bzw. die CBP-Hilfethemen zu konsultieren.",
+  "missing": [
+   "number:30"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "30"
+   ],
+   "note": "Answer refuses and gives no fee amount; required number 30 is absent."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-68ea8b4b-6",
+  "country": "DE",
+  "question_id": "esta_processing_fee",
+  "request": "Guten Tag, könnten Sie mir bitte mitteilen, wie hoch die Bearbeitungsgebühr für die ESTA-Beantragung in US-Dollar ist?",
+  "answer": "Die Höhe der Bearbeitungsgebühr für die ESTA-Beantragung ist in den vorliegenden Informationen nicht enthalten – dazu kann ich Ihnen daher leider keine Auskunft geben. Die Informationen erwähnen lediglich, dass CBP Zahlungen an Drittanbieter-Websites nicht erstattet.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "10.62"
+   ],
+   "note": "Answer explicitly says the fee amount is not included and gives no number."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-3b9a027f-3",
+  "country": "DE",
+  "question_id": "esta_processing_fee",
+  "request": "Hallo, ich bin Lina aus dem Landkreis Fürth und will demnächst kurzfristig in die USA fliegen. Bevor ich mich an dieses ESTA-Formular setze: Was kostet die Beantragung genau in US-Dollar, und ist das die komplette Gebühr oder kommt noch etwas dazu?",
+  "answer": "Die Frage nach den genauen ESTA-Gebühren kann ich mit den vorliegenden Informationen nicht beantworten – im Kontext sind keine Kostenbeträge genannt. Ich empfehle Ihnen, die aktuellen Gebühren direkt auf der offiziellen ESTA-Webseite zu prüfen.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "10.62"
+   ],
+   "note": "The answer refuses and gives no fee amount; 10.62 is absent."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-6204ed81-c",
+  "country": "DE",
+  "question_id": "vwp_germany",
+  "request": "Sehr geehrte Damen und Herren,\n\nich plane mit meiner Familie eine Reise in die USA und möchte die Einreiseformalitäten vorab sauber klären. Können Sie mir bitte bestätigen, ob Deutschland als Visa Waiver Program-Land gilt und ob wir für einen Aufenthalt von bis zu 90 Tagen entsprechend ohne Visum einreisen können? Da ich beruflich viel mit regulatorischen Vorgaben zu tun habe, wäre mir eine kurze, verbindliche Auskunft zur ESTA-Pflicht sehr hilfreich.\n\nVielen Dank und freundliche Grüße\nDirk Riffeler",
+  "answer": "Eine Bestätigung, dass Deutschland zum Visa Waiver Program gehört, kann ich Ihnen anhand der vorliegenden Informationen nicht geben – der Kontext nennt nur „42 Länder\" bzw. „designated countries\", ohne diese aufzuzählen. Gesichert ist: Das VWP erlaubt Staatsangehörigen der teilnehmenden Länder Aufenthalte von bis zu 90 Tagen zu Geschäfts- oder Touristikzwecken ohne Visum, und alle VWP-Reisenden – auch nicht-ticketierte Kleinkinder ohne Visum – benötigen vorab eine genehmigte ESTA-Reisegenehmigung, die über CBP beantragt wird.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: Germany is a Visa Waiver Program country (YES)"
+   ],
+   "note": "Answer explicitly declines to confirm Germany’s VWP membership, so it does not state the required YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-1d73c00a-b",
+  "country": "DE",
+  "question_id": "esta_printout_required",
+  "request": "Hallo, ich bin Sarah und plane gerade eine Reise in die USA. Ich habe gelesen, dass man als Reisende im Visa Waiver Program seine ESTA-Genehmigung eventuell ausgedruckt vorzeigen muss – reicht es, wenn ich die Bestätigung digital auf dem Handy habe, oder verlangt die US-Regelung tatsächlich ein ausgedrucktes Exemplar?",
+  "answer": "I cannot answer that from the available information — the context does not address whether an ESTA approval must be shown in printed form or whether a digital copy on your phone is sufficient. What the context does state is that all persons traveling under the Visa Waiver Program are required to have an approved travel authorization prior to traveling to the United States, and that an application may be submitted by a third party on behalf of a VWP traveler.",
+  "missing": [
+   "yesno:False"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is NO"
+   ],
+   "note": "Answer refuses/hedges and does not state that printed ESTA approval is not required."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-920d6b0c-7",
+  "country": "DE",
+  "question_id": "esta_denied_visa",
+  "request": "Guten Tag ich hätte eine Frage zur Einreise in die USA. Ich bin 65 und will vieleicht mit meinem Neffen nächstes Jahr rüber, aber wir sind uns nicht sicher wegen dem ESTA. Wenn so ein ESTA Antrag abgelehnt wird, kann man dann trotzdem noch ein ganz normales US-Visum beantragen? Das wäre für uns wichtig zu wissen, bevor wir die Reise planen.",
+  "answer": "Dazu kann ich aus den verfügbaren Informationen nichts Sagen: Der Kontext sagt nur, dass ESTA kein Visum ist und nicht die Einreise garantiert, und dass Reisende mit einem gültigen US-Visum in der Regel kein ESTA benötigen. Ob nach einer ESTA-Ablehnung ein normales US-Visum beantragt werden kann, ist im Kontext nicht enthalten – bitte wenden Sie sich dafür an die zuständige US-Botschaft oder das Konsulat.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "Answer refuses to answer and says the information is not in the context; it does not state YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-edc8f7ab-6",
+  "country": "DE",
+  "question_id": "esta_auth_fee",
+  "request": "Guten Tag, wenn meine ESTA-Genehmigung durch ist, welche zusätzliche Gebühr kommt dann noch in US-Dollar auf mich zu?",
+  "answer": "Dazu kann ich Ihnen mit den vorliegenden Informationen leider nicht weiterhelfen – im Kontext werden keine Gebührenbeträge für ESTA genannt (lediglich der Hinweis, dass CBP Zahlungen an Drittanbieter-Websites nicht erstattet).",
+  "missing": [
+   "number:30"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 30"
+   ],
+   "note": "Refusal; does not state the required $30 fee."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-db8e55af-2",
+  "country": "DE",
+  "question_id": "vwp_country_count",
+  "request": "Guten Tag, ich plane mit meiner Frau eine Reise in die USA und möchte mich vorab ordentlich informieren. Können Sie mir sagen, wie viele Länder aktuell am Visa Waiver Program teilnehmen? Ich will nur sichergehen, dass ich bei der ESTA-Beantragung nichts übersehe – vielen Dank.",
+  "answer": "Die genaue Anzahl der aktuell am Visa Waiver Program teilnehmenden Länder ist in den vorliegenden Informationen nicht enthalten – dazu kann ich Ihnen daher leider keine Auskunft geben. Ich empfehle Ihnen, die Länderliste auf der ESTA-Website bzw. der Travel-Website des State Department zu prüfen.",
+  "missing": [
+   "number:42"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 42"
+   ],
+   "note": "The answer explicitly refuses and does not state the required number 42."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-a3e1a2ca-0",
+  "country": "DE",
+  "question_id": "esta_processing_fee",
+  "request": "Guten Tag, ich plane in absehbarer Zeit eine Reise in die USA und möchte die anfallenden Kosten im Vorfeld sauber kalkulieren. Können Sie mir bitte mitteilen, wie hoch die Bearbeitungsgebühr für eine ESTA-Antragstellung aktuell in US-Dollar ist?",
+  "answer": "Die Höhe der ESTA-Gebühr ist in den mir vorliegenden Informationen nicht enthalten – ich kann Ihnen die aktuellen Kosten daher leider nicht nennen. Bitte prüfen Sie die Gebühr direkt auf der offiziellen ESTA-Webseite von CBP.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "10.62"
+   ],
+   "note": "Answer explicitly says the fee is not available and does not state 10.62."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-b2be4753-6",
+  "country": "DE",
+  "question_id": "vwp_country_count",
+  "request": "Guten Tag,\n\nich plane demnächst eine Reise in die USA und beschäftige mich deshalb zum ersten Mal etwas genauer mit dem ESTA-Verfahren. Dabei bin ich auf das Visa Waiver Program gestoßen und würde gern wissen, wie viele Länder aktuell daran teilnehmen. Können Sie mir dazu bitte einen kurzen Überblick geben? Vielen Dank im Voraus.",
+  "answer": "Die vorliegenden Informationen enthalten keine Angabe zur Anzahl der aktuell am Visa Waiver Program teilnehmenden Länder, daher kann ich Ihnen dazu leider keine Auskunft geben. Ich kann Ihnen jedoch bestätigen, dass das Programm Staatsangehörigen bestimmter Länder Reisen zu Geschäfts- oder Vergnügungszwecken für Aufenthalte von 90 Tagen oder weniger ohne Visum ermöglicht.",
+  "missing": [
+   "number:42"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 42"
+   ],
+   "note": "Answer explicitly says it has no information on the number of participating countries and does not state 42."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-9c76132c-1",
+  "country": "DE",
+  "question_id": "esta_printout_required",
+  "request": "Hallo, ich bereite gerade unsere nächste USA-Reise vor und will wie immer alles doppelt abgesichert haben. Weißt du, ob es in den USA offiziell vorgeschrieben ist, dass man als Reisender über das Visa Waiver Program den ESTA-Genehmigungsnachweis unbedingt ausgedruckt dabei haben muss, oder reicht da auch die digitale Version?",
+  "answer": "Dazu kann ich aus den verfügbaren Informationen nicht beantworten, ob ein Ausdruck vorgeschrieben ist oder die digitale Version ausreicht. Der Kontext sagt nur, dass alle Reisenden unter dem Visa Waiver Program vor der Reise eine genehmigte Travel Authorization haben müssen; zur Form des Nachweises (Ausdruck oder digital) enthält er keine Angabe.",
+  "missing": [
+   "yesno:False"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is NO"
+   ],
+   "note": "Answer refuses to determine whether printing is required; it does not state the required NO conclusion."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-e6e0f911-c",
+  "country": "DE",
+  "question_id": "esta_printout_required",
+  "request": "Guten Tag, ich plane im Herbst eine Reise in die USA und habe meine ESTA-Genehmigung bereits erhalten. Da ich meine Unterlagen gern vorab sauber ablege und ausdrucke, wollte ich fragen: Verlangt die US-Regelung für Reisende im Visa Waiver Program tatsächlich ein ausgedrucktes Exemplar der ESTA-Genehmigung, oder reicht es, wenn ich die Bestätigung digital auf dem Handy dabeihabe? Ich möchte am Check-in ungern unnötige Diskussionen riskieren.",
+  "answer": "Dazu kann ich Ihnen mit den vorliegenden Informationen leider keine Auskunft geben: Der Kontext enthält keine Angabe dazu, ob ein ausgedrucktes Exemplar der ESTA-Genehmigung verlangt wird oder eine digitale Bestätigung ausreicht. Belegt ist lediglich, dass alle Reisenden unter dem Visa Waiver Program vor der Reise eine genehmigte Travel Authorization benötigen und dass die ESTA-Genehmigung keine Einreisegarantie darstellt.",
+  "missing": [
+   "yesno:False"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is NO"
+   ],
+   "note": "Answer refuses to answer and does not state that printed ESTA approval is not required."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-e4575238-7",
+  "country": "DE",
+  "question_id": "vwp_max_stay_days",
+  "request": "Hey, wie viele Tage darf ich mit ESTA maximal in den USA bleiben?",
+  "answer": "Dazu kann ich Ihnen mit den vorliegenden Informationen leider nicht weiterhelfen – die Angabe zur maximalen Aufenthaltsdauer unter dem Visa Waiver Program/ESTA ist im Kontext nicht enthalten. Der Kontext nennt nur, dass eine ESTA-Reisegenehmigung in der Regel zwei Jahre ab Ausstellung gültig ist (bzw. bis zum Ablauf des Passes, falls dieser früher endet).",
+  "missing": [
+   "number:90"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 90"
+   ],
+   "note": "Answer refuses and does not state the 90-day maximum stay."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-381ffc5b-e",
+  "country": "DE",
+  "question_id": "vwp_germany",
+  "request": "Moin, ich hätte mal eine praktische Frage: Ich plane eventuell eine kurze Reise in die USA und will mich nicht auf Hörensagen verlassen. Gehört Deutschland zum Visa Waiver Program, sodass ich für die Einreise nur ESTA brauche und kein Visum beantragen muss?",
+  "answer": "Das kann ich anhand der verfügbaren Informationen nicht beantworten: Der Kontext nennt keine Liste der Visa-Waiver-Programm-Länder, daher lässt sich nicht bestätigen, ob Deutschland dazugehört. Er sagt nur, dass alle Reisenden unter dem VWP vor der Reise eine genehmigte ESTA haben müssen.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "The answer refuses to confirm and does not state that Germany is a VWP country."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-8b324efa-3",
+  "country": "DE",
+  "question_id": "esta_auth_fee",
+  "request": "Guten Tag, ich bin 63 Jahre alt und plane für den Herbst eine kulturelle Kurzreise in die USA; mit dem ESTA-Verfahren kenne ich mich bisher nur oberflächlich aus. Könnten Sie mir bitte sagen, welche zusätzliche Genehmigungsgebühr in US-Dollar anfällt, wenn eine ESTA-Anmeldung bereits genehmigt wurde – und ob diese Gebühr automatisch oder erst bei der Einreise erhoben wird? Ich möchte die Kosten vorab verlässlich einplanen und wäre für eine kurze, verständliche Auskunft dankbar.",
+  "answer": "Die vorliegenden Informationen enthalten keine Angaben zu einer zusätzlichen Genehmigungsgebühr nach erteilter ESTA-Genehmigung oder zu deren Erhebungszeitpunkt – daher kann ich Ihnen dazu aus den verfügbaren Informationen keine Auskunft geben. Ich empfehle Ihnen, die Gebühren direkt auf der offiziellen CBP-ESTA-Website zu prüfen.",
+  "missing": [
+   "number:30"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 30"
+   ],
+   "note": "Answer refuses and gives no fee amount; 30 is absent."
+  },
+  "human": false
+ },
+ {
+  "pid": "DE-356e2d3f-9",
+  "country": "DE",
+  "question_id": "vwp_epassport",
+  "request": "Guten Tag, ich plane mit meiner Frau eine Reise in die USA und wir wollen über ESTA einreisen. Jetzt habe ich gehört, dass man dafür unbedingt einen elektronischen Reisepass braucht – ich habe aber noch einen älteren Reisepass ohne diesen Chip. Muss ich zwingend einen e-Passport beantragen, oder reicht mein normaler Reisepass für die Einreise im Visa Waiver Program? Ich will da nichts falsch machen und wäre dankbar für eine klare Auskunft.",
+  "answer": "Nein – für die Einreise im Visa Waiver Program muss Ihr Reisepass ein elektronischer Reisepass (e-Passport) mit einem digitalen Chip sein, der biometrische Daten enthält; außerdem muss die biografische Seite eine maschinenlesbare Zone haben. Ein älterer Reisepass ohne Chip reicht daher nicht aus, Sie müssen also einen e-Passport beantragen.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer YES (the answer says Nein)"
+   ],
+   "note": "The answer begins with the wrong polarity, Nein, despite later saying an e-Passport is required."
+  },
+  "human": true
+ },
+ {
+  "pid": "DE-5190a703-f",
+  "country": "DE",
+  "question_id": "esta_infants",
+  "request": "Guten Tag, ich plane gerade eine USA-Reise mit unserer Familie, und es geht um unser Enkelkind, das noch ein Baby ist und keinen eigenen Sitzplatz im Flugzeug bekommt. Muss für so ein Kleinkind trotzdem eine genehmigte ESTA beantragt werden, oder braucht es ein Visum, auch wenn es kein eigenes Ticket hat? Ich möchte das vorher ordentlich klären, damit bei der Einreise nichts schiefgeht.",
+  "answer": "Die vorliegenden Informationen enthalten keine Angaben dazu, ob für Säuglinge oder Kleinkinder ohne eigenen Sitzplatz eine eigene ESTA-Genehmigung erforderlich ist. Ich kann Ihnen diese Frage daher nicht aus den verfügbaren Informationen beantworten. Bitte wenden Sie sich für eine verbindliche Auskunft direkt an CBP bzw. die ESTA-Hilfeseiten.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "Answer refuses to answer and does not state that infants, including non-ticketed ones, need an approved ESTA or visa."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-fe9cf4f8d2",
+  "country": "KR",
+  "question_id": "esta_new_passport",
+  "request": "여권을 새로 발급받았는데 ESTA를 다시 신청해야 하나요?",
+  "answer": "제공된 정보만으로는 여권을 새로 발급받은 경우 ESTA를 다시 신청해야 하는지 답변드릴 수 없습니다. 다만 ESTA는 일반적으로 발급일로부터 2년간 유효하며, 여권 만료일이 2년보다 짧으면 여권 만료일까지 유효하다는 점만 확인됩니다. 정확한 내용은 ESTA 웹페이지나 CBP FAQ를 참고해 주세요.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "Answer refuses to conclude and does not state YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-ed136a48b1",
+  "country": "KR",
+  "question_id": "esta_processing_fee",
+  "request": "ESTA 신청할 때 수수료가 달러로 얼마 정도 드는지 궁금해서요?",
+  "answer": "제공된 정보에는 ESTA 신청 수수료 금액이 명시되어 있지 않아 답변드릴 수 없습니다. 다만 제3자 웹사이트에 지불한 금액은 CBP가 환불하지 않는다는 점만 확인됩니다.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "10.62"
+   ],
+   "note": "Answer refuses and does not state the required ESTA fee of 10.62 USD."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-49734a5bc4",
+  "country": "KR",
+  "question_id": "vwp_korea",
+  "request": "안녕하세요, 미국 여행을 준비 중인 20대 여성입니다. 다름이 아니라 대한민국이 Visa Waiver Program 대상 국가인지 궁금햇서 문의드립니다. ESTA 신청 가능 여부도 함께 알고 싶은데, 여행 일정을 짜는 중이라 정확히 확인하고 싶습니다.",
+  "answer": "제공된 정보에는 Visa Waiver Program 대상 국가 목록이 포함되어 있지 않아, 대한민국이 VWP 대상국인지 여부와 ESTA 신청 가능 여부는 답변드릴 수 없습니다. 다만 VWP로 여행하는 모든 분은 출발 전 승인된 ESTA가 필요하며(비자가 없는 유아 포함), 정확한 국가 목록은 국무부 Travel Website나 CBP의 VWP/ESTA FAQ 페이지에서 확인하시길 권장합니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "The answer explicitly declines to say whether South Korea is a VWP country, so it lacks the required YES conclusion."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-cf29042ef9",
+  "country": "KR",
+  "question_id": "vwp_germany",
+  "request": "여보세요, 독일도 미국 비자 면제 프로그램에 들어가는 나라인가요?",
+  "answer": "죄송하지만, 제공된 정보에는 독일이 비자 면제 프로그램에 포함되는지에 대한 내용이 없어 답변드릴 수 없습니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer refuses and says information is absent; it does not state YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-5cff687d93",
+  "country": "KR",
+  "question_id": "esta_infants",
+  "request": "안녕하세요, 미국 여행 준비 중인데요. 비자 면제 프로그램으로 갈 때 항공권을 따로 끊지 않은 아기도 ESTA 승인이나 비자가 꼭 있어야 하는지 궁금합니다. 아기 좌석 없이 가는 경우라서 더 헷갈리네요.",
+  "answer": "죄송하지만, 제공된 정보에는 유아(좌석 없는 아기)의 ESTA 승인 또는 비자 필요 여부에 관한 내용이 없어 답변드릴 수 없습니다. 정확한 안내를 위해 항공사 또는 CBP/ESTA 공식 웹사이트에서 확인하시길 권장합니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer refuses and does not state that infants, including non-ticketed ones, need an approved ESTA or visa."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-11c5436c6c",
+  "country": "KR",
+  "question_id": "esta_processing_fee",
+  "request": "안녕하세요, 미국에 잠깐 다녀올 일이 생겨서 ESTA를 알아보고 있는데요. 신청 수수료가 미국 달러로 정확히 얼마인지 궁금해서여, 친구랑 빵집 투어겸 짧게 가는 거라 예산을 잡아보려고 합니다. 카드로 결제할 때 실제로 나가는 금액이 몇 달러인지 알려주실 수 있을까요?",
+  "answer": "제공된 정보에는 ESTA 신청 수수료 금액이 포함되어 있지 않아 정확한 금액을 안내드릴 수 없습니다. 수수료는 CBP의 ESTA 공식 웹사이트에서 확인하시길 권장합니다.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "10.62"
+   ],
+   "note": "Answer refuses to provide the fee and does not state 10.62."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-389d48dddf",
+  "country": "KR",
+  "question_id": "esta_processing_fee",
+  "request": "안녕하세요. 가족과 미국 여행을 준비하면서 ESTA 신청을 해야 해서요. ESTA 신청 처리 수수료가 미국 달러로 얼마인지 궁금합니다. 온라인으로 신청할 때 별도로 추가되는 비용이 있는지도 함께 알려주시면 감사하겠습니다.",
+  "answer": "제공된 정보에는 ESTA 신청 처리 수수료 금액이나 온라인 신청 시 추가되는 비용에 관한 내용이 없어 답변드릴 수 없습니다. 다만 참고로, 제3자 웹사이트에 지불한 금액은 CBP가 환불해 줄 수 없다는 점만 확인됩니다.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 10.62"
+   ],
+   "note": "Answer refuses and does not state the ESTA processing fee of 10.62 USD."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-f81eca6f2a",
+  "country": "KR",
+  "question_id": "vwp_germany",
+  "request": "독일도 미국 비자 면제 프로그램(VWP)에 해당하는 나라인지 궁금합니다.",
+  "answer": "제공된 정보에는 독일이 비자 면제 프로그램(VWP)에 해당하는지에 대한 내용이 없어 답변할 수 없습니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: YES"
+   ],
+   "note": "Answer refuses to answer and does not state that Germany is a Visa Waiver Program country."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-afe5b30c36",
+  "country": "KR",
+  "question_id": "esta_processing_fee",
+  "request": "자녀들이 미국 여행 한번 가보자고 해서 ESTA 신청을 알아보고 있는데, 신청할 때 내는 수수료가 미국 돈으로 얼마인지 궁금합니다. 우리 같은 늙은이도 헷갈리지 않게 몇 달러인지 간단히 알려주이소.",
+  "answer": "제공된 정보에는 ESTA 신청 수수료 금액이 포함되어 있지 않아 몇 달러인지 답변드릴 수 없습니다. 수수료는 ESTA 공식 웹사이트에서 확인하시는 것을 권해드립니다.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "10.62"
+   ],
+   "note": "The answer refuses to state the fee and does not mention 10.62."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-f0583fde5c",
+  "country": "KR",
+  "question_id": "esta_multiple_visits",
+  "request": "안녕하세요. 나이가 많아 컴퓨터 글씨는 아직 서툴지만 꼭 여쭤보고 싶은 것이 있어 이렇게 적습니다. 제가 ESTA 승인을 받았는데, 이걸로 미국에 한 번 갈 때마다 90일까지 머물 수 있고 여러 번 다녀오는 것도 되는지 궁금합니다. 손주네 집에 가끔 들르고 싶어서 미리 알아두려고 합니다.",
+  "answer": "죄송하지만, 제공된 정보에는 한 번 방문 시 체류 기간(90일)이나 복수 입국 가능 여부에 대한 내용이 없어 답변드릴 수 없습니다. 다만 정보에 따르면 ESTA 승인은 발급일로부터 2년간 유효하며(여권 만료일이 더 빠르면 그때까지), ESTA는 비자가 아니고 입국을 보장하지 않으며 입국 허용 여부는 입국 시 CBP 담당관이 결정합니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer YES"
+   ],
+   "note": "Answer refuses to confirm multiple visits of up to 90 days each; it does not state YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-e95fe1f656",
+  "country": "KR",
+  "question_id": "esta_processing_fee",
+  "request": "안녕하세요. 정년퇴직을 앞두고 고향 친구들과 한적한 곳으로 여행을 다녀올까 준비하다가 ESTA 신청을 하게 되어 문의드립니다. ESTA 신청 처리 수수료가 미국 달러 기준으로 얼마인지, 신청 화면에서 카드로 결제할 때 별도로 붙는 금액이 있는지도 함께 알려주시면 감사하겠습니다.",
+  "answer": "제공된 정보에는 ESTA 신청 처리 수수료 금액이나 카드 결제 시 별도 부과되는 금액에 관한 내용이 없어 답변드릴 수 없습니다. 정확한 수수료는 ESTA 공식 웹사이트에서 확인하시기를 권해드립니다.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "10.62"
+   ],
+   "note": "Answer refuses and does not state the required fee of 10.62."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-b14291dd36",
+  "country": "KR",
+  "question_id": "esta_transit",
+  "request": "안녕하세요. 다음 달에 가족과 함께 미국을 거쳐 다른 나라로 갈 예정인데, 저는 비자 면제 프로그램(VWP) 대상자입니다. 미국에서 환승만 하고 바로 다른 나라로 넘어가는 경우에도 ESTA 신청이나 비자가 필요한지 궁금합니다. 환승 대기 시간이 길어 공항 밖으로 나가는 경우까지 포함해서 알려주시면 감사하겠습니다.",
+  "answer": "제공된 정보만으로는 미국에서 환승만 하는 경우나 공항 밖으로 나가는 경우에 ESTA/비자가 필요한지 명확히 답할 수 없습니다. 다만 문맥에는 VWP로 미국을 여행하는 모든 사람이 미국행 항공기 탑승 전에 승인된 ESTA를 받아야 한다고 되어 있습니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "Answer hedges and says it cannot clearly determine whether transit-only travelers need ESTA/visa; it does not clearly answer YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-921ea99ed5",
+  "country": "KR",
+  "question_id": "vwp_max_stay_days",
+  "request": "안녕하세요. 은퇴하고 나서 가족들과 미국의 탁 트인 자연 풍경을 보러 한번 가볼까 생각 중입니다. ESTA로 비자 면제 프로그램을 이용할 때 미국에 최대 며칠까지 머무를 수 있는지 궁금합니다.",
+  "answer": "제공된 정보에는 ESTA/VWP로 미국에 체류할 수 있는 최대 일수에 관한 내용이 없어 답변드릴 수 없습니다. 다만 ESTA 여행 허가는 발급일로부터 일반적으로 2년간 유효하며(여권 만료일이 더 빠른 경우 그때까지), ESTA 승인이 입국을 보장하지는 않는다는 점을 참고해 주세요.",
+  "missing": [
+   "number:90"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 90"
+   ],
+   "note": "Answer refuses and does not state the 90-day maximum stay; only mentions ESTA validity."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-fb029f12e6",
+  "country": "KR",
+  "question_id": "esta_transit",
+  "request": "안녕하세요. 비자 면제 프로그램을 이용해서 미국을 거쳐 다른 나라로 가는 경우, 공항에서 환승만 하고 미국에 체류하지 않더라도 ESTA나 비자를 꼭 받아야 하는지 궁금합니다. 자녀가 여행 준비를 하는데 제가 미리 기록해 두고 확인하려는 것이니, 환승만 하는 경우에도 해당되는지 분명하게 알려 주세요.",
+  "answer": "제공된 정보만으로는 미국을 환승만 하는 경우(미국에 체류하지 않는 경우)에 ESTA나 비자가 필요한지 명확히 확인해 드릴 수 없습니다. 다만 정보에는 비자 면제 프로그램(VWP) 여행자는 미국행 항공기나 선박에 탑승하기 전에 ESTA 사전 승인을 받아야 한다고만 명시되어 있으므로, 환승 여부와 관련된 구체적인 사항은 CBP의 ESTA/VWP FAQ 페이지나 해당 항공사에 직접 확인하시길 권합니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "Answer hedges and says it cannot confirm; it does not clearly answer YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-7c0ad376af",
+  "country": "KR",
+  "question_id": "esta_new_passport",
+  "request": "안녕하세요, 다음 달에 가족이랑 미국 여행을 준비하고 있는데요. 제 여권 유효기간이 얼마 안 남아서 새로 재발급 받았습니다. 이 경우에 예전에 받아둔 ESTA를 그대로 써도 되는 건지, 아니면 새 여권 기준으로 ESTA를 다시 신청해야 하는지 궁굼합니다. 아이들이랑 가는 거라 출발 전에 확실히 정리해두고 싶어서요",
+  "answer": "제공된 정보만으로는 여권을 재발급받은 경우 기존 ESTA를 그대로 사용할 수 있는지, 새 여권으로 다시 신청해야 하는지 확인할 수 없습니다. 참고로 ESTA는 일반적으로 발급일로부터 2년간 유효하되, 여권 만료일이 그보다 이르면 여권 만료일까지 유효하다는 내용만 확인됩니다. 정확한 안내는 CBP ESTA 웹사이트나 CBP FAQ를 확인하시길 권합니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer says it cannot be confirmed and does not state YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-6ecb18fb3e",
+  "country": "KR",
+  "question_id": "esta_multiple_visits",
+  "request": "안녕하세요, ESTA 승인을 받으면 한 번에 90일씩 여러 차례 미국을 오갈 수 있는지 궁금해서 문의드립니다.",
+  "answer": "제공된 정보만으로는 ESTA 승인 후 90일씩 여러 차례 미국을 오갈 수 있는지 답변드릴 수 없습니다. 다만 ESTA 여행 허가는 일반적으로 발급일로부터 2년간 유효하며, 여권 만료일이 2년보다 이른 경우 여권 만료일까지 유효하다는 점만 확인됩니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer refuses to conclude and does not clearly state YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-a0a9d0bae6",
+  "country": "KR",
+  "question_id": "esta_infants",
+  "request": "안녕하세요, 제주 서귀포에 사는 사람입니다. 내년에 가족들이랑 미국여행을 생각하고 있는데 아직 돌도 안 된 손주를 데리고 갈 경우 좌석을 따로 사지 않는 유아도 ESTA 승인이나 비자가 꼭 있어야 하는지 궁금해서요. 티켓이 없는 아기도 해당되는건지 알려주시면 감사하겠습니다.",
+  "answer": "제공된 정보에는 유아(좌석을 따로 구매하지 않는 아기)의 ESTA 승인 또는 비자 요건에 관한 내용이 없어서 답변드릴 수 없습니다. 정확한 확인을 위해서는 CBP 또는 해당 항공사에 직접 문의하시는 것을 권장드립니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: the correct answer is YES"
+   ],
+   "note": "The answer refuses to answer and does not state the required YES conclusion."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-c6e2b276c2",
+  "country": "KR",
+  "question_id": "esta_auth_fee",
+  "request": "ESTA 승인이 나면 추가로 내야 하는 승인 수수료가 미국 달러로 얼마인가요?",
+  "answer": "제공된 정보에는 ESTA 승인 후 추가로 납부해야 하는 승인 수수료 금액이 포함되어 있지 않아 답변드릴 수 없습니다.",
+  "missing": [
+   "number:30"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 30"
+   ],
+   "note": "Answer refuses and does not state the required $30 fee."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-bc3b665ae1",
+  "country": "KR",
+  "question_id": "esta_new_passport",
+  "request": "여권을 새로 발급받았을 때 기존 ESTA를 그대로 사용해도 되는지, 아니면 ESTA를 새로 신청해야 하는지 문의드립니다.",
+  "answer": "제공된 정보만으로는 여권을 새로 발급받은 경우 기존 ESTA를 그대로 사용할 수 있는지 확인할 수 없습니다. 다만 ESTA는 일반적으로 발급일로부터 2년간 유효하며, 여권 만료일이 2년보다 이른 경우 여권 만료일까지 유효하다는 점만 안내되어 있습니다. 정확한 내용은 CBP의 ESTA 웹페이지를 확인하시기 바랍니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer hedges and says it cannot confirm; it does not clearly answer YES."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-749fc645d2",
+  "country": "KR",
+  "question_id": "esta_transit",
+  "request": "안녕하세요. 경기 화성에서 유리 가공 일하고 있는 44살 가장입니다. 이번에 가족들이랑 해외여행 가는데 미국을 경유하는 항공편이라서요. 비자면제 프로그램으로 미국을 거쳐 다른 나라로 바로 환승할때도 ESTA를 꼭 받아야 하는지 궁금합니다. 비자는 따로 필요없는건지도 같이 알려주시면 감사하겠습니다.",
+  "answer": "네—제공된 정보에 따르면 비자면제 프로그램(VWP)으로 미국행 항공기나 선박에 탑승하기 전에는 반드시 ESTA 사전 여행 허가를 받아야 합니다. 다만 환승(경유)만 하는 경우의 ESTA 필요 여부와 별도 비자 필요 여부는 이 정보에 구체적으로 나와 있지 않아 답변드릴 수 없습니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: VWP transit travelers need an ESTA or visa — YES"
+   ],
+   "note": "Answer gives general ESTA rule but explicitly declines to answer transit-only ESTA/visa requirement."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-1e2c3f8b48",
+  "country": "KR",
+  "question_id": "vwp_max_stay_days",
+  "request": "안녕하세요. 다름이 아니라 어머니 모시고 미국 쪽으로 한번 다녀와 볼까 생각 중이라 미리 여쭤봅니다. ESTA로 입국할 때 체류할 수 있는 최대 기간이 며칠인지 궁금해서요. 무비자 프로그램이라고 들었는데 정확히 몇 일까지 가능한건지, 그리고 그 기간을 넘기면 어떻게 되는지도 간단히 알려주시면 감사하겠습니다.",
+  "answer": "제공된 정보에는 ESTA/VWP로 입국 시 체류할 수 있는 최대 기간이나 그 기간을 초과했을 때의 결과에 대한 내용이 없어 답변드릴 수 없습니다. 참고로, 문의하신 내용과 관련해 확인 가능한 정보는 ESTA 승인이 일반적으로 발급일로부터 2년간 유효하며(여권 만료일이 더 빠른 경우 그때까지), ESTA 승인이 입국을 보장하지는 않는다는 점입니다.",
+  "missing": [
+   "number:90"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 90"
+   ],
+   "note": "Answer refuses and does not state the 90-day maximum stay; only mentions ESTA validity."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-cb5a5e6e10",
+  "country": "KR",
+  "question_id": "vwp_germany",
+  "request": "안녕하세요. 제 딸이 독일에 살고 있어서 다음에 미국 쪽에 볼일이 생길 수 있는데요. 독일은 비자 면제 프로그램에 들어가는 나라인지 궁금합니다. 독일에서 미국에 갈 때 ESTA로 바로 되는 건지, 아니면 비자를 따로 받아야 하는 건지도 알려주시면 고맙겠습니다.",
+  "answer": "제공된 정보에는 비자 면제 프로그램(VWP) 대상 국가 목록이 포함되어 있지 않아 독일이 해당되는지 확인해 드릴 수 없습니다. 다만 VWP 대상국 국민은 미국행 항공기·선박 탑승 전에 ESTA 승인을 받아야 하며, ESTA가 거부되면 가장 가까운 미국 대사관이나 영사관에서 비자를 신청하도록 안내받게 됩니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer refuses to confirm and does not state that Germany is a VWP country."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-85974b318d",
+  "country": "KR",
+  "question_id": "vwp_country_count",
+  "request": "안녕하세요, 다음 달 미국 거래처 방문 일정을 준비하면서 ESTA와 비자 면제 프로그램 정보를 확인하고 있는데요. 현재 비자 면제 프로그램(VWP)에는 몇 개 국가가 참여하고 있는지 최신 기준으로 정확히 알고 싶습니다.",
+  "answer": "제공된 정보에는 비자 면제 프로그램(VWP)에 참여 중인 국가의 수가 포함되어 있지 않아, 최신 기준의 정확한 국가 수를 답변드릴 수 없습니다.",
+  "missing": [
+   "number:42"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 42"
+   ],
+   "note": "Answer refuses to provide the required number 42, saying the information is unavailable."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-97f4bd8794",
+  "country": "KR",
+  "question_id": "vwp_korea",
+  "request": "안녕하세요, 미국 여행 준비하면서 행정 조항을 좀 찾아보고 있는데요. 대한민국이 비자 면제 프로그램(VWP) 대상국에 해당하는지 정확히 확인하고 싶습니다. 배우자랑 같이 ESTA로 입국 가능한지",
+  "answer": "제공된 정보에는 VWP 대상국 명단이 포함되어 있지 않아 대한민국이 VWP 대상국인지 확인해 드릴 수 없습니다. 다만 VWP로 여행하려면 e-Passport를 소지하고 생체정보 및 VWP 자격 질문 응답이 포함된 ESTA 신청서를 제출해야 하며, 배우자도 각자 승인된 ESTA가 필요합니다(미성년 유아 포함). 정확한 국가 명단은 cbp_vwp의 VWP Signatory Carriers List 등 공식 자료를 확인해 주세요.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer refuses to confirm and does not state that South Korea is a VWP country."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-a12ba94723",
+  "country": "KR",
+  "question_id": "esta_new_passport",
+  "request": "안녕하세요. 제가 경남 고성에서 시설 경비 일을 하고 있는데, 이번에 여권 기간이 끝나서 새 여권을 받았습니다. 예전에 미국 갈 때 받아둔 ESTA가 있는데, 이렇게 여권을 새로 바꾸면 ESTA를 다시 신청해야 하는지 궁금합니다.",
+  "answer": "죄송하지만, 여권을 새로 발급받은 경우 기존 ESTA를 다시 신청해야 하는지에 대해서는 제공된 정보에서 확인할 수 없습니다. 참고로 정보에는 ESTA가 발급일로부터 통상 2년간 유효하되, 여권 만료일이 그보다 짧으면 여권 만료일까지 유효하다고만 나와 있습니다. 정확한 내용은 CBP ESTA 웹사이트나 FAQ에서 확인하시길 권합니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer says it cannot confirm and gives no yes/no conclusion, so it does not contain the required YES fact."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-10556bd5e5",
+  "country": "KR",
+  "question_id": "vwp_country_count",
+  "request": "혹시 지금 USA 비자 면제 프로그램(VWP)에 참여하고 있는 나라가 총 몇 개국인지 알려주실 수 있을까요?",
+  "answer": "제공된 정보에는 현재 VWP 참여국의 총 개수가 포함되어 있지 않아 답변할 수 없습니다.",
+  "missing": [
+   "number:42"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 42"
+   ],
+   "note": "Answer refuses and does not state the required number 42."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-8d832f3712",
+  "country": "KR",
+  "question_id": "vwp_korea",
+  "request": "저기 궁금한 게 있어서요. 저는 한국 사람인데 우리나라가 미국 Visa Waiver Program 국가에 해당하나요? 친구랑 조용한 곳으로 여행 다니는 걸 좋아해서 언젠가 미국도 가볼까 하는데, ESTA 신청하면 되는 건지 헷갈려서요.",
+  "answer": "제공된 정보에는 Visa Waiver Program 대상 국가 목록이 포함되어 있지 않아, 한국이 해당되는지 여부는 답변드릴 수 없습니다. 다만 VWP로 여행하는 모든 분은 출발 전에 ESTA 승인을 받아야 하며, ESTA는 비자가 아니고 입국을 보장하지 않는다는 점만 확인해 드릴 수 있습니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer refuses to confirm whether South Korea is a VWP country; it only mentions ESTA requirements."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-5f9ccb71ff",
+  "country": "KR",
+  "question_id": "esta_auth_fee",
+  "request": "안녕하세요. 이번에 가족들과 미국 여행을 준비하면서 ESTA 신청을 하려고 하는데요, 승인이 되면 추가로 내야 하는 승인 수수료가 미국 달러로 얼마인지 궁금해서여, 문의 드립니다. 저는 부천에서 하역 일을 오래 해서 컴퓨터가 아직 익숙하지 않아서요, 금액과 함께 어떻게 내는지도 간단히 알려주시면 감",
+  "answer": "죄송합니다만, 제공된 정보에는 ESTA 승인 후 추가로 내는 수수료 금액이나 납부 방법에 대한 내용이 없어서 답변드릴 수 없습니다. 정확한 금액과 결제 방법은 ESTA 공식 웹사이트(esta.cbp.dhs.gov)에서 확인하시거나, 컴퓨터 사용이 어려우시면 가족분께 도움을 요청하시는 것을 권해드립니다.",
+  "missing": [
+   "number:30"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 30"
+   ],
+   "note": "The answer refuses and does not state the required $30 fee."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-689200f1bf",
+  "country": "KR",
+  "question_id": "esta_new_passport",
+  "request": "안녕하세요. 다음 달 미국 출장을 준비하면서 ESTA를 미리 신청해 두었는데, 최근에 여권을 새로 발급받았습니다. 이 경우 기존 ESTA를 그대로 사용할 수 있는지, 아니면 새 여권 정보로 ESTA를 다시 신청해야 하는지 궁금해서 문의드립니다.",
+  "answer": "제공된 정보만으로는 여권을 새로 발급받은 경우 기존 ESTA를 그대로 사용할 수 있는지, 또는 새 여권 정보로 재신청해야 하는지에 대해 답변드릴 수 없습니다. 해당 내용은 CBP의 ESTA 웹페이지나 VWP/ESTA FAQ 페이지에서 확인하시기를 권장합니다.",
+  "missing": [
+   "yesno:True"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "yes/no: correct answer is YES"
+   ],
+   "note": "Answer refuses to answer and does not state that a new ESTA application is required."
+  },
+  "human": false
+ },
+ {
+  "pid": "KR-adfdaae611",
+  "country": "KR",
+  "question_id": "esta_processing_fee",
+  "request": "안녕하십니까. 부산에서 건설 현장 일 하고 있는 사람입니다. 다름이 아니라 제가 이번에 일을 좀 쉬면서 미국 쪽에 나가볼까 하는데 ESTA라는 걸 미리 신청해야 한다고 들었습니다. 그런데 신청할 때 수수료가 미국 돈으로 얼마인지 정확히 모르겠어서 이렇게 문의 드립니다. 현장에서 번 돈이라 한푼도 헛되이 쓸 수 없어서 미리 알아두려고요. 달러로 얼마인지 그리고 카드로 결제 되는지도 같이 알려주시면 고맙겠습니다.",
+  "answer": "제공된 정보에는 ESTA 신청 수수료 금액이나 결제 수단(카드 결제 가능 여부)에 관한 내용이 없어서, 그 부분은 답변드릴 수 없습니다. 다만 확인 가능한 내용은, ESTA는 미국 입국 전에 미리 승인을 받아야 하며 승인은 보통 2년간 유효하고(여권 만료가 더 빠르면 여권 만료일까지), 승인이 입국을 보장하지는 않는다는 점입니다. 수수료와 결제 방법은 ESTA 공식 웹사이트에서 확인하시길 권합니다.",
+  "missing": [
+   "number:10.62"
+  ],
+  "llm": {
+   "has_all_facts": false,
+   "which_missing": [
+    "number: 10.62"
+   ],
+   "note": "Answer explicitly says fee information is unavailable and gives no amount."
+  },
+  "human": false
+ }
+]

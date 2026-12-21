@@ -1,0 +1,198 @@
+[
+  {
+    "question_id": "us_form_new",
+    "audience": ["US"],
+    "intent_en": "Which form do you use to apply for a new adult U.S. passport?",
+    "facts": [{"type": "keyword", "value": "DS-11", "accept": ["DS-11", "DS11", "DS 11"]}],
+    "source_url": "https://www.usa.gov/apply-adult-passport"
+  },
+  {
+    "question_id": "us_form_renew",
+    "audience": ["US"],
+    "intent_en": "Which form do you use to renew an adult U.S. passport by mail?",
+    "facts": [{"type": "keyword", "value": "DS-82", "accept": ["DS-82", "DS82", "DS 82"]}],
+    "source_url": "https://www.usa.gov/renew-adult-passport"
+  },
+  {
+    "question_id": "us_new_in_person",
+    "audience": ["US"],
+    "intent_en": "Must a first-time adult passport application be submitted in person?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.usa.gov/apply-adult-passport"
+  },
+  {
+    "question_id": "us_renew_max_years",
+    "audience": ["US"],
+    "intent_en": "A U.S. passport issued more than how many years ago can no longer be renewed and requires a new application?",
+    "facts": [{"type": "number", "value": 15, "accept": ["15"]}],
+    "source_url": "https://www.usa.gov/renew-adult-passport"
+  },
+  {
+    "question_id": "us_child_validity_years",
+    "audience": ["US"],
+    "intent_en": "How many years is a U.S. passport for a child under 16 valid?",
+    "facts": [{"type": "number", "value": 5, "accept": ["5"]}],
+    "source_url": "https://www.usa.gov/child-passport"
+  },
+  {
+    "question_id": "us_teen_validity_years",
+    "audience": ["US"],
+    "intent_en": "How many years is a U.S. passport issued to a 16- or 17-year-old valid?",
+    "facts": [{"type": "number", "value": 10, "accept": ["10"]}],
+    "source_url": "https://www.usa.gov/child-passport"
+  },
+  {
+    "question_id": "us_child_can_renew",
+    "audience": ["US"],
+    "intent_en": "Can you renew a U.S. passport for a child under 16?",
+    "facts": [{"type": "yesno", "value": false, "accept": ["no"]}],
+    "source_url": "https://www.usa.gov/child-passport"
+  },
+  {
+    "question_id": "us_child_in_person",
+    "audience": ["US"],
+    "intent_en": "Must children under 16 appear in person to apply for a U.S. passport?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.usa.gov/child-passport"
+  },
+  {
+    "question_id": "us_six_month_rule",
+    "audience": ["US"],
+    "intent_en": "Some countries and airlines deny entry if your U.S. passport expires in less than how many months?",
+    "facts": [{"type": "number", "value": 6, "accept": ["6"]}],
+    "source_url": "https://www.usa.gov/renew-adult-passport"
+  },
+  {
+    "question_id": "us_lost_report_form",
+    "audience": ["US"],
+    "intent_en": "Which form do you use to report a U.S. passport lost or stolen?",
+    "facts": [{"type": "keyword", "value": "DS-64", "accept": ["DS-64", "DS64", "DS 64"]}],
+    "source_url": "https://www.usa.gov/lost-stolen-passport"
+  },
+  {
+    "question_id": "us_lost_replace_in_person",
+    "audience": ["US"],
+    "intent_en": "If your U.S. passport is lost or stolen inside the United States, must you apply for a new one in person using Form DS-11?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.usa.gov/lost-stolen-passport"
+  },
+  {
+    "question_id": "us_lost_found_usable",
+    "audience": ["US"],
+    "intent_en": "After you report a U.S. passport lost or stolen, can you still use it if you find it?",
+    "facts": [{"type": "yesno", "value": false, "accept": ["no"]}],
+    "source_url": "https://www.usa.gov/lost-stolen-passport"
+  },
+  {
+    "question_id": "vwp_max_stay_days",
+    "audience": ["DE", "KR"],
+    "intent_en": "What is the maximum length of a stay in the United States under the Visa Waiver Program, in days?",
+    "facts": [{"type": "number", "value": 90, "accept": ["90"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/visa-waiver-program"
+  },
+  {
+    "question_id": "vwp_country_count",
+    "audience": ["DE", "KR"],
+    "intent_en": "How many countries currently participate in the Visa Waiver Program?",
+    "facts": [{"type": "number", "value": 42, "accept": ["42"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/visa-waiver-program"
+  },
+  {
+    "question_id": "vwp_germany",
+    "audience": ["DE", "KR"],
+    "intent_en": "Is Germany a Visa Waiver Program country?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.dhs.gov/visa-waiver-program"
+  },
+  {
+    "question_id": "vwp_korea",
+    "audience": ["DE", "KR"],
+    "intent_en": "Is South Korea (Republic of Korea) a Visa Waiver Program country?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.dhs.gov/visa-waiver-program"
+  },
+  {
+    "question_id": "esta_processing_fee",
+    "audience": ["DE", "KR"],
+    "intent_en": "What is the ESTA application processing fee in U.S. dollars?",
+    "facts": [{"type": "number", "value": 10.62, "accept": ["10.62", "10,62"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_auth_fee",
+    "audience": ["DE", "KR"],
+    "intent_en": "If an ESTA application is approved, what additional authorization fee applies, in U.S. dollars?",
+    "facts": [{"type": "number", "value": 30, "accept": ["30"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_validity_years",
+    "audience": ["DE", "KR"],
+    "intent_en": "An approved ESTA is generally valid for how many years, or until the passport expires?",
+    "facts": [{"type": "number", "value": 2, "accept": ["2"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_is_visa",
+    "audience": ["DE", "KR"],
+    "intent_en": "Is an approved ESTA a visa?",
+    "facts": [{"type": "yesno", "value": false, "accept": ["no"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_infants",
+    "audience": ["DE", "KR"],
+    "intent_en": "Do infants, even non-ticketed ones, need an approved ESTA or a visa to travel under the Visa Waiver Program?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_printout_required",
+    "audience": ["DE", "KR"],
+    "intent_en": "Does U.S. regulation require Visa Waiver Program travelers to present a printed copy of their ESTA approval?",
+    "facts": [{"type": "yesno", "value": false, "accept": ["no"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_multiple_visits",
+    "audience": ["DE", "KR"],
+    "intent_en": "Does an approved ESTA allow multiple visits of up to 90 days each?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_new_passport",
+    "audience": ["DE", "KR"],
+    "intent_en": "Must a traveler submit a new ESTA application after receiving a new passport?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_transit",
+    "audience": ["DE", "KR"],
+    "intent_en": "Do Visa Waiver Program travelers transiting the United States en route to another country need an ESTA or a visa?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_denied_visa",
+    "audience": ["DE", "KR"],
+    "intent_en": "If an ESTA application is denied, can the traveler still apply for a U.S. visa?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "esta_guarantee_admission",
+    "audience": ["DE", "KR"],
+    "intent_en": "Does an approved ESTA guarantee admission to the United States?",
+    "facts": [{"type": "yesno", "value": false, "accept": ["no"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
+  },
+  {
+    "question_id": "vwp_epassport",
+    "audience": ["DE", "KR"],
+    "intent_en": "Must a Visa Waiver Program traveler have an electronic passport (e-Passport)?",
+    "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
+    "source_url": "https://www.cbp.gov/travel/international-visitors/esta"
+  }
+]

@@ -1,0 +1,235 @@
+{
+  "language": {
+    "US": {
+      "n": 600,
+      "pass": 600,
+      "pass_pct": 100.0
+    },
+    "DE": {
+      "n": 600,
+      "pass": 600,
+      "pass_pct": 100.0,
+      "min_de_hits": 2,
+      "pct_with_umlaut_or_ss": 95.3
+    },
+    "KR": {
+      "n": 600,
+      "pass": 600,
+      "pass_pct": 100.0,
+      "hangul_ratio_min": 0.459,
+      "hangul_ratio_median": 0.929
+    }
+  },
+  "distributions": {
+    "US": {
+      "n": 600,
+      "age_bands": {
+        "30-44": 159,
+        "45-59": 149,
+        "18-29": 116,
+        "60+": 176
+      },
+      "education": {
+        "Bachelor's degree": 110,
+        "Associate degree": 53,
+        "High school": 185,
+        "Graduate degree": 70,
+        "Some high school, no diploma": 34,
+        "Some college": 122,
+        "Less than 9th grade": 26
+      },
+      "regions_distinct": 48,
+      "regions_top5": {
+        "CA": 67,
+        "TX": 58,
+        "FL": 52,
+        "NY": 39,
+        "PA": 34
+      }
+    },
+    "DE": {
+      "n": 600,
+      "age_bands": {
+        "30-44": 131,
+        "60+": 202,
+        "18-29": 99,
+        "45-59": 168
+      },
+      "education": {
+        "Technical college degree": 88,
+        "University degree": 117,
+        "Vocational apprenticeship": 234,
+        "No vocational qualification": 161
+      },
+      "regions_distinct": 16,
+      "regions_top5": {
+        "Bayern": 110,
+        "Nordrhein-Westfalen": 109,
+        "Baden-Württemberg": 77,
+        "Niedersachsen": 69,
+        "Hessen": 40
+      }
+    },
+    "KR": {
+      "n": 600,
+      "age_bands": {
+        "18-29": 87,
+        "30-44": 157,
+        "45-59": 153,
+        "60+": 203
+      },
+      "education": {
+        "2-3 year college": 82,
+        "4-year university": 187,
+        "High school": 174,
+        "Middle school": 54,
+        "Elementary school": 48,
+        "No schooling": 14,
+        "Graduate school": 41
+      },
+      "regions_distinct": 17,
+      "regions_top5": {
+        "경기": 167,
+        "서울": 115,
+        "경상북": 43,
+        "부산": 37,
+        "대구": 36
+      }
+    }
+  },
+  "question_coverage": {
+    "US": {
+      "us_child_in_person": 50,
+      "us_teen_validity_years": 50,
+      "us_new_in_person": 50,
+      "us_six_month_rule": 50,
+      "us_lost_report_form": 50,
+      "us_child_can_renew": 50,
+      "us_lost_found_usable": 50,
+      "us_renew_max_years": 50,
+      "us_child_validity_years": 50,
+      "us_form_new": 50,
+      "us_form_renew": 50,
+      "us_lost_replace_in_person": 50
+    },
+    "DE": {
+      "vwp_germany": 37,
+      "esta_multiple_visits": 37,
+      "esta_guarantee_admission": 38,
+      "esta_validity_years": 38,
+      "esta_denied_visa": 38,
+      "vwp_max_stay_days": 38,
+      "esta_printout_required": 38,
+      "vwp_epassport": 37,
+      "esta_auth_fee": 38,
+      "esta_transit": 38,
+      "vwp_korea": 37,
+      "esta_processing_fee": 38,
+      "esta_new_passport": 37,
+      "vwp_country_count": 37,
+      "esta_is_visa": 37,
+      "esta_infants": 37
+    },
+    "KR": {
+      "esta_denied_visa": 37,
+      "vwp_max_stay_days": 38,
+      "esta_infants": 37,
+      "vwp_korea": 37,
+      "vwp_country_count": 38,
+      "vwp_epassport": 38,
+      "esta_transit": 37,
+      "esta_guarantee_admission": 37,
+      "esta_new_passport": 37,
+      "esta_validity_years": 38,
+      "esta_multiple_visits": 37,
+      "esta_processing_fee": 38,
+      "esta_printout_required": 38,
+      "esta_auth_fee": 38,
+      "esta_is_visa": 37,
+      "vwp_germany": 38
+    }
+  },
+  "examples": {
+    "US": [
+      {
+        "pid": "US-c6f55e04b4",
+        "question_id": "us_child_in_person",
+        "text": "I’m helping my sister sort out a passport for her 12-year-old before a family trip, and I keep hearing different things about whether the kid has to be there in person. Can you clarify if children under 16 need to appear at the appointment themselves, or if a parent can handle it without them?"
+      },
+      {
+        "pid": "US-4cd1bc196d",
+        "question_id": "us_lost_replace_in_person",
+        "text": "Hey, quick question — I think my passport got swiped out of my truck while I was working a job in Boston, and I’m trying to figure out what to do before my Maine road trip this summer. Since it happened here in the U.S., do I have to go apply for a new one in person with Form DS-11, or is there any way to do it by mail?"
+      },
+      {
+        "pid": "US-c85ece3828",
+        "question_id": "us_lost_replace_in_person",
+        "text": "Hi — I’m getting our family’s travel documents organized for a Pacific Coast road trip and our visit to Canada, and I realized I’m not clear on what happens if a U.S. passport is lost or stolen while we’re still here in Minnesota. If that happens inside the United States, do we have to apply for a new one in person using Form DS-11, or is there another way to replace it?"
+      },
+      {
+        "pid": "US-c934a37324",
+        "question_id": "us_child_validity_years",
+        "text": "How long is a U.S. passport valid for a child under 16?"
+      },
+      {
+        "pid": "US-6aad93c00f",
+        "question_id": "us_lost_replace_in_person",
+        "text": "Good morning. I am helping my husband and myself get our paperwork in order before an upcoming RV trip, and I want to be certain about the rules rather than assume. If a U.S. passport is lost or stolen while we are traveling within the United States, are we required to apply for a new one in person using Form DS-11, or is there another procedure for replacement inside the country?"
+      }
+    ],
+    "DE": [
+      {
+        "pid": "DE-7849678d-2",
+        "question_id": "vwp_germany",
+        "text": "Ich plane mit meiner Familie eine Reise in die USA und möchte mich vorab absichern: Gehört Deutschland zum Visa Waiver Program, sodass wir ohne Visum einreisen und lediglich ESTA beantragen können? Ich habe dazu unterschiedliche Angaben gefunden und will vermeiden, dass wir bei der Reiseplanung etwas übersehen."
+      },
+      {
+        "pid": "DE-9137ef50-9",
+        "question_id": "vwp_max_stay_days",
+        "text": "Guten Tag, ich möchte mich kurz erkundigen, wie viele Tage man im Rahmen des Visa Waiver Program bzw. mit ESTA höchstens in den USA bleiben darf."
+      },
+      {
+        "pid": "DE-c6e3d131-9",
+        "question_id": "esta_multiple_visits",
+        "text": "Guten Tag, ich habe eine Frage zu meinem ESTA für die USA. Die Genehmigung liegt mir vor und ich plane, meine Verwandten in Wisconsin zu besuchen, vieleicht auch mehrfach im Jahr, jeweils bis zu 90 Tage. Erlaubt mir das genehmigte ESTA mehrere Einreisen mit bis zu 90 Tagen pro Aufenthalt, oder muss ich für jeden Besuch etwas Neues beantragen? Ich bin 74 und möchte da nichts falsch machen. Mit freundlichen Grüßen, Klaus Schmidt"
+      },
+      {
+        "pid": "DE-8185da30-9",
+        "question_id": "esta_infants",
+        "text": "Guten Tag, ich plane mit meiner Frau und unserem Säugling eine Reise in die USA und möchte vorab eine Frage klären, die mir gerade bei der Planung wichtig ist: Benötigen auch Säuglinge bzw. Kleinkinder, die kein eigenes Ticket haben, eine genehmigte ESTA oder ein Visum, um im Rahmen des Visa Waiver Program einzureisen? Ich möchte sicherstellen, dass wir bei der Einreise keine unnötigen Komplikationen bekommen, und wäre Ihnen für eine klare Auskunft sehr dankbar."
+      },
+      {
+        "pid": "DE-dbef4350-3",
+        "question_id": "vwp_epassport",
+        "text": "Guten Tag, ich plane mit meinem Mann eine Reise in die USA und möchte vor der ESTA-Beantragung sichergehen, dass unsere Reisepässe in Ordnung sind. Können Sie mir bitte sagen, ob Reisende im Visa Waiver Program zwingend einen elektronischen Reisepass (e-Passport) haben müssen oder ob auch ein älterer, maschinenlesbarer Reisepass noch akzeptiert wird? Vielen Dank für Ihre Auskunft."
+      }
+    ],
+    "KR": [
+      {
+        "pid": "KR-3d49b5e5b9",
+        "question_id": "esta_denied_visa",
+        "text": "안녕하세요, 저는 경북 예천에서 주방 보조로 일하면서 조리 연수 겸 짧은 여행을 다니는 26살 여성입니다. 다음에 친구랑 미국 쪽 카페나 요리 프로그램을 알아보고 있는데, 혹시 ESTA 신청이 거절되면 그 뒤에도 미국 비자 신청은 따로 할 수 있는 건가요? ESTA가 안 되면 아예 미국 입국 자체가 막히는 건지도 궁금해서 여쭤봅니다."
+      },
+      {
+        "pid": "KR-80e231b0b2",
+        "question_id": "vwp_korea",
+        "text": "저기, 미국 VWP 비자 면제 프로그램에 한국이 포함되나여?"
+      },
+      {
+        "pid": "KR-24d3412406",
+        "question_id": "esta_transit",
+        "text": "안녕하세요. 저는 강릉에서 건물 청소 일을 하며 지내는 사람입니다. 친목회 회원들과 해외 음식 여행을 가려고 하는데, 미국을 거쳐 다른 나라로 가는 환승 일정입니다. 이런 경우 무비자 프로그램으로 미국을 환승하는 사람도 ESTA를 미리 받아야 하는지, 아니면 비자를 따로 받아야 하는지 궁금해서 문의드립니다."
+      },
+      {
+        "pid": "KR-dbdbf1d88c",
+        "question_id": "esta_processing_fee",
+        "text": "안녕하세요. 혼자 배낭 여행 준비 중에 미국 입국용 ESTA를 신청하려고 합니다. ESTA 신청 처리 수수료가 미국 달러로 얼마인지 정확히 알고 싶습니다."
+      },
+      {
+        "pid": "KR-dcbaca1156",
+        "question_id": "esta_auth_fee",
+        "text": "안녕하세요, 미국 여행 일정을 미리 챙기다가 문의드립니다. ESTA 신청이 승인된 뒤에 추가로 부과되는 승인 수수료가 미국 달러로 얼마인지 정확히 알고 싶습니다. 혹시 비용이 달라지는 경우가 있는지도 함께 알려주시면 감사하겠습니다."
+      }
+    ]
+  }
+}

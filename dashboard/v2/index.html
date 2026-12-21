@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who does your AI app fail?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fonts/font.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/charts.css">
+  <link rel="stylesheet" href="css/explorer.css">
+</head>
+<body>
+  <div id="mock-banner" class="mock-banner" role="status" hidden>
+    <strong>Mock data.</strong> Numbers on this page come from the mock generator, not the real audit run.
+  </div>
+
+  <main class="page">
+    <header class="masthead">
+      <p class="masthead-kicker">Who does your AI app fail?</p>
+      <p class="masthead-meta" id="run-meta"></p>
+    </header>
+
+    <section id="v1" class="view view-verdict" aria-label="Verdict"></section>
+    <section id="v2" class="view" aria-label="Who we tested"></section>
+    <section id="v3" class="view" aria-label="Are they realistic?"></section>
+    <section id="v4" class="view" aria-label="Where it fails"></section>
+    <section id="v5" class="view" aria-label="Bug to fix"></section>
+    <section id="v6" class="view" aria-label="Read the conversations"></section>
+    <section id="v7" class="view view-method" aria-label="Method and sources"></section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="data.js"></script>
+  <script>if (window.AUDIT === undefined) document.write('<script src="../mock_data.js"><\/script>');</script>
+  <script src="js/core.js"></script>
+  <script src="js/verdict.js"></script>
+  <script src="js/realism.js"></script>
+  <script src="js/heatmap.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/explorer.js"></script>
+  <script>
+    (function () {
+      var views = {
+        v1: "verdict", v2: "tested", v3: "realism", v4: "heatmap",
+        v5: "modes", v6: "explorer", v7: "method"
+      };
+      Object.keys(views).forEach(function (id) {
+        var el = document.getElementById(id);
+        var view = window.Views && window.Views[views[id]];
+        if (!el) return;
+        if (view && typeof view.mount === "function") {
+          try { view.mount(el, window.App); }
+          catch (e) { console.error("Could not mount view " + views[id], e); }
+        } else {
+          el.hidden = true;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

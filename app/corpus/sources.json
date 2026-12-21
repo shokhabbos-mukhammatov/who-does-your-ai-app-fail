@@ -1,0 +1,47 @@
+{
+  "usagov_passport": {
+    "url": "https://www.usa.gov/passport",
+    "fetched_from": "https://www.usa.gov/passport",
+    "chars": 825
+  },
+  "usagov_apply_adult": {
+    "url": "https://www.usa.gov/apply-adult-passport",
+    "fetched_from": "https://www.usa.gov/apply-adult-passport",
+    "chars": 3617
+  },
+  "usagov_renew_adult": {
+    "url": "https://www.usa.gov/renew-adult-passport",
+    "fetched_from": "https://www.usa.gov/renew-adult-passport",
+    "chars": 4359
+  },
+  "usagov_child": {
+    "url": "https://www.usa.gov/child-passport",
+    "fetched_from": "https://www.usa.gov/child-passport",
+    "chars": 3128
+  },
+  "usagov_lost_stolen": {
+    "url": "https://www.usa.gov/lost-stolen-passport",
+    "fetched_from": "https://www.usa.gov/lost-stolen-passport",
+    "chars": 2003
+  },
+  "cbp_esta_faq": {
+    "url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel",
+    "fetched_from": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel",
+    "chars": 17352
+  },
+  "cbp_vwp": {
+    "url": "https://www.cbp.gov/travel/international-visitors/visa-waiver-program",
+    "fetched_from": "https://www.cbp.gov/travel/international-visitors/visa-waiver-program",
+    "chars": 4242
+  },
+  "cbp_esta": {
+    "url": "https://www.cbp.gov/travel/international-visitors/esta",
+    "fetched_from": "https://www.cbp.gov/travel/international-visitors/esta",
+    "chars": 2931
+  },
+  "dhs_vwp": {
+    "url": "https://www.dhs.gov/visa-waiver-program",
+    "fetched_from": "https://www.dhs.gov/visa-waiver-program",
+    "chars": 17714
+  }
+}

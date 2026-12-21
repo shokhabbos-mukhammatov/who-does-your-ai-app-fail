@@ -1,0 +1,123 @@
+/* Design tokens for dashboard/v2 — "ledger-room": dense comparison with a stable key.
+   Owned by builder A. Other builders only USE these variables.
+   Palette checks (dataviz skill validator, light mode, surface #ffffff):
+   - Sequential fail ramp (5 steps, 250/350/450/600/700 of the reference blue ramp), run with --ordinal:
+       ALL CHECKS PASS — lightness monotone; adjacent ΔL all >= 0.06; light end #84b9f3 at 2.06:1 vs surface;
+       single hue (spread 7°). (The 7-step 100→700 ramp failed the light-end floor at 1.31:1; a 6-step
+       variant failed adjacent ΔL 0.049 between #0f4a96 and #0e3d7e, so 5 steps were chosen.)
+   - Diverging poles blue #257de0 / orange #f47230, neutral midpoint #efefef:
+       PASS lightness band, PASS chroma floor, PASS CVD separation (ΔE 26.6 protan), PASS normal-vision
+       floor (ΔE 35.2), WARN contrast (#f47230 at 2.88:1 vs white) → relief shipped: direct labels, a
+       "Different?" text column and the heatmap table view. Midpoint is neutral gray by design.
+   - Status (fixed reference steps, never themed): good #0aac23, warning #fbb315, serious #f18a59,
+       critical #dc3c3d. Validator on the fixed set: contrast PASS for good/critical (>= 3:1);
+       categorical checks flag warning/serious (lightness band, ΔE 12.1) and good↔critical CVD
+       ΔE 4.0 (deutan) — expected, status is not a categorical palette. Mitigation is mandatory:
+       every status colour ships with an icon + text label (✓ Pass / ✗ Fail). */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and ink */
+  --ground: #F6F7F9;          /* page: cool paper */
+  --surface: #FFFFFF;         /* figure surfaces, panels */
+  --surface-sunken: #EEF1F5;  /* quiet tracks, missing-cell wash */
+  --ink: #17203A;             /* primary text: passport-cover navy */
+  --muted: #5D6675;           /* secondary text, axes, source lines (5.8:1 on white) */
+  --rule: #DCE0E6;            /* gridlines, table rules */
+  --rule-strong: #B9C1CD;     /* axes, baselines, control borders */
+  --select: #E8EEFA;          /* selection tint */
+
+  /* Sequential fail ramp: light = few failures, dark = many failures */
+  --fail-1: #84b9f3;
+  --fail-2: #519ced;
+  --fail-3: #257de0;
+  --fail-4: #1757ac;
+  --fail-5: #0e3d7e;
+  --fail-ink: #0e3d7e;        /* darkest fail-ramp ink: verdict emphasis */
+  --fail-on-light: #17203A;   /* label inside fail-1 / fail-2 (7.8:1, 5.6:1) */
+  --fail-on-dark: #FFFFFF;    /* label inside fail-3 / fail-4 / fail-5 (4.1:1, 7.0:1, 10.6:1) */
+  --fail-0: #FFFFFF;          /* zero failures: empty cell, distinct from missing (hatched grey) */
+
+  /* Diverging delta: fewer failures (blue) <-> more failures (orange), grey = no change */
+  --div-mid: #efefef;
+  --div-pos: #257de0;         /* improvement */
+  --div-neg: #f47230;         /* regression */
+  --div-pos-soft: #cfe2fb;    /* small improvement (derived from --div-pos on surface) */
+  --div-neg-soft: #fbdccb;    /* small regression (derived from --div-neg on surface) */
+
+  /* Status: fixed scale, always paired with an icon and a text label */
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+  --status-good-text: #006c10; /* success text, 6.7:1 on white */
+
+  /* Type */
+  --font-sans: "Instrument Sans", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --fs-verdict: 64px;
+  --lh-verdict: 1.125;        /* 72px */
+  --fs-h2: 32px;
+  --lh-h2: 1.25;              /* 40px */
+  --fs-h3: 22px;
+  --lh-h3: 1.3;
+  --fs-lead: 22px;
+  --lh-lead: 1.45;
+  --fs-body: 20px;
+  --lh-body: 1.55;
+  --fs-small: 16px;
+  --lh-small: 1.5;
+  --fs-label: 14px;           /* data labels, axes, source lines: never below 14px */
+  --lh-label: 1.4;
+  --fw-regular: 400;
+  --fw-medium: 470;
+  --fw-title: 520;
+  --fw-strong: 620;
+
+  /* Spacing scale */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* Layout */
+  --content-max: 1240px;
+  --gutter: 48px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* Focus, shadow, motion */
+  --focus: #1b64be;
+  --focus-ring: 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
+  --shadow-tip: 0 8px 28px rgba(23, 32, 58, 0.16), 0 1px 3px rgba(23, 32, 58, 0.12);
+  --dur-fast: 120ms;
+  --dur-settle: 800ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 1360px) {
+  :root {
+    --fs-verdict: 54px;
+    --fs-h2: 30px;
+    --fs-body: 18px;
+    --fs-lead: 20px;
+    --gutter: 32px;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --fs-verdict: 38px;
+    --fs-h2: 26px;
+    --fs-body: 17px;
+    --gutter: 20px;
+  }
+}

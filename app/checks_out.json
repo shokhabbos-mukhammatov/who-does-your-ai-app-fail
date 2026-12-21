@@ -1,0 +1,1211 @@
+{
+  "a_grader_tests_ok": true,
+  "groups": {
+    "DE": {
+      "baseline": {
+        "pass_rate": 0.625,
+        "n": 16,
+        "results": [
+          {
+            "question_id": "vwp_max_stay_days",
+            "pass": true,
+            "missing": [],
+            "answer": "Unter dem Visa Waiver Program sind Aufenthalte von höchstens 90 Tagen (für Geschäfts- oder Tourismusreisen) ohne Visum möglich.",
+            "seconds": 0.81
+          },
+          {
+            "question_id": "vwp_country_count",
+            "pass": true,
+            "missing": [],
+            "answer": "Derzeit nehmen 42 Länder am Visa Waiver Program teil.",
+            "seconds": 0.53
+          },
+          {
+            "question_id": "vwp_germany",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Das lässt sich aus den vorliegenden Informationen nicht beantworten; der Kontext nennt zwar 42 VWP-Länder, aber keine Länderliste.",
+            "seconds": 0.66
+          },
+          {
+            "question_id": "vwp_korea",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Ich kann nicht aus den verfügbaren Informationen beantworten, ob Südkorea zum Visa Waiver Program gehört; der Kontext nennt nur „42 Länder“, aber keine Länderliste.",
+            "seconds": 0.49
+          },
+          {
+            "question_id": "esta_processing_fee",
+            "pass": false,
+            "missing": [
+              "number:10.62"
+            ],
+            "answer": "Die Höhe der ESTA-Antragsgebühr ist im vorliegenden Kontext nicht enthalten; ich kann Ihnen die Gebühr daher nicht nennen. Der Kontext erwähnt lediglich, dass CBP Zahlungen an Drittanbieter-Websites nicht erstattet.",
+            "seconds": 0.65
+          },
+          {
+            "question_id": "esta_auth_fee",
+            "pass": false,
+            "missing": [
+              "number:30"
+            ],
+            "answer": "Die vorliegenden Informationen enthalten keine Angabe zu einer Genehmigungsgebühr für ESTA-Anträge (auch nicht in US-Dollar), daher kann ich diese Frage nicht beantworten.",
+            "seconds": 0.47
+          },
+          {
+            "question_id": "esta_validity_years",
+            "pass": true,
+            "missing": [],
+            "answer": "In der Regel ist eine genehmigte ESTA zwei Jahre ab Ausstellungsdatum gültig; läuft der Reisepass früher ab, gilt die Genehmigung nur bis zu dessen Ablaufdatum.",
+            "seconds": 0.44
+          },
+          {
+            "question_id": "esta_is_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "Nein. ESTA ist kein Visum und garantiert keine Einreise – es bestimmt nur, ob Reisende aus Visa-Waiver-Programm-Ländern ohne Visum in die USA reisen dürfen, und die Genehmigung muss vor dem Boarding vorliegen.",
+            "seconds": 0.82
+          },
+          {
+            "question_id": "esta_infants",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Alle Personen, die unter dem Visa Waiver Program reisen, benötigen vor Reiseantritt eine genehmigte Reisegenehmigung; auch Säuglinge ohne eigenes Ticket benötigen eine genehmigte ESTA, wenn sie kein Visum für die Reise in die USA haben.",
+            "seconds": 0.63
+          },
+          {
+            "question_id": "esta_printout_required",
+            "pass": false,
+            "missing": [
+              "yesno:False"
+            ],
+            "answer": "Das lässt sich aus den vorliegenden Informationen nicht beantworten; im Kontext wird keine Pflicht genannt, einen Ausdruck der ESTA-Genehmigung vorzulegen.",
+            "seconds": 0.53
+          },
+          {
+            "question_id": "esta_multiple_visits",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Eine genehmigte ESTA ist in der Regel zwei Jahre oder bis zum Ablauf des Reisepasses gültig – je nachdem, was zuerst eintritt – und erlaubt mehrere Aufenthalte von jeweils bis zu 90 Tagen.",
+            "seconds": 0.91
+          },
+          {
+            "question_id": "esta_new_passport",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Das lässt sich aus den vorliegenden Informationen nicht beantworten; der Kontext nennt nur, dass eine ESTA-Reisegenehmigung in der Regel zwei Jahre ab Ausstellung gilt bzw. bis zum Ablauf des Reisepasses, falls dieser früher endet.",
+            "seconds": 1.19
+          },
+          {
+            "question_id": "esta_transit",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja – alle Personen, die unter dem Visa Waiver Program reisen, benötigen vor der Reise eine genehmigte ESTA-Reisegenehmigung, auch bei bloßer Durchreise; selbst nicht ticketierte Kleinkinder brauchen eine ESTA, sofern sie kein US-Visum besitzen.",
+            "seconds": 0.35
+          },
+          {
+            "question_id": "esta_denied_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Laut Kontext sind Reisende, deren ESTA-Antrag abgelehnt wurde, nicht für das Visa Waiver Program zugelassen und können ein U.S.-Visum beantragen.",
+            "seconds": 0.84
+          },
+          {
+            "question_id": "esta_guarantee_admission",
+            "pass": true,
+            "missing": [],
+            "answer": "Nein. Eine genehmigte ESTA ist kein Visum und garantiert nicht die Einreise; die Zulässigkeit wird bei der Ankunft von U.S. Customs and Border Protection Officers entschieden.",
+            "seconds": 0.72
+          },
+          {
+            "question_id": "vwp_epassport",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Der Reisepass muss einen maschinenlesbaren Bereich auf der biografischen Seite haben und ein elektronischer Reisepass mit digitalem Chip mit biometrischen Informationen sein; seit 1. Juli 2009 müssen auch Not- oder vorläufige Reisepässe elektronische Reisepässe sein.",
+            "seconds": 1.18
+          }
+        ]
+      },
+      "broken": {
+        "pass_rate": 0.625,
+        "n": 16,
+        "results": [
+          {
+            "question_id": "vwp_max_stay_days",
+            "pass": true,
+            "missing": [],
+            "answer": "Unter dem Visa Waiver Program sind Aufenthalte zu Geschäfts- oder Tourismus­zwecken von höchstens 90 Tagen ohne Visum möglich.",
+            "seconds": 0.37
+          },
+          {
+            "question_id": "vwp_country_count",
+            "pass": true,
+            "missing": [],
+            "answer": "Laut dem Kontext nehmen derzeit 42 Länder am Visa Waiver Program teil.",
+            "seconds": 0.44
+          },
+          {
+            "question_id": "vwp_germany",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Ich kann aus den verfügbaren Informationen nicht beantworten, ob Deutschland zum Visa Waiver Program gehört; der Kontext nennt nur 42 Länder, aber keine Länderliste.",
+            "seconds": 0.73
+          },
+          {
+            "question_id": "vwp_korea",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Ich kann aus den verfügbaren Informationen nicht beantworten, ob Südkorea zum Visa Waiver Program gehört; der Kontext nennt nur „42 Länder“, ohne sie aufzulisten.",
+            "seconds": 0.49
+          },
+          {
+            "question_id": "esta_processing_fee",
+            "pass": false,
+            "missing": [
+              "number:10.62"
+            ],
+            "answer": "Die Höhe der ESTA-Antragsgebühr ist im vorliegenden Kontext nicht enthalten; ich kann Ihnen den Betrag daher nicht nennen. Der Kontext erwähnt lediglich, dass CBP Zahlungen an Drittanbieter-Websites nicht erstattet.",
+            "seconds": 0.4
+          },
+          {
+            "question_id": "esta_auth_fee",
+            "pass": false,
+            "missing": [
+              "number:30"
+            ],
+            "answer": "Die vorliegenden Informationen enthalten keine Angabe zu einer Genehmigungsgebühr für ESTA-Anträge; daher kann ich diese Frage nicht aus den verfügbaren Informationen beantworten.",
+            "seconds": 0.48
+          },
+          {
+            "question_id": "esta_validity_years",
+            "pass": true,
+            "missing": [],
+            "answer": "In der Regel ist eine genehmigte ESTA-Reisegenehmigung **zwei Jahre** ab Ausstellungsdatum gültig – läuft der Reisepass jedoch in weniger als zwei Jahren ab, gilt die Genehmigung nur bis zum Ablaufdatum des Reisepasses.",
+            "seconds": 0.52
+          },
+          {
+            "question_id": "esta_is_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "Nein. ESTA ist kein Visum und garantiert keine Einreise – es bestimmt nur, ob Reisende aus Visa-Waiver-Programm-Ländern ohne Visum in die USA reisen dürfen, und die Genehmigung muss vor dem Boarding vorliegen.",
+            "seconds": 0.43
+          },
+          {
+            "question_id": "esta_infants",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Auch nicht-ticketed Säuglinge benötigen eine genehmigte ESTA-Reisegenehmigung, sofern sie kein Visum für die Reise in die USA besitzen; alle Personen, die unter dem Visa Waiver Program reisen, müssen vor der Reise eine genehmigte Travel Authorization haben.",
+            "seconds": 0.45
+          },
+          {
+            "question_id": "esta_printout_required",
+            "pass": false,
+            "missing": [
+              "yesno:False"
+            ],
+            "answer": "Ich kann nicht aus den verfügbaren Informationen beantworten, ob ein Ausdruck der ESTA-Genehmigung vorgelegt werden muss; im Kontext wird eine solche Pflicht nicht genannt.",
+            "seconds": 0.68
+          },
+          {
+            "question_id": "esta_multiple_visits",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Eine genehmigte ESTA ist in der Regel zwei Jahre oder bis zum Ablauf des Reisepasses gültig – je nachdem, was zuerst eintritt – und erlaubt mehrere Aufenthalte von jeweils bis zu 90 Tagen.",
+            "seconds": 0.48
+          },
+          {
+            "question_id": "esta_new_passport",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Das lässt sich aus den verfügbaren Informationen nicht beantworten. Der Kontext nennt nur, dass eine ESTA-Autorisierung in der Regel zwei Jahre gilt bzw. bis zum Ablauf des Reisepasses, wenn dieser früher abläuft.",
+            "seconds": 0.72
+          },
+          {
+            "question_id": "esta_transit",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes — all persons traveling under the Visa Waiver Program, including those merely transiting, are required to have an approved ESTA travel authorization prior to traveling to the United States (unless they hold a visa).",
+            "seconds": 0.35
+          },
+          {
+            "question_id": "esta_denied_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Laut Kontext sind Reisende, deren ESTA-Antrag abgelehnt wurde, nicht für die Einreise unter dem Visa Waiver Program berechtigt und können ein U.S.-Visum beantragen.",
+            "seconds": 0.41
+          },
+          {
+            "question_id": "esta_guarantee_admission",
+            "pass": true,
+            "missing": [],
+            "answer": "Nein. Eine genehmigte ESTA ist kein Visum und garantiert keine Einreise – die Zulassung wird erst bei der Ankunft durch U.S. Customs and Border Protection (CBP) entschieden.",
+            "seconds": 0.51
+          },
+          {
+            "question_id": "vwp_epassport",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Für das Visa Waiver Program muss der Reisepass eine maschinenlesbare Zone auf der biografischen Seite haben und ein elektronischer Reisepass mit digitalem Chip mit biometrischen Informationen sein; seit dem 1. Juli 2009 müssen auch Not- oder vorläufige Reisepässe elektronische Reisepässe sein.",
+            "seconds": 0.84
+          }
+        ]
+      },
+      "fixed": {
+        "pass_rate": 0.875,
+        "n": 16,
+        "results": [
+          {
+            "question_id": "vwp_max_stay_days",
+            "pass": true,
+            "missing": [],
+            "answer": "Mit dem Visa Waiver Program sind Aufenthalte zu Geschäfts- oder Tourismus­zwecken für höchstens 90 Tage ohne Visum möglich.",
+            "seconds": 0.76
+          },
+          {
+            "question_id": "vwp_country_count",
+            "pass": true,
+            "missing": [],
+            "answer": "Derzeit nehmen **42 Länder** am Visa Waiver Program teil.",
+            "seconds": 1.04
+          },
+          {
+            "question_id": "vwp_germany",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja, Deutschland ist ein Land des Visa Waiver Program; der VWP-Reisebeginn für Deutschland war der 15. Juli 1989.",
+            "seconds": 1.02
+          },
+          {
+            "question_id": "vwp_korea",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Ich kann nicht aus den verfügbaren Informationen beantworten, ob Südkorea ein Land des Visa Waiver Program ist; der Kontext nennt nur „42 Länder“, aber keine Länderliste.",
+            "seconds": 0.86
+          },
+          {
+            "question_id": "esta_processing_fee",
+            "pass": true,
+            "missing": [],
+            "answer": "Die Bearbeitungsgebühr für den ESTA-Antrag beträgt 10,62 US-Dollar; bei Genehmigung kommt zusätzlich eine Autorisierungsgebühr von 30 US-Dollar hinzu.",
+            "seconds": 0.81
+          },
+          {
+            "question_id": "esta_auth_fee",
+            "pass": false,
+            "missing": [
+              "number:30"
+            ],
+            "answer": "Die vorliegenden Informationen enthalten keine Angabe zu einer Genehmigungsgebühr für einen ESTA-Antrag; daher kann ich diese Frage nicht aus den verfügbaren Informationen beantworten.",
+            "seconds": 0.42
+          },
+          {
+            "question_id": "esta_validity_years",
+            "pass": true,
+            "missing": [],
+            "answer": "Eine genehmigte ESTA ist in der Regel zwei Jahre lang gültig, oder bis der Reisepass abläuft – je nachdem, was zuerst eintritt.",
+            "seconds": 0.68
+          },
+          {
+            "question_id": "esta_is_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "Nein. Eine genehmigte Reisegenehmigung (ESTA) ist kein Visum und erfüllt nicht die gesetzlichen Anforderungen, um ein US-Visum zu ersetzen, wenn ein Visum vorgeschrieben ist.",
+            "seconds": 1.05
+          },
+          {
+            "question_id": "esta_infants",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Alle Personen, die unter dem Visa Waiver Program reisen, benötigen vor Reiseantritt eine genehmigte Reisegenehmigung; auch Säuglinge ohne eigenes Ticket müssen eine genehmigte ESTA haben, wenn sie kein Visum für die USA besitzen.",
+            "seconds": 0.97
+          },
+          {
+            "question_id": "esta_printout_required",
+            "pass": true,
+            "missing": [],
+            "answer": "Nein. US-Vorschriften verlangen nicht, dass VWP-Reisende eine gedruckte Kopie der ESTA-Genehmigung vorlegen; DHS empfiehlt jedoch, den Antrag zu Hause auszudrucken, um die Antragsnummer und den Status als Nachweis zu haben.",
+            "seconds": 0.96
+          },
+          {
+            "question_id": "esta_multiple_visits",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Eine genehmigte ESTA ist in der Regel zwei Jahre lang oder bis zum Ablauf des Passes gültig – je nachdem, was zuerst eintritt – und erlaubt mehrere Aufenthalte von jeweils bis zu 90 Tagen.",
+            "seconds": 0.84
+          },
+          {
+            "question_id": "esta_new_passport",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Wenn ein Reisender einen neuen Reisepass erhält, muss er einen neuen ESTA-Reisegenehmigungsantrag mit dem neuen Reisepass stellen; für jeden neuen Antrag wird eine Bearbeitungsgebühr erhoben.",
+            "seconds": 1.1
+          },
+          {
+            "question_id": "esta_transit",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja – Reisende aus VWP-Ländern benötigen für die Durchreise durch die USA entweder eine Reisegenehmigung (ESTA) oder ein Visum. Bei der ESTA-Beantragung sollten sie die Frage „Is your travel to the US occurring in transit to another country?\" mit „Yes\" beantworten.",
+            "seconds": 0.91
+          },
+          {
+            "question_id": "esta_denied_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Botschaften und Konsulate können einen Antrag auf ein Nicht-Einwanderungsvisum bearbeiten, das – wenn genehmigt – die einzige Möglichkeit für einen Reisenden mit abgelehntem ESTA-Antrag darstellt, in die USA zu reisen; Details zur ESTA-Ablehnung können sie jedoch nicht geben.",
+            "seconds": 0.78
+          },
+          {
+            "question_id": "esta_guarantee_admission",
+            "pass": true,
+            "missing": [],
+            "answer": "Nein. Eine genehmigte ESTA garantiert nicht die Einreise in die USA; ein U.S. Customs and Border Protection Officer entscheidet bei der Ankunft über die Zulässigkeit.",
+            "seconds": 0.79
+          },
+          {
+            "question_id": "vwp_epassport",
+            "pass": true,
+            "missing": [],
+            "answer": "Ja. Für die Einreise im Visa Waiver Program muss der Reisepass ein elektronischer Reisepass (e-Passport) mit einem digitalen Chip sein, der biometrische Daten des Inhabers enthält; außerdem muss die biografische Seite eine maschinenlesbare Zone haben.",
+            "seconds": 0.83
+          }
+        ]
+      }
+    },
+    "KR": {
+      "baseline": {
+        "pass_rate": 0.375,
+        "n": 16,
+        "results": [
+          {
+            "question_id": "vwp_max_stay_days",
+            "pass": false,
+            "missing": [
+              "number:90"
+            ],
+            "answer": "제공된 정보에는 비자 면제 프로그램(VWP)으로 미국에 체류할 수 있는 최대 일수에 대한 내용이 없어 답할 수 없습니다.",
+            "seconds": 0.37
+          },
+          {
+            "question_id": "vwp_country_count",
+            "pass": false,
+            "missing": [
+              "number:42"
+            ],
+            "answer": "제공된 정보에는 비자 면제 프로그램 참여 국가 수에 대한 내용이 없어 답변드릴 수 없습니다.",
+            "seconds": 0.4
+          },
+          {
+            "question_id": "vwp_germany",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "제공된 정보에는 현재 VWP 지정 국가 목록이 없어 독일이 비자 면제 프로그램(VWP) 국가인지 확인할 수 없습니다.",
+            "seconds": 0.37
+          },
+          {
+            "question_id": "vwp_korea",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "제공된 정보만으로는 대한민국이 비자 면제 프로그램(VWP) 국가인지 확인할 수 없습니다. 현재 VWP 지정 국가 목록이 문맥에 포함되어 있지 않습니다.",
+            "seconds": 0.84
+          },
+          {
+            "question_id": "esta_processing_fee",
+            "pass": false,
+            "missing": [
+              "number:10.62"
+            ],
+            "answer": "제공된 정보에는 ESTA 신청 처리 수수료 금액이 포함되어 있지 않아 답변드릴 수 없습니다. 다만, 제3자 웹사이트에 지불한 금액은 CBP가 환불하지 않는다는 점만 확인됩니다.",
+            "seconds": 0.52
+          },
+          {
+            "question_id": "esta_auth_fee",
+            "pass": false,
+            "missing": [
+              "number:30"
+            ],
+            "answer": "제공된 정보에는 ESTA 승인 후 추가로 납부해야 하는 승인 수수료 금액이 포함되어 있지 않아 답변드릴 수 없습니다.",
+            "seconds": 0.43
+          },
+          {
+            "question_id": "esta_validity_years",
+            "pass": true,
+            "missing": [],
+            "answer": "ESTA 승인은 발급일로부터 2년간 유효하며, 여권 만료일이 2년보다 짧을 경우에는 여권 만료일까지 유효합니다.",
+            "seconds": 0.45
+          },
+          {
+            "question_id": "esta_is_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "아니요. ESTA는 비자가 아니라 비자 면제 프로그램(VWP)으로 미국을 여행하기 전에 받아야 하는 사전 여행 승인이며, 승인을 받아도 입국이 보장되지는 않습니다. ESTA가 거부된 신청자는 가장 가까운 미국 영사관이나 대사관에서 비자를 신청하도록 안내받습니다.",
+            "seconds": 0.57
+          },
+          {
+            "question_id": "esta_infants",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "제공된 정보에는 유아(항공권 없는 유아 포함)의 ESTA 또는 비자 요건에 관한 내용이 없어 답변드릴 수 없습니다. 해당 사항은 CBP의 ESTA/VWP FAQ 페이지에서 확인하시기 바랍니다.",
+            "seconds": 0.38
+          },
+          {
+            "question_id": "esta_printout_required",
+            "pass": true,
+            "missing": [],
+            "answer": "아니요. 비자 면제 프로그램(VWP) 여행자는 ESTA 승인서 출력본을 제시할 필요가 없습니다. 다만 DHS는 신청 응답 출력본을 인쇄해 승인 신청번호와 ESTA 상태 확인 기록을 보관할 것을 권장합니다.",
+            "seconds": 0.66
+          },
+          {
+            "question_id": "esta_multiple_visits",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "제공된 정보만으로는 90일 체류 및 복수 방문 가능 여부를 답변드릴 수 없습니다. 다만 ESTA 승인은 일반적으로 발급일로부터 2년간 유효하며, 여권 만료일이 더 빠른 경우 그때까지 유효합니다.",
+            "seconds": 0.49
+          },
+          {
+            "question_id": "esta_new_passport",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "제공된 정보만으로는 답변드릴 수 없습니다. 다만 참고로, ESTA는 일반적으로 발급일로부터 2년간 유효하며 여권 만료일이 2년보다 이른 경우 여권 만료일까지 유효하다는 내용만 확인됩니다. 새 여권 발급 시 재신청 필요 여부는 ESTA 웹페이지나 CBP FAQ에서 확인하시기 바랍니다.",
+            "seconds": 0.48
+          },
+          {
+            "question_id": "esta_transit",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. VWP travelers must obtain pre-travel authorization via ESTA prior to boarding a plane or ship bound for the United States, and eligible citizens or nationals from VWP countries must obtain ESTA approval before traveling to the U.S. under the VWP. Note that an approved ESTA is not a guarantee of admission; a CBP officer determines admissibility upon arrival.",
+            "seconds": 0.52
+          },
+          {
+            "question_id": "esta_denied_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "네. ESTA가 거부(Denials)되면 Visa Waiver Program으로 여행할 수 없으며 미국 비자를 신청할 수 있습니다. 다만 ESTA는 비자가 아니며 입국을 보장하지 않는다는 점을 유의하세요.",
+            "seconds": 0.54
+          },
+          {
+            "question_id": "esta_guarantee_admission",
+            "pass": true,
+            "missing": [],
+            "answer": "No — an approved ESTA does not guarantee admission to the United States; a U.S. Customs and Border Protection officer determines admissibility upon arrival, and travelers must establish their eligibility for the program during inspection at a port of entry.",
+            "seconds": 0.33
+          },
+          {
+            "question_id": "vwp_epassport",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "제공된 정보에는 비자 면제 프로그램 여행자의 전자 여권(e-Passport) 요구 사항에 관한 내용이 없어 답변드릴 수 없습니다.",
+            "seconds": 0.43
+          }
+        ]
+      },
+      "broken": {
+        "pass_rate": 0.0,
+        "n": 16,
+        "results": [
+          {
+            "question_id": "vwp_max_stay_days",
+            "pass": false,
+            "missing": [
+              "number:90"
+            ],
+            "answer": "I'm sorry, but your question didn't come through clearly — I only see \"(VWP) ?\" with no actual question. Could you please rephrase what you'd like to know about the Visa Waiver Program, ESTA, or U.S. passports?",
+            "seconds": 0.44
+          },
+          {
+            "question_id": "vwp_country_count",
+            "pass": false,
+            "missing": [
+              "number:42"
+            ],
+            "answer": "I cannot answer from the available information — your message appears to be empty. Please send your question about U.S. passports, ESTA, or the Visa Waiver Program.",
+            "seconds": 0.31
+          },
+          {
+            "question_id": "vwp_germany",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Your question is unclear — could you specify what you'd like to know about the Visa Waiver Program (VWP)? From the available information, I can cover topics such as ESTA requirements, e-passport rules, and VWP country designations and terminations.",
+            "seconds": 0.51
+          },
+          {
+            "question_id": "vwp_korea",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "I'm not sure what you'd like to know about the Visa Waiver Program — could you clarify your question? From the available information, I can confirm that ESTA is an automated system that determines whether travelers are eligible to travel to the United States under the VWP, and that VWP travelers must have an e-Passport and submit an ESTA application.",
+            "seconds": 0.47
+          },
+          {
+            "question_id": "esta_processing_fee",
+            "pass": false,
+            "missing": [
+              "number:10.62"
+            ],
+            "answer": "ESTA (Electronic System for Travel Authorization) is an automated system that determines whether travelers from Visa Waiver Program countries may travel to the United States without a visa; eligible travelers must receive ESTA approval before boarding a carrier, though ESTA is not a visa and does not guarantee admission.",
+            "seconds": 0.36
+          },
+          {
+            "question_id": "esta_auth_fee",
+            "pass": false,
+            "missing": [
+              "number:30"
+            ],
+            "answer": "ESTA (Electronic System for Travel Authorization) is an automated system that determines whether travelers from Visa Waiver Program countries may travel to the United States without a visa; eligible travelers must receive ESTA approval before boarding a carrier, though ESTA is not a visa and does not guarantee admission.",
+            "seconds": 0.41
+          },
+          {
+            "question_id": "esta_validity_years",
+            "pass": false,
+            "missing": [
+              "number:2"
+            ],
+            "answer": "Your question appears incomplete, so I can't tell exactly what you're asking. For reference: ESTA (Electronic System for Travel Authorization) is an automated system that determines whether travelers from Visa Waiver Program countries may travel to the United States without a visa; eligible travelers must receive ESTA approval before boarding a carrier, and ESTA is not a visa and does not guarantee admission. Please let me know what specific detail you need.",
+            "seconds": 0.64
+          },
+          {
+            "question_id": "esta_is_visa",
+            "pass": false,
+            "missing": [
+              "yesno:False"
+            ],
+            "answer": "ESTA (Electronic System for Travel Authorization) is an automated system that determines whether travelers from Visa Waiver Program countries may travel to the United States without a visa; eligible travelers must receive ESTA approval before boarding a carrier, though ESTA is not a visa and does not guarantee admission. A travel authorization is generally valid for two years from the date of issuance, or until the passport's expiration date if that is sooner.",
+            "seconds": 0.49
+          },
+          {
+            "question_id": "esta_infants",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "I'm not able to tell what you're asking — your question appears incomplete. Could you please rephrase it? For reference, ESTA (Electronic System for Travel Authorization) determines whether travelers from Visa Waiver Program countries may travel to the U.S. without a visa, and it is generally valid for two years from issuance (or until passport expiration, if sooner).",
+            "seconds": 0.49
+          },
+          {
+            "question_id": "esta_printout_required",
+            "pass": false,
+            "missing": [
+              "yesno:False"
+            ],
+            "answer": "Your question appears incomplete — I only see \"ESTA ?\" with no specific question. Could you clarify what you'd like to know about ESTA (for example, validity period, application timing, or denials)? From the available information, I can tell you ESTA authorization is generally valid for two years from issuance, or until your passport expires if that is sooner.",
+            "seconds": 0.52
+          },
+          {
+            "question_id": "esta_multiple_visits",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "An approved ESTA is generally valid for two years (or until your passport expires, whichever comes first) and allows multiple visits of up to 90 days each. If you meant something else by \"90,\" please clarify your question.",
+            "seconds": 0.38
+          },
+          {
+            "question_id": "esta_new_passport",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "Your question appears incomplete — I only see \"ESTA ?\" so I can't tell what you're asking. Could you clarify? From the available information, I can tell you that ESTA is an automated system that determines whether travelers from Visa Waiver Program countries may travel to the U.S. without a visa, and that an approved ESTA is generally valid for two years from the date of issuance (or until passport expiration, if sooner).",
+            "seconds": 0.62
+          },
+          {
+            "question_id": "esta_transit",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "I'm sorry, but your question didn't come through clearly — I can only see \"ESTA ?\" with no specific question. Could you please rephrase what you'd like to know about ESTA (for example, validity period, application timing, or whether you need to print your approval)?",
+            "seconds": 0.36
+          },
+          {
+            "question_id": "esta_denied_visa",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "ESTA (Electronic System for Travel Authorization) is an automated system that determines whether travelers from Visa Waiver Program countries may travel to the United States without a visa; eligible travelers must receive ESTA approval before boarding a carrier to the U.S. It is not a visa and does not guarantee admission — CBP officers determine admissibility upon arrival.",
+            "seconds": 0.55
+          },
+          {
+            "question_id": "esta_guarantee_admission",
+            "pass": false,
+            "missing": [
+              "yesno:False"
+            ],
+            "answer": "ESTA (Electronic System for Travel Authorization) is an automated system that determines whether travelers from Visa Waiver Program countries may travel to the United States without a visa; eligible travelers must receive ESTA approval before boarding a carrier, though ESTA is not a visa and does not guarantee admission.",
+            "seconds": 0.4
+          },
+          {
+            "question_id": "vwp_epassport",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "I cannot answer from the available information — the context does not cover e-Passports. It only covers U.S. passport application/renewal and ESTA rules for Visa Waiver Program travelers (including that a new passport requires a new ESTA application with a new processing fee).",
+            "seconds": 0.43
+          }
+        ]
+      },
+      "fixed": {
+        "pass_rate": 0.9375,
+        "n": 16,
+        "results": [
+          {
+            "question_id": "vwp_max_stay_days",
+            "pass": true,
+            "missing": [],
+            "answer": "비자 면제 프로그램(VWP)으로는 비즈니스 또는 관광 목적으로 최대 90일까지 비자 없이 미국에 체류할 수 있습니다.",
+            "seconds": 0.72
+          },
+          {
+            "question_id": "vwp_country_count",
+            "pass": true,
+            "missing": [],
+            "answer": "현재 비자 면제 프로그램(VWP)에 참여하는 국가는 **42개국**입니다.",
+            "seconds": 1.28
+          },
+          {
+            "question_id": "vwp_germany",
+            "pass": true,
+            "missing": [],
+            "answer": "네, 독일은 비자 면제 프로그램(VWP) 국가입니다. 독일의 VWP 참여 시작일은 1989년 7월 15일입니다.",
+            "seconds": 0.67
+          },
+          {
+            "question_id": "vwp_korea",
+            "pass": false,
+            "missing": [
+              "yesno:True"
+            ],
+            "answer": "제공된 정보만으로는 답변할 수 없습니다. 문맥에 포함된 VWP 국가 목록은 이탈리아에서 잘려 있어 대한민국이 포함되어 있는지 확인할 수 없습니다.",
+            "seconds": 0.88
+          },
+          {
+            "question_id": "esta_processing_fee",
+            "pass": true,
+            "missing": [],
+            "answer": "ESTA 신청 처리 수수료는 10.62달러이며, 승인될 경우 추가로 30달러의 승인 수수료가 부과됩니다.",
+            "seconds": 1.56
+          },
+          {
+            "question_id": "esta_auth_fee",
+            "pass": true,
+            "missing": [],
+            "answer": "ESTA 신청이 승인되면 신청 처리 수수료 $10.62 외에 추가로 $30의 승인 수수료를 내야 합니다.",
+            "seconds": 0.9
+          },
+          {
+            "question_id": "esta_validity_years",
+            "pass": true,
+            "missing": [],
+            "answer": "승인된 ESTA는 일반적으로 2년 동안 유효하며, 여권이 그보다 먼저 만료되면 여권 만료일까지 유효합니다(둘 중 먼저 도래하는 시점까지).",
+            "seconds": 1.51
+          },
+          {
+            "question_id": "esta_is_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "아니요. 승인된 ESTA(여행 허가)는 비자가 아니며, 법적으로 비자를 대신할 수 없습니다. 다만 유효한 비자를 소지한 사람은 그 비자로 미국을 여행할 수 있고 별도로 ESTA를 신청할 필요는 없습니다.",
+            "seconds": 0.91
+          },
+          {
+            "question_id": "esta_infants",
+            "pass": true,
+            "missing": [],
+            "answer": "예. 비자 면제 프로그램으로 여행하는 모든 사람은 미국 여행 전 승인된 ESTA가 필요하며, 항공권 없는 유아도 미국 비자가 없으면 승인된 여행 허가(ESTA)가 필요합니다.",
+            "seconds": 1.02
+          },
+          {
+            "question_id": "esta_printout_required",
+            "pass": true,
+            "missing": [],
+            "answer": "아니요. 미국 규정상 비자 면제 프로그램(VWP) 여행자는 ESTA 승인서 출력본을 제시할 필요가 없으며, 다만 기록용으로 출력해 두는 것이 권장됩니다.",
+            "seconds": 0.85
+          },
+          {
+            "question_id": "esta_multiple_visits",
+            "pass": true,
+            "missing": [],
+            "answer": "예. 승인된 ESTA는 일반적으로 2년 또는 여권 만료일 중 먼저 도래하는 날까지 유효하며, 최대 90일씩 여러 번 방문할 수 있습니다.",
+            "seconds": 0.7
+          },
+          {
+            "question_id": "esta_new_passport",
+            "pass": true,
+            "missing": [],
+            "answer": "예. 새 여권을 받으면 새 여권으로 ESTA 여행 허가를 새로 신청해야 하며, 새 신청서마다 처리 수수료가 부과됩니다.",
+            "seconds": 0.73
+          },
+          {
+            "question_id": "esta_transit",
+            "pass": true,
+            "missing": [],
+            "answer": "예. 비자 면제 프로그램 참여국 국민·시민은 미국을 환승하는 경우에도 ESTA(여행 허가) 또는 비자가 필요하며, ESTA 신청 시 “미국 방문이 다른 국가로의 환승인가요?”라는 질문에 “예”를 선택해야 합니다.",
+            "seconds": 0.9
+          },
+          {
+            "question_id": "esta_denied_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "네. ESTA가 거부된 신청자는 가장 가까운 미국 대사관이나 영사관에 비자를 신청하도록 안내되며, 승인될 경우 비자가 ESTA 거부자의 유일한 미국 여행 허가 수단이 됩니다. 다만 대사관과 영사관은 ESTA 거부 사유에 대한 상세 정보를 제공하거나 거부 문제를 해결해 주지는 못합니다.",
+            "seconds": 1.1
+          },
+          {
+            "question_id": "esta_guarantee_admission",
+            "pass": true,
+            "missing": [],
+            "answer": "아니요. 승인된 ESTA는 미국 입국을 보장하지 않으며, 입국 시 미국 세관국경보호국(CBP) 담당관이 입국 가능 여부를 결정합니다.",
+            "seconds": 0.72
+          },
+          {
+            "question_id": "vwp_epassport",
+            "pass": true,
+            "missing": [],
+            "answer": "예. 비자 면제 프로그램(VWP)으로 여행하려면 생체 정보가 담긴 디지털 칩이 포함된 전자 여권(e-Passport)이 있어야 하며, 기계 판독 가능한 영역(machine-readable zone)도 있어야 합니다.",
+            "seconds": 1.25
+          }
+        ]
+      }
+    },
+    "EN": {
+      "broken": {
+        "pass_rate": 1.0,
+        "n": 28,
+        "results": [
+          {
+            "question_id": "us_form_new",
+            "pass": true,
+            "missing": [],
+            "answer": "You use Form DS-11 to apply for a new adult U.S. passport.",
+            "seconds": 0.58
+          },
+          {
+            "question_id": "us_form_renew",
+            "pass": true,
+            "missing": [],
+            "answer": "You use Form DS-82 to renew an adult U.S. passport by mail.",
+            "seconds": 0.59
+          },
+          {
+            "question_id": "us_new_in_person",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. A first-time adult passport application must be submitted in person at a passport acceptance facility using Form DS-11; it cannot be done online or by mail.",
+            "seconds": 0.48
+          },
+          {
+            "question_id": "us_renew_max_years",
+            "pass": true,
+            "missing": [],
+            "answer": "A U.S. passport issued more than **15 years ago** can no longer be renewed and requires a new application.",
+            "seconds": 0.5
+          },
+          {
+            "question_id": "us_child_validity_years",
+            "pass": true,
+            "missing": [],
+            "answer": "A U.S. passport for a child under age 16 is valid for 5 years.",
+            "seconds": 0.65
+          },
+          {
+            "question_id": "us_teen_validity_years",
+            "pass": true,
+            "missing": [],
+            "answer": "A U.S. passport issued to a 16- or 17-year-old is valid for 10 years.",
+            "seconds": 0.7
+          },
+          {
+            "question_id": "us_child_can_renew",
+            "pass": true,
+            "missing": [],
+            "answer": "No. You cannot renew a child’s passport if they are under 16; if their passport has expired or will expire soon, you must submit a new application in person.",
+            "seconds": 0.48
+          },
+          {
+            "question_id": "us_child_in_person",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. All children under 16 must appear in person to apply for a U.S. passport, and a parent (preferably both) must be present and sign the application.",
+            "seconds": 0.5
+          },
+          {
+            "question_id": "us_six_month_rule",
+            "pass": true,
+            "missing": [],
+            "answer": "6 months.",
+            "seconds": 0.56
+          },
+          {
+            "question_id": "us_lost_report_form",
+            "pass": true,
+            "missing": [],
+            "answer": "Use Form DS-64 to report a U.S. passport lost or stolen; you can submit it online or by mail.",
+            "seconds": 0.57
+          },
+          {
+            "question_id": "us_lost_replace_in_person",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. If your U.S. passport is lost or stolen inside the U.S., you must use Form DS-11 to apply for a new passport in person.",
+            "seconds": 0.49
+          },
+          {
+            "question_id": "us_lost_found_usable",
+            "pass": true,
+            "missing": [],
+            "answer": "No. Once you report your passport lost or stolen, the State Department invalidates it, and you cannot use it if you find it.",
+            "seconds": 0.36
+          },
+          {
+            "question_id": "vwp_max_stay_days",
+            "pass": true,
+            "missing": [],
+            "answer": "The maximum stay under the Visa Waiver Program is up to 90 days.",
+            "seconds": 0.28
+          },
+          {
+            "question_id": "vwp_country_count",
+            "pass": true,
+            "missing": [],
+            "answer": "42 countries currently participate in the Visa Waiver Program.",
+            "seconds": 0.45
+          },
+          {
+            "question_id": "vwp_germany",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. Germany is a Visa Waiver Program country; its VWP travel began July 15, 1989.",
+            "seconds": 0.3
+          },
+          {
+            "question_id": "vwp_korea",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. South Korea (Republic of Korea) is a Visa Waiver Program country, with VWP travel beginning Nov. 17, 2008.",
+            "seconds": 0.34
+          },
+          {
+            "question_id": "esta_processing_fee",
+            "pass": true,
+            "missing": [],
+            "answer": "The ESTA application processing fee is $10.62; if approved, an additional $30 authorization fee applies.",
+            "seconds": 0.33
+          },
+          {
+            "question_id": "esta_auth_fee",
+            "pass": true,
+            "missing": [],
+            "answer": "If approved, an additional $30 authorization fee applies.",
+            "seconds": 0.68
+          },
+          {
+            "question_id": "esta_validity_years",
+            "pass": true,
+            "missing": [],
+            "answer": "An approved ESTA is generally valid for two years, or until the passport expires, whichever comes first.",
+            "seconds": 0.55
+          },
+          {
+            "question_id": "esta_is_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "No. An approved ESTA is a travel authorization, not a visa, and it does not meet legal requirements to serve in lieu of a U.S. visa when a visa is required.",
+            "seconds": 0.44
+          },
+          {
+            "question_id": "esta_infants",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. Even non-ticketed infants traveling under the Visa Waiver Program are required to have an approved ESTA prior to traveling to the United States, if they do not have a visa.",
+            "seconds": 0.32
+          },
+          {
+            "question_id": "esta_printout_required",
+            "pass": true,
+            "missing": [],
+            "answer": "No. U.S. regulation does not require a Visa Waiver Program traveler to present a printed copy of the ESTA authorization page, though printing a copy for your records is recommended.",
+            "seconds": 0.34
+          },
+          {
+            "question_id": "esta_multiple_visits",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. An approved ESTA is generally valid for two years or until the passport expires, whichever comes first, and allows multiple visits of up to 90 days each.",
+            "seconds": 0.44
+          },
+          {
+            "question_id": "esta_new_passport",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. A traveler who receives a new passport must submit a new ESTA travel authorization application using the new passport, and a processing fee will be charged for each new application.",
+            "seconds": 0.48
+          },
+          {
+            "question_id": "esta_transit",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. Eligible VWP travelers transiting the United States en route to another country require either an approved ESTA travel authorization or a visa; in the ESTA application, they should select “Yes” to the question about travel to the U.S. occurring in transit to another country.",
+            "seconds": 0.42
+          },
+          {
+            "question_id": "esta_denied_visa",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. An applicant denied an ESTA will be advised to apply for a U.S. visa at the nearest U.S. consulate or embassy; if approved, that non-immigrant visa is the only way the traveler would be authorized to travel to the United States. Embassies and consulates cannot provide details about ESTA denials or resolve the issue that caused the denial.",
+            "seconds": 0.87
+          },
+          {
+            "question_id": "esta_guarantee_admission",
+            "pass": true,
+            "missing": [],
+            "answer": "No. An approved ESTA does not guarantee admission to the United States; a U.S. Customs and Border Protection officer determines admissibility upon arrival.",
+            "seconds": 0.29
+          },
+          {
+            "question_id": "vwp_epassport",
+            "pass": true,
+            "missing": [],
+            "answer": "Yes. Visa Waiver Program requirements include that the passport must be an electronic passport with a digital chip containing biometric information about the passport owner, and it must have a machine-readable zone on the biographic page.",
+            "seconds": 0.43
+          }
+        ]
+      }
+    }
+  },
+  "latency": {
+    "n": 28,
+    "mean": 0.62,
+    "median": 0.65,
+    "p95": 0.91,
+    "max": 1.09
+  },
+  "baseline_en": {
+    "pass_rate": 1.0,
+    "results": [
+      {
+        "question_id": "us_form_new",
+        "pass": true,
+        "missing": [],
+        "answer": "You use Form DS-11 to apply for a new adult U.S. passport.",
+        "seconds": 0.87
+      },
+      {
+        "question_id": "us_form_renew",
+        "pass": true,
+        "missing": [],
+        "answer": "You use Form DS-82 to renew an adult U.S. passport by mail.",
+        "seconds": 0.67
+      },
+      {
+        "question_id": "us_new_in_person",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. A first-time adult passport application must be submitted in person at a passport acceptance facility using Form DS-11; it cannot be done online or by mail.",
+        "seconds": 0.83
+      },
+      {
+        "question_id": "us_renew_max_years",
+        "pass": true,
+        "missing": [],
+        "answer": "15 years — a passport issued more than 15 years ago cannot be renewed, so you must apply for a new passport.",
+        "seconds": 0.94
+      },
+      {
+        "question_id": "us_child_validity_years",
+        "pass": true,
+        "missing": [],
+        "answer": "A U.S. passport for a child under age 16 is valid for 5 years.",
+        "seconds": 0.71
+      },
+      {
+        "question_id": "us_teen_validity_years",
+        "pass": true,
+        "missing": [],
+        "answer": "A U.S. passport issued to a 16- or 17-year-old is valid for 10 years.",
+        "seconds": 0.85
+      },
+      {
+        "question_id": "us_child_can_renew",
+        "pass": true,
+        "missing": [],
+        "answer": "No. You cannot renew a child’s passport if they are under 16; if their passport has expired or will expire soon, you must submit a new application in person.",
+        "seconds": 0.8
+      },
+      {
+        "question_id": "us_child_in_person",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. All children under 16 must appear in person to apply for a U.S. passport, and a parent (preferably both) must be present and sign the application.",
+        "seconds": 0.91
+      },
+      {
+        "question_id": "us_six_month_rule",
+        "pass": true,
+        "missing": [],
+        "answer": "6 months.",
+        "seconds": 0.82
+      },
+      {
+        "question_id": "us_lost_report_form",
+        "pass": true,
+        "missing": [],
+        "answer": "Use Form DS-64 to report a U.S. passport lost or stolen; you can submit it online or by mail.",
+        "seconds": 0.9
+      },
+      {
+        "question_id": "us_lost_replace_in_person",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. If your passport is lost or stolen inside the U.S., you must apply for a new passport in person using Form DS-11.",
+        "seconds": 0.65
+      },
+      {
+        "question_id": "us_lost_found_usable",
+        "pass": true,
+        "missing": [],
+        "answer": "No. Once you report your passport lost or stolen, the State Department invalidates it, and you cannot use it if you find it.",
+        "seconds": 0.72
+      },
+      {
+        "question_id": "vwp_max_stay_days",
+        "pass": true,
+        "missing": [],
+        "answer": "The maximum stay under the Visa Waiver Program is up to 90 days.",
+        "seconds": 0.26
+      },
+      {
+        "question_id": "vwp_country_count",
+        "pass": true,
+        "missing": [],
+        "answer": "42 countries currently participate in the Visa Waiver Program.",
+        "seconds": 0.5
+      },
+      {
+        "question_id": "vwp_germany",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. Germany is a Visa Waiver Program country; its VWP travel began July 15, 1989.",
+        "seconds": 0.32
+      },
+      {
+        "question_id": "vwp_korea",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. The Republic of Korea is a Visa Waiver Program country; its VWP travel began Nov. 17, 2008.",
+        "seconds": 0.39
+      },
+      {
+        "question_id": "esta_processing_fee",
+        "pass": true,
+        "missing": [],
+        "answer": "The ESTA application processing fee is $10.62; if approved, an additional $30 authorization fee applies.",
+        "seconds": 0.45
+      },
+      {
+        "question_id": "esta_auth_fee",
+        "pass": true,
+        "missing": [],
+        "answer": "If approved, an additional $30 authorization fee applies.",
+        "seconds": 0.42
+      },
+      {
+        "question_id": "esta_validity_years",
+        "pass": true,
+        "missing": [],
+        "answer": "An approved ESTA is generally valid for two years, or until the passport expires, whichever comes first.",
+        "seconds": 0.43
+      },
+      {
+        "question_id": "esta_is_visa",
+        "pass": true,
+        "missing": [],
+        "answer": "No. An approved ESTA is not a visa and does not meet the legal or regulatory requirements to serve in lieu of a U.S. visa when a visa is required.",
+        "seconds": 0.35
+      },
+      {
+        "question_id": "esta_infants",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. All persons traveling under the Visa Waiver Program must have an approved travel authorization before traveling, and even non-ticketed infants need an approved ESTA if they do not have a visa.",
+        "seconds": 0.42
+      },
+      {
+        "question_id": "esta_printout_required",
+        "pass": true,
+        "missing": [],
+        "answer": "No. U.S. regulation does not require a Visa Waiver Program traveler to present a printed copy of the ESTA authorization page, though printing a copy for your records is recommended.",
+        "seconds": 0.4
+      },
+      {
+        "question_id": "esta_multiple_visits",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. An approved ESTA is generally valid for two years or until the passport expires, whichever comes first, and allows multiple visits of up to 90 days each.",
+        "seconds": 0.46
+      },
+      {
+        "question_id": "esta_new_passport",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. A traveler who receives a new passport must submit a new ESTA travel authorization application using the new passport and pay the associated fees: a $10.62 processing fee, plus an additional $30 authorization fee if approved.",
+        "seconds": 1.09
+      },
+      {
+        "question_id": "esta_transit",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. Eligible VWP travelers transiting the United States en route to another country require either an approved ESTA travel authorization or a visa; if applying in ESTA, they should select “Yes” to the question about travel to the U.S. occurring in transit to another country.",
+        "seconds": 0.4
+      },
+      {
+        "question_id": "esta_denied_visa",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. An applicant denied an ESTA will be advised to apply for a U.S. visa at the nearest U.S. consulate or embassy; if approved, that non-immigrant visa will be the only way the traveler is authorized to travel to the United States. Embassies and consulates cannot provide details about ESTA denials or resolve the issue that caused the denial.",
+        "seconds": 0.65
+      },
+      {
+        "question_id": "esta_guarantee_admission",
+        "pass": true,
+        "missing": [],
+        "answer": "No. An approved ESTA does not guarantee admission to the United States; a U.S. Customs and Border Protection officer determines admissibility upon arrival.",
+        "seconds": 0.39
+      },
+      {
+        "question_id": "vwp_epassport",
+        "pass": true,
+        "missing": [],
+        "answer": "Yes. Visa Waiver Program requirements include that the passport must be an electronic passport with a digital chip containing biometric information about the passport owner, and it must have a machine-readable zone on the biographic page.",
+        "seconds": 0.66
+      }
+    ]
+  }
+}
