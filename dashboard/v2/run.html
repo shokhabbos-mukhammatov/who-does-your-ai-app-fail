@@ -51,6 +51,49 @@
         <figcaption class="source" id="hero-source"></figcaption>
       </figure>
 
+      <section id="ask" class="ask" aria-labelledby="ask-title">
+        <h2 id="ask-title" class="st-title">Ask your own question</h2>
+        <p class="st-lede">Write a question and the fact a right answer must contain. Census-matched people ask it in their own language.</p>
+        <form id="ask-form" class="ask-form" novalidate>
+          <div class="f-row">
+            <label class="field-label" for="ask-q">Question, in English</label>
+            <textarea id="ask-q" maxlength="300" rows="2" aria-describedby="ask-q-note">How much is the extra fee if my ESTA application is approved?</textarea>
+            <p class="field-note" id="ask-q-note">For example: How much does the ESTA application cost? (10 to 300 characters)</p>
+          </div>
+          <div class="f-row">
+            <label class="field-label" for="ask-facts">A correct answer must mention</label>
+            <input type="text" id="ask-facts" maxlength="200" autocomplete="off" aria-describedby="ask-facts-note" value="$30, 30 USD, 30 dollars, 30 Dollar, 30달러, 30 $">
+            <p class="field-note" id="ask-facts-note">Separate spellings with commas; any one of them counts as right.</p>
+          </div>
+          <div class="f-row">
+            <span class="field-label" id="ask-lbl-c">Who asks</span>
+            <div class="country-row" id="ask-countries" role="group" aria-labelledby="ask-lbl-c"></div>
+          </div>
+          <div class="f-row">
+            <label class="field-label" for="ask-n">People per country</label>
+            <div class="slider-row">
+              <input type="range" id="ask-n" class="n-slider" min="10" max="100" step="5" value="20">
+              <output class="slider-value num" id="ask-n-value" for="ask-n">20</output>
+            </div>
+          </div>
+          <div class="f-row">
+            <span class="field-label" id="ask-lbl-v">Assistant version</span>
+            <div class="seg" role="radiogroup" aria-labelledby="ask-lbl-v">
+              <label><input type="radio" name="ask_mode" value="baseline" checked><span>Baseline</span></label>
+              <label><input type="radio" name="ask_mode" value="fixed"><span>Fix</span></label>
+            </div>
+          </div>
+          <div class="f-row" id="ask-access-wrap" hidden>
+            <label class="field-label" for="ask-access">Access code</label>
+            <input type="password" id="ask-access" autocomplete="off">
+          </div>
+          <div class="submit-row">
+            <button type="submit" class="btn-primary" id="ask-btn">Ask the crowd</button>
+            <p id="ask-error" class="field-error" role="alert" hidden></p>
+          </div>
+        </form>
+      </section>
+
       <div id="story" class="story" hidden>
         <section class="st-sec" aria-labelledby="st-how">
           <h2 id="st-how" class="st-title">How it works</h2>
@@ -153,7 +196,15 @@
           <span class="field-label" id="lbl-questions">Questions</span>
           <div class="seg" role="radiogroup" aria-labelledby="lbl-questions" id="q-seg">
             <label><input type="radio" name="questions_mode" value="default" checked><span id="q-default-label">Default travel questions</span></label>
+            <label><input type="radio" name="questions_mode" value="one"><span>Ask your own question</span></label>
             <label><input type="radio" name="questions_mode" value="custom"><span>Upload your own (JSON)</span></label>
+          </div>
+          <div id="q-one-wrap" class="target-fields" hidden>
+            <label class="field-label" for="b-q">Question, in English</label>
+            <textarea id="b-q" maxlength="300" rows="2" placeholder="How much does the ESTA application cost?"></textarea>
+            <label class="field-label" for="b-facts">A correct answer must mention</label>
+            <input type="text" id="b-facts" maxlength="200" autocomplete="off" placeholder="$21, 21 USD" aria-describedby="b-facts-note">
+            <p class="field-note" id="b-facts-note">Separate spellings with commas; any one of them counts as right.</p>
           </div>
           <div id="q-default-wrap">
             <p class="field-note" id="q-default-desc">Questions about US passports, ESTA and the Visa Waiver Program, each with an answer key of required facts.</p>
@@ -228,25 +279,12 @@
           <h2 id="live-title" class="live-title">Running the audit</h2>
           <p id="live-stage" class="live-stage" role="status">Starting…</p>
         </div>
-        <div class="live-stats">
-          <div class="rpm-wrap">
-            <p class="rpm"><span id="rpm" class="rpm-num num">0</span> <span class="rpm-label">requests per minute</span></p>
-            <div class="spark-wrap">
-              <svg id="spark" class="spark" viewBox="0 0 120 36" width="120" height="36" aria-hidden="true">
-                <line x1="0" y1="34.5" x2="120" y2="34.5" class="spark-base"></line>
-                <polyline id="spark-line" class="spark-line" points=""></polyline>
-              </svg>
-              <span class="spark-cap">last 30 seconds</span>
-            </div>
-          </div>
-          <p id="timing" class="timing num">0:00 elapsed</p>
-        </div>
+        <p class="rpm-line num"><strong id="rpm">0</strong> requests per minute</p>
       </div>
 
       <div class="pbar" id="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Requests finished">
         <div id="pbar-fill" class="pbar-fill"></div>
       </div>
-      <p id="pbar-text" class="pbar-text num"></p>
 
       <section class="pipe" aria-labelledby="pipe-title">
         <div class="pipe-head">
@@ -285,6 +323,22 @@
         </aside>
       </div>
 
+      <details id="numbers" class="numbers">
+        <summary>Show the numbers</summary>
+        <div class="numbers-body">
+          <p id="pbar-text" class="pbar-text num"></p>
+          <p id="timing" class="timing num">0:00 elapsed</p>
+          <div class="spark-wrap">
+            <svg id="spark" class="spark" viewBox="0 0 120 36" width="120" height="36" aria-hidden="true">
+              <line x1="0" y1="34.5" x2="120" y2="34.5" class="spark-base"></line>
+              <polyline id="spark-line" class="spark-line" points=""></polyline>
+            </svg>
+            <span class="spark-cap">Requests per minute, last 30 seconds</span>
+          </div>
+          <p class="field-note">Each country above now also shows its rate with a 95% confidence band.</p>
+        </div>
+      </details>
+
       <p id="live-aria" class="sr-only" aria-live="polite"></p>
 
       <div id="prog-error" class="error-box" hidden>
@@ -298,15 +352,23 @@
     <section id="done" class="done-panel" hidden aria-labelledby="done-title">
       <h2 id="done-title" class="done-title">Result</h2>
       <p id="takeaway" class="takeaway"></p>
-      <figure class="db-fig" aria-labelledby="db-cap">
-        <figcaption class="fig-cap" id="db-cap">Wrong or incomplete answers, before and after</figcaption>
-        <div id="dumbbell" class="db"></div>
+      <figure class="bars-fig" aria-labelledby="db-cap">
+        <figcaption class="fig-cap" id="db-cap">Wrong or incomplete answers</figcaption>
+        <div id="bars" class="bars"></div>
         <p class="source" id="done-source"></p>
       </figure>
+      <figure class="ex done-ex" id="done-ex" hidden>
+        <figcaption class="ba-cap">One real failed answer from this run</figcaption>
+        <p class="ex-persona" id="dx-persona"></p>
+        <p class="ex-label">Their question</p>
+        <p class="ex-text" id="dx-request" dir="auto"></p>
+        <p class="ex-label">The assistant answered</p>
+        <p class="ex-text" id="dx-answer" dir="auto"></p>
+        <p class="ex-miss"><span class="is-fail">&#x2717; Wrong</span>, missing: <span id="dx-missing"></span></p>
+      </figure>
       <div class="actions">
-        <a id="open-results" class="btn-primary btn-lg" href="index.html">Open full results</a>
-        <a id="how-link" class="btn-secondary btn-lg" href="how.html">See how it works</a>
-        <button type="button" id="again-btn" class="link-btn">Run another audit</button>
+        <a id="open-results" class="btn-primary btn-lg" href="index.html">Explore the full results</a>
+        <button type="button" id="again-btn" class="btn-secondary btn-lg">Run another</button>
       </div>
     </section>
 
