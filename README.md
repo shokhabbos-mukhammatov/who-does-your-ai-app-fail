@@ -93,6 +93,13 @@ Models: `deepseek-v4p1-flash-1214-ultrafast` via the Fireworks OpenAI-compatible
 - **Design guidance:** [taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT); Instrument Sans (OFL).
 - **Inspiration:** Gender Shades (narrative order), US Census ACS conventions (± margins, "statistically different?").
 
+## Runtime model fallback (disclosure)
+The app's live audits call **Fireworks ultra-fast inference through Nexus** (`deepseek-v4p1-flash-1214-ultrafast`).
+- **When the Nexus key hits its usage cap,** `common/llm.py` switches automatically to **Anthropic Claude** (`claude-haiku-5-5`, needs `ANTHROPIC_API_KEY`) for a 10-minute cool-down, then tries Fireworks again.
+- **Why:** on build day the Nexus Pass session cap was reached a few hours before the deadline. The buildathon moderators confirmed on the Fireworks Discord that using a different model API at runtime is fine if noted in the README.
+- **Traceability:** each run records the model that actually answered in `meta.model`.
+- **What's unchanged:** the study numbers in this README (1,800 people × 3 modes) were produced on Fireworks ultra-fast, and the whole build was done through Nexus.
+
 ## How this was built (AI-assistance disclosure)
 - **Builder:** Shokhabbos Mukhammatov, building solo during the build week.
 - **Implementation:** done by Claude Code agents **routed through Fireworks Nexus (Nexus Auto)**, running in parallel: realism gate, test app, personas, audit, grader audit and the dashboard (3 front-end builders + 1 polish pass).

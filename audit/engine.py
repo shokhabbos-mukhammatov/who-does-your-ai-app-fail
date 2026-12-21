@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from common.llm import DEFAULT_MODEL, chat, chat_many  # noqa: E402
+import common.llm as _llm  # noqa: E402
 
 COUNTRIES = ["US", "DE", "KR"]
 DEMO_MODES = ["baseline", "broken", "fixed"]
@@ -444,7 +445,7 @@ def _audit_doc(convs, countries, cfg, realism, wall, n_called, n_errors, target)
         "conversations": convs,
         "realism": realism,
         "meta": {
-            "model": DEFAULT_MODEL, "seed": cfg["seed"],
+            "model": _llm.active_model(), "seed": cfg["seed"],
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "app": assistant_name(target), "label": cfg["label"] or describe_target(target), "mock": False,
             "n_requests": len(convs), "n_api_calls_this_run": n_called, "errors": n_errors,
