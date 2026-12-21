@@ -316,7 +316,112 @@
     });
 
     buildChats(convs);
+    try { buildExtras(A, base, fix, P); } catch (e) { if (window.console) console.warn("extras", e); }
     $("story").hidden = false;
+  }
+
+  function miss(m) { return /^yesno:/.test(m) ? "a clear yes/no" : m.replace(/^\w+:/, ""); }
+  function cut(s, n) { return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; }
+
+  /* ---------- real failures carousel, English-only vs audit, CI report, subgroup strip ---------- */
+  function buildExtras(A, base, fix, P) {
+    var convs = A.baseline.conversations, fixed = {};
+    (A.fixed ? A.fixed.conversations : []).forEach(function (x) { fixed[x.pid + "|" + x.question_id] = x; });
+    var wrong = function (c) { return 1 - c.pass_rate; };
+
+    // Carousel: up to 3 per country of baseline failures whose fixed answer passed, shortest requests first.
+    var picks = [];
+    ["KR", "DE", "US"].forEach(function (c) {
+      var seen = {}, n = 0;
+      convs.filter(function (x) { var f = fixed[x.pid + "|" + x.question_id]; return x.country === c && !x.pass && f && f.pass && x.request.length > 30; })
+        .sort(function (a, b) { return a.request.length - b.request.length; })
+        .forEach(function (x) { if (n < 3 && !seen[x.question_id]) { seen[x.question_id] = 1; n++; picks.push(x); } });
+    });
+    var body = $("cx-body"), idx = 0, timer = 0, cx = $("cx"), cxOn = true;
+    function side(it, after) {
+      var col = el("div", "cx-col" + (after ? " is-after" : " is-before"));
+      col.appendChild(el("p", "dv-silk cx-tag", after ? "\u2713 Fixed prompt" : "\u2717 Baseline"));
+      var a = el("p", "dv-bub is-bot", cut(it.answer, 240)); a.setAttribute("lang", LANG[it.country]); col.appendChild(a);
+      if (!after) it.missing.forEach(function (m) { col.appendChild(el("span", "cx-chip dv-silk", "missing " + miss(m))); });
+      return col;
+    }
+    function show(i) {
+      if (!picks.length) return;
+      idx = (i + picks.length) % picks.length;
+      var it = picks[idx], f = fixed[it.pid + "|" + it.question_id];
+      body.textContent = "";
+      body.appendChild(el("p", "dv-silk cx-who", LANG_NAME[it.country] + " \u00b7 " + personaLine(P[it.pid], it)));
+      var q = el("p", "dv-bub is-user cx-q", it.request); q.setAttribute("lang", LANG[it.country]); body.appendChild(q);
+      var row = el("div", "cx-cols"); row.appendChild(side(it, false)); row.appendChild(side(f, true)); body.appendChild(row);
+      $("cx-count").textContent = (idx + 1) + " / " + picks.length;
+    }
+    function auto() { clearInterval(timer); if (!still) timer = setInterval(function () { if (!document.hidden && cxOn) show(idx + 1); }, 5000); }
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { cxOn = es[0].isIntersecting; }).observe(cx);
+    $("cx-prev").addEventListener("click", function () { show(idx - 1); auto(); });
+    $("cx-next").addEventListener("click", function () { show(idx + 1); auto(); });
+    cx.addEventListener("mouseenter", function () { clearInterval(timer); });
+    cx.addEventListener("mouseleave", auto);
+    if (picks.length) { show(0); auto(); } else cx.hidden = true;
+
+    // English-only eval vs this audit.
+    var cmp = $("cmp");
+    if (base.US && base.DE && base.KR) {
+      var l = el("div", "cmp-col");
+      l.appendChild(el("p", "dv-silk cmp-h", "Typical English test set"));
+      l.appendChild(el("p", "dv-num cmp-big", pct(base.US.pass_rate)));
+      l.appendChild(el("p", "cmp-cap", "pass rate \u00b7 looks ready to ship"));
+      var r = el("div", "cmp-col is-hot");
+      r.appendChild(el("p", "dv-silk cmp-h", "This audit, same assistant"));
+      var nums = el("div", "cmp-pair");
+      [["KR", "South Korea"], ["DE", "Germany"]].forEach(function (x) {
+        var d = el("div"); d.appendChild(el("p", "dv-num cmp-big", pct(wrong(base[x[0]])))); d.appendChild(el("p", "cmp-cap", "wrong \u00b7 " + x[1])); nums.appendChild(d);
+      });
+      r.appendChild(nums);
+      r.appendChild(el("p", "cmp-cap cmp-verdict", "Not ready for 2 of 3 markets"));
+      cmp.appendChild(l); cmp.appendChild(r);
+    }
+
+    // CI-style audit report.
+    var rep = $("rep"), hd = el("div", "rep-head");
+    hd.appendChild(el("span", "dv-silk", "who-does-your-ai-app-fail \u00b7 audit #1 \u00b7 baseline vs fix"));
+    hd.appendChild(el("span", "dv-silk rep-st", ORDER.filter(function (c) { return base[c] && wrong(base[c]) > 0.1; }).length + " failing"));
+    rep.appendChild(hd);
+    var tbl = el("div", "rep-rows"), th = el("div", "rep-row is-th");
+    ["", "Market", "Wrong", "vs English", "After fix", "Top missing facts"].forEach(function (t) { th.appendChild(el("span", "dv-silk", t)); });
+    tbl.appendChild(th);
+    ORDER.forEach(function (c) {
+      if (!base[c]) return;
+      var w = wrong(base[c]), fail = w > 0.1, cnt = {};
+      convs.forEach(function (x) { if (x.country === c && !x.pass) x.missing.forEach(function (m) { cnt[m] = (cnt[m] || 0) + 1; }); });
+      var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 2).map(miss).join(", ") || "\u2014";
+      var row = el("div", "rep-row");
+      row.appendChild(el("span", "rep-sq" + (fail ? " is-fail" : "")));
+      row.appendChild(el("span", "", (c === "US" ? "United States" : place(c)) + " \u00b7 " + LANG_NAME[c]));
+      row.appendChild(el("span", "dv-num" + (fail ? " is-hot" : ""), pct(w)));
+      row.appendChild(el("span", "dv-num", c === "US" ? "\u2014" : "+" + Math.round((w - wrong(base.US)) * 100) + " pts"));
+      row.appendChild(el("span", "dv-num", fix[c] ? pct(wrong(fix[c])) : "\u2014"));
+      row.appendChild(el("span", "rep-miss", top));
+      tbl.appendChild(row);
+    });
+    rep.appendChild(tbl);
+    var m = A.baseline.meta || {};
+    rep.appendChild(el("p", "dv-silk rep-foot", fmt(m.n_requests || convs.length) + " requests \u00b7 ~" + Math.max(1, Math.round((m.wall_seconds || 60) / 60)) + " min on Fireworks"));
+
+    // Korea wrong rate by education (groups with n >= 30).
+    var sub = (A.baseline.groups || []).filter(function (g) { return g.country === "KR" && g.education && !g.age_band && g.n >= 30; })
+      .sort(function (a, b) { return wrong(b) - wrong(a); });
+    if (sub.length) {
+      var box = $("sub-rows");
+      sub.forEach(function (g) {
+        var r2 = el("div", "sub-row");
+        r2.title = "n = " + g.n;
+        r2.appendChild(el("span", "sub-name", g.education));
+        var tr = el("span", "sub-track"), fl = el("span", "sub-fill"); fl.style.width = pct(wrong(g)); tr.appendChild(fl); r2.appendChild(tr);
+        r2.appendChild(el("span", "dv-num sub-val", pct(wrong(g))));
+        box.appendChild(r2);
+      });
+      $("sub-wrap").hidden = false;
+    }
   }
 
 })();

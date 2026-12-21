@@ -67,8 +67,19 @@
           <div class="dv-panel dv-chats" id="prob-chats"></div>
         </section>
 
+        <section class="dv-sec" aria-labelledby="st-fail">
+          <p class="dv-eyebrow dv-silk">02 &mdash; Real failures</p>
+          <h2 id="st-fail" class="dv-title dv-pixel">Wrong before. Right after the fix.</h2>
+          <p class="dv-sub">Same person, same question, baseline vs fixed prompt.</p>
+          <div class="dv-panel cx" id="cx" aria-roledescription="carousel">
+            <div class="cx-head"><p class="dv-silk cx-count" id="cx-count"></p>
+              <span class="cx-nav"><button type="button" class="cx-btn" id="cx-prev" aria-label="Previous example">&larr;</button><button type="button" class="cx-btn" id="cx-next" aria-label="Next example">&rarr;</button></span></div>
+            <div class="cx-body" id="cx-body" aria-live="polite"></div>
+          </div>
+        </section>
+
         <section class="dv-sec" aria-labelledby="st-how">
-          <p class="dv-eyebrow dv-silk">02 &mdash; How it works</p>
+          <p class="dv-eyebrow dv-silk">03 &mdash; How it works</p>
           <h2 id="st-how" class="dv-title dv-pixel">Four stations. Every answer graded.</h2>
           <p class="dv-sub">Recorded study, replayed live: each square is one person moving through the pipeline.</p>
           <div class="dv-panel">
@@ -89,21 +100,38 @@
         </section>
 
         <section class="dv-sec" aria-labelledby="st-res">
-          <p class="dv-eyebrow dv-silk">03 &mdash; Results</p>
+          <p class="dv-eyebrow dv-silk">04 &mdash; Results</p>
           <h2 id="st-res" class="dv-title dv-pixel">One dot per person.</h2>
           <p class="dv-sub"><span class="dv-hotk">Orange</span> = wrong or incomplete answer. Then we fixed the prompt.</p>
           <figure class="dv-panel hero-fig" id="hero-fig" hidden>
             <div id="hero-dots" class="dotfield"></div>
           </figure>
-          <div class="dv-panel">
-            <p class="ba-keys"><span class="ba-key is-before">Baseline</span><span class="ba-key is-after">Fix</span></p>
-            <div id="ba-rows" class="bars has-b"></div>
-            <p class="st-link"><a class="dv-link" href="index.html">Full results</a></p>
+          <div class="res-row">
+            <div class="dv-panel">
+              <p class="ba-keys"><span class="ba-key is-before">Baseline</span><span class="ba-key is-after">Fix</span><a class="dv-link st-link" href="index.html">Full results</a></p>
+              <div id="ba-rows" class="bars has-b"></div>
+            </div>
+            <div class="dv-panel sub" id="sub-wrap" hidden>
+              <p class="dv-silk sub-h">South Korea &middot; wrong by education</p>
+              <div id="sub-rows" class="sub-rows"></div>
+            </div>
           </div>
         </section>
 
+        <section class="dv-sec" aria-labelledby="st-cmp">
+          <p class="dv-eyebrow dv-silk">05 &mdash; Why English tests miss it</p>
+          <h2 id="st-cmp" class="dv-title dv-pixel">English-only eval vs this audit.</h2>
+          <div class="dv-panel cmp" id="cmp"></div>
+        </section>
+
+        <section class="dv-sec" aria-labelledby="st-rep">
+          <p class="dv-eyebrow dv-silk">06 &mdash; Audit report</p>
+          <h2 id="st-rep" class="dv-title dv-pixel">Drops into your CI.</h2>
+          <div class="dv-panel rep" id="rep"></div>
+        </section>
+
         <section class="dv-sec" aria-labelledby="st-num">
-          <p class="dv-eyebrow dv-silk">04 &mdash; Numbers</p>
+          <p class="dv-eyebrow dv-silk">07 &mdash; Numbers</p>
           <h2 id="st-num" class="dv-title dv-pixel">Checked twice.</h2>
           <p class="dv-sub">We audited the grader too, and reported realism honestly.</p>
           <dl class="dv-panel dv-stats">
