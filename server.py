@@ -102,8 +102,9 @@ def _summary(run_dir):
 
 def _public_status(st):
     keys = ("run_id", "label", "status", "stage", "done", "total", "rpm", "elapsed_s", "eta_s",
-            "error", "dashboard_url", "summary", "created")
+            "error", "dashboard_url", "summary", "created", "live")
     out = {k: st.get(k) for k in keys}
+    out["recent"] = st.get("recent") or []
     if out["status"] in ("queued", "running") and st.get("started_at"):
         el = max(time.time() - st["started_at"], 1e-3)
         out["elapsed_s"] = round(el, 1)
@@ -113,10 +114,50 @@ def _public_status(st):
     return out
 
 
+def _run_title(cfg):
+    """Readable run name: the label, else e.g. 'Demo assistant: baseline vs fix, US DE KR, 100 each'."""
+    if cfg.get("label"):
+        return cfg["label"]
+
+    def name(t):
+        if t["type"] == "demo":
+            return "Demo assistant", {"fixed": "fix"}.get(t["mode"], t["mode"])
+        if t["type"] == "prompt":
+            return "Custom prompt", None
+        return "Endpoint " + (urlparse(t["url"]).hostname or ""), None
+
+    a, b = cfg["target_a"], cfg.get("target_b")
+    na, ma = name(a)
+    if b is None:
+        what = f"{na} ({ma})" if ma else na
+    else:
+        nb, mb = name(b)
+        what = f"{na}: {ma} vs {mb}" if na == nb and ma and mb else f"{na} vs {nb}"
+    return f"{what}, {' '.join(cfg['countries'])}, {cfg['n_per_country']} each"
+
+
+def _showcase():
+    """Headline study numbers from the stored full audits."""
+    docs = [json.loads((ROOT / "results" / f).read_text(encoding="utf-8"))
+            for f in ("audit_baseline.json", "audit_fixed.json")]
+
+    def totals(d):
+        return {g["country"]: g for g in d["groups"] if g.get("age_band") is None and g.get("education") is None}
+    base, fix = totals(docs[0]), totals(docs[1])
+    langs = {"US": "English", "DE": "German", "KR": "Korean"}
+    countries = {c: {"lang": langs.get(c, c), "fail_baseline": round(1 - g["pass_rate"], 3),
+                     "fail_fixed": round(1 - fix[c]["pass_rate"], 3) if c in fix else None, "n": g["n"]}
+                 for c, g in base.items()}
+    return {"countries": countries, "n_total": sum(c["n"] for c in countries.values()),
+            "requests_per_minute": docs[0]["meta"].get("requests_per_minute"),
+            "dashboard_url": "/dashboard/v2/index.html"}
+
+
 def _start_job(run_id, cfg):
     run_dir = RUNS_DIR / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    st = {"run_id": run_id, "label": cfg["label"], "status": "queued", "stage": "sampling",
+    st = {"run_id": run_id, "label": cfg["label"], "title": _run_title(cfg), "live": None, "recent": [],
+          "status": "queued", "stage": "sampling",
           "done": 0, "total": 0, "rpm": 0.0, "elapsed_s": 0.0, "eta_s": None, "error": None,
           "dashboard_url": None, "summary": None, "created": _now_iso(),
           "started_at": None, "finished_at": None}
@@ -130,6 +171,8 @@ def _start_job(run_id, cfg):
             st["done"] = p["done"]
             st["total"] = p["total"]
             st["rpm"] = p.get("rpm", 0.0)
+            st["live"] = p.get("live")
+            st["recent"] = p.get("recent") or []
             _save_status(st)
 
     def work():
@@ -245,11 +288,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._error(404, "not found")
             return self._serve_file(p, "application/javascript; charset=utf-8")
         if path == "/api/runs":
+            show_all = parse_qs(u.query).get("all") == ["1"]
             with JOBS_LOCK:
                 runs = [{"run_id": s["run_id"], "label": s.get("label", ""), "status": s.get("status"),
-                         "created": s.get("created")} for s in JOBS.values()]
+                         "created": s.get("created"),
+                         "title": s.get("title") or s.get("label") or f"Audit run {s.get('created') or s['run_id']}"}
+                        for s in JOBS.values() if show_all or s.get("status") != "error"]
             runs.sort(key=lambda r: r.get("created") or "", reverse=True)
-            return self._json(200, runs[:50])
+            return self._json(200, runs[:8])
+        if path == "/api/showcase":
+            try:
+                return self._json(200, _showcase())
+            except (OSError, KeyError, json.JSONDecodeError) as e:
+                return self._error(500, f"showcase data unavailable: {type(e).__name__}")
         m = re.match(r"^/api/runs/([A-Za-z0-9_-]+)$", path)
         if m:
             rid = m.group(1)

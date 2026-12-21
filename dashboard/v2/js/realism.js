@@ -173,7 +173,7 @@
       var body = "";
       var cells = [];
       rows.forEach(function (c) {
-        body += '<tr class="v3-countryrow"><th colspan="5" scope="rowgroup"><span class="v3-cc">' + B.esc(c.code) + '</span><span class="v3-cname">' + B.esc(c.name) + "</span></th></tr>";
+        body += '<tr class="v3-countryrow"><th colspan="5" scope="rowgroup"><span class="v3-cname">' + B.esc(c.name) + "</span></th></tr>";
         c.steps.forEach(function (s) {
           var w = Math.max(0, pos(s.ci[1]) - pos(s.ci[0]));
           var verdictWord = inside(s) ? "Inside the 0.45–0.55 band: indistinguishable." : "Outside the 0.45–0.55 band: distinguishable.";
@@ -218,7 +218,7 @@
               "</tr></thead>" +
               "<tbody>" + body + "</tbody>" +
             "</table>" +
-            '<figcaption class="b-source">Source: realism checks against WildChat-1M: a classifier is trained to tell our synthetic requests from real ones. "Any topic" = no matching; "Same topics" = topic-matched; "+ real writing examples" = the synthetic writer also sees real users\' writing. n = real / synthetic requests scored.</figcaption>' +
+            '<figcaption class="b-source">A classifier is trained to tell our synthetic requests from real WildChat-1M ones. "Any topic" = no matching; "Same topics" = topic-matched; "+ real writing examples" = the synthetic writer also sees real writing. n = real / synthetic requests scored.</figcaption>' +
           "</figure>" +
         "</section>";
 
@@ -228,7 +228,7 @@
         if (!c) return;
         var s = c.step;
         var html =
-          "<strong>" + B.esc(c.country.name) + " · " + B.esc(s.label) + "</strong>" +
+          "<strong>" + B.esc(c.country.name) + ", " + B.esc(s.label) + "</strong>" +
           "<div>AUC " + aucText(s.auc) + " (95% CI " + aucText(s.ci[0]) + "–" + aucText(s.ci[1]) + ")</div>" +
           "<div>" + B.num(s.n_real) + " real vs " + B.num(s.n_syn) + " synthetic requests</div>" +
           "<div>" + c.word + "</div>";

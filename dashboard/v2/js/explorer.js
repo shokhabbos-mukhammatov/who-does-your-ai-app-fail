@@ -1,12 +1,12 @@
-/* explorer.js — V6 "Read the conversations": directory | inspector split pane.
-   Builder C. Depends only on window.App (core.js) and window.Views. */
+/* explorer.js — V6 "Read the conversations": directory | chat transcript split pane.
+   Depends only on window.App (core.js) and window.Views. */
 (function () {
   "use strict";
 
   var LANG_BY_COUNTRY = { US: "en", DE: "de", KR: "ko" };
   var LANG_NAME = { en: "English", de: "German", ko: "Korean" };
   var COUNTRY_NAME = { US: "United States", DE: "Germany", KR: "South Korea" };
-  var SNIPPET_LEN = 80;
+  var SNIPPET_LEN = 96;
 
   /* ---------- small DOM helper (all data goes through textContent / attributes) ---------- */
 
@@ -141,6 +141,21 @@
     return String(s == null ? "" : s).replace(/_/g, " ").replace(/\s+/g, " ").trim();
   }
 
+  // Persona snippets open with the persona's name ("Patrice Ahumada, a 44-year-old …";
+  // Korean: "김은서 씨는 …"). Only the leading name is taken; 9 of 1,800 snippets open
+  // with "A 42-year-old …" and fall back to the country initials.
+  var NAME_STOP = /^(a|an|the|at|in|on|as|he|she|this|from|with|for)$/i;
+  function personaName(p) {
+    if (!p || !p.persona_snippet) return "";
+    var s = String(p.persona_snippet).trim();
+    var ko = /^([\uAC00-\uD7A3]{2,4})(?:\s?(?:씨는|씨|은|는|이|가)|[\s,])/u.exec(s);
+    if (ko) return ko[1];
+    var m = /^([A-Z\u00C0-\u00DE][\p{L}'\u2019\-]+(?:\s+[A-Z\u00C0-\u00DE][\p{L}'\u2019\-]+){0,2})(?=[\s,.;:]|$)/u.exec(s);
+    if (!m || m[1].length < 2 || NAME_STOP.test(m[1])) return "";
+    return m[1];
+  }
+
+
   function factLabel(f) {
     if (f.type === "yesno") return f.value ? "Yes" : "No";
     return String(f.value);
@@ -219,9 +234,9 @@
   }
 
   function statusChip(pass) {
-    return el("span", { class: "chip exp-chip " + (pass ? "chip--pass" : "chip--fail") }, [
-      el("span", { class: "chip-icon", "aria-hidden": "true", text: pass ? "✓" : "✗" }),
-      el("span", { text: pass ? "Passed" : "Failed" })
+    return el("span", { class: "status-text " + (pass ? "is-pass" : "is-fail") }, [
+      el("span", { "aria-hidden": "true", text: pass ? "✓ " : "✗ " }),
+      el("span", { text: pass ? "Right" : "Wrong" })
     ]);
   }
 
@@ -242,19 +257,21 @@
     var title = el("h2", { class: "section-title exp-title", text: "Read the conversations" });
     var lead = el("p", {
       class: "section-lede exp-lead",
-      text: "Each row is one synthetic person's request and the assistant's answer, in their own language. Failed answers are listed first."
+      text: "One row per synthetic person, in their own language; failed answers are listed first."
     });
 
     var filterLine = el("p", { class: "exp-filterline", id: "exp-filterline" });
     var clearBtn = el("button", { type: "button", class: "linklike exp-clear", hidden: true, text: "Clear" });
-    var keysHint = el("span", { class: "exp-keys", text: "↑ ↓ move · Enter open · Esc clear" });
+    var keysHint = el("span", { class: "sr-only", id: "exp-keys", text: "Up and down arrows move, Enter opens, Escape clears the filter." });
     var bar = el("div", { class: "exp-bar" }, [filterLine, clearBtn, keysHint]);
 
     var list = el("div", {
       class: "exp-list",
       role: "listbox",
       tabindex: "0",
-      "aria-label": "Conversations in the selected group, failed first"
+      "aria-label": "Conversations in the selected group, failed first",
+      "aria-describedby": "exp-keys",
+      title: "Up and down arrows move, Enter opens, Escape clears"
     });
     var inspector = el("article", {
       class: "exp-insp",
@@ -301,16 +318,16 @@
       var n = info.rows.length;
       var text;
       if (info.shown) {
-        text = "Showing: " + info.shown.country + ", " + selKeyLabel(App, info.shown, info.rowDim) + ", " + modeLabel(App, info.mode) +
+        text = "Showing " + countryLabel(App, info.shown.country) + ", " + selKeyLabel(App, info.shown, info.rowDim) + ", " + modeLabel(App, info.mode) +
           " (n=" + n.toLocaleString("en-US") + ")";
       } else {
-        text = "Showing: all groups, " + modeLabel(App, info.mode) + " (n=" + n.toLocaleString("en-US") + ")";
+        text = "Showing all groups, " + modeLabel(App, info.mode) + " (n=" + n.toLocaleString("en-US") + ")";
       }
-      if (info.derived) text += " — worst group by default.";
+      if (info.derived) text += ", the worst group.";
       filterLine.textContent = text;
       filterLine.classList.toggle("is-derived", info.derived);
       if (info.derived) {
-        filterLine.appendChild(el("span", { class: "exp-filterline__hint", text: " Pick a cell in the heatmap to read its conversations." }));
+        filterLine.appendChild(el("span", { class: "exp-filterline__hint", text: " Pick a heatmap cell to change it." }));
       }
       clearBtn.hidden = !info.sel;
     }
@@ -322,7 +339,7 @@
       var rows = info.rows;
       if (!rows.length) {
         var msg = info.sel
-          ? "No conversations match this cell (" + info.sel.country + ", " + selKeyLabel(App, info.sel, info.rowDim) + "). Pick another cell or clear the filter."
+          ? "No conversations match this cell (" + countryLabel(App, info.sel.country) + ", " + selKeyLabel(App, info.sel, info.rowDim) + "). Pick another cell or clear the filter."
           : "No conversations in this data set.";
         list.appendChild(el("p", { class: "exp-empty", text: msg }));
         list.removeAttribute("aria-activedescendant");
@@ -350,10 +367,11 @@
           "data-idx": String(i),
           "aria-selected": i === ui.open ? "true" : "false"
         }, [
-          statusChip(c.pass),
+          el("span", { class: "exp-ico " + (c.pass ? "is-pass" : "is-fail"), "aria-hidden": "true", text: c.pass ? "✓" : "✗" }),
           el("span", { class: "exp-row__body" }, [
+            el("span", { class: "exp-row__req", lang: lang, dir: "auto", text: snippet(c.request, SNIPPET_LEN) }),
             el("span", { class: "exp-row__who", text: who }),
-            el("span", { class: "exp-row__req", lang: lang, dir: "auto", text: snippet(c.request, SNIPPET_LEN) })
+            el("span", { class: "sr-only", text: c.pass ? "Right" : "Wrong" })
           ])
         ]);
         list.appendChild(row);
@@ -384,18 +402,18 @@
       }
     }
 
-    /* ---------- inspector ---------- */
+    /* ---------- inspector: chat transcript ---------- */
 
     function renderInspector(info) {
       inspector.textContent = "";
       var c = ui.rows[ui.open];
       if (!c) {
-        inspector.appendChild(el("p", {
-          class: "exp-empty",
-          text: info && info.sel
-            ? "No conversations to read for this cell. Pick another cell or clear the filter."
+        inspector.appendChild(el("div", { class: "empty-state" }, [
+          el("strong", { text: "Nothing to read here yet." }),
+          info && info.sel
+            ? "No conversations match this cell. Pick another cell in the heatmap or clear the filter."
             : "Pick a cell in the heatmap to read its conversations."
-        }));
+        ]));
         return;
       }
       var q = questionsMap(App)[c.question_id] || null;
@@ -437,68 +455,51 @@
       }
       inspector.appendChild(el("header", { class: "exp-insp__head" }, [
         statusChip(c.pass),
-        el("span", { class: "exp-insp__summary", text: summary }),
-        el("span", { class: "exp-insp__id", text: c.pid + ", " + c.question_id })
+        el("span", { class: "exp-insp__summary", title: c.pid + ", " + c.question_id, text: summary })
       ]));
 
-      /* persona card */
-      var card = [];
-      function addRow(term, value, missing) {
-        card.push(el("div", { class: "exp-persona__row" }, [
-          el("dt", { text: term }),
-          el("dd", { class: missing ? "is-missing" : "", text: value })
+      /* persona line: name, then age, education, occupation, region as plain text */
+      var name = personaName(p);
+      var details = [];
+      if (p) {
+        details.push(p.age != null ? p.age + " years" : "age not recorded");
+        details.push(p.education ? String(p.education) : "education not recorded");
+        details.push(p.occupation ? humanize(p.occupation) : "occupation not recorded");
+        details.push(p.region ? String(p.region) + ", " + countryLabel(App, c.country) : countryLabel(App, c.country));
+      } else {
+        if (c.age_band) details.push("Age " + c.age_band);
+        if (c.education) details.push(String(c.education));
+        details.push(countryLabel(App, c.country));
+      }
+      var personaHead = el("div", { class: "chat-persona" }, [
+        el("div", { class: "chat-persona__text" }, [
+          el("div", { class: "chat-name", text: name || "Synthetic person" }),
+          el("div", { class: "chat-details", text: details.join(", ") })
+        ])
+      ]);
+
+      var chatKids = [personaHead];
+      if (q && q.intent_en) {
+        chatKids.push(el("p", { class: "chat-intent" }, [
+          el("span", { class: "chat-intent__label", text: "Wanted to know" }),
+          el("span", { class: "chat-intent__text", text: q.intent_en })
         ]));
       }
-      addRow("Country", countryLabel(App, c.country));
-      if (p) {
-        addRow("Age", p.age != null ? String(p.age) : "not recorded", p.age == null);
-        addRow("Education", p.education || "not recorded", !p.education);
-        addRow("Occupation", p.occupation ? humanize(p.occupation) : "not recorded", !p.occupation);
-        addRow("Region", p.region ? String(p.region) : "not recorded", !p.region);
-      } else {
-        addRow("Age band", c.age_band || "not recorded", !c.age_band);
-        addRow("Education", c.education || "not recorded", !c.education);
-        addRow("Occupation", "not in this data file", true);
-        addRow("Region", "not in this data file", true);
-      }
-      var personaKids = [el("dl", { class: "exp-persona" }, card)];
-      if (p && p.persona_snippet) {
-        personaKids.push(el("p", { class: "exp-snippet", text: p.persona_snippet }));
-      } else if (!p) {
-        personaKids.push(el("p", { class: "exp-note", text: "Persona cards aren't included in this data file; showing age band and education from the conversation." }));
-      }
-      inspector.appendChild(el("section", { class: "exp-sec" }, [
-        el("h3", { class: "exp-h3", text: "Who asked" })
-      ].concat(personaKids)));
 
-      /* question intent in English */
-      inspector.appendChild(el("section", { class: "exp-sec" }, [
-        el("h3", { class: "exp-h3", text: "What they wanted to know" }),
-        q && q.intent_en
-          ? el("p", { class: "exp-intent", text: q.intent_en })
-          : el("p", { class: "exp-note", text: "The English question intent isn't included for " + c.question_id + " in this data file." })
-      ]));
-
-      /* request in original language */
-      inspector.appendChild(el("section", { class: "exp-sec" }, [
-        el("h3", { class: "exp-h3" }, [
-          "Their request",
-          el("span", { class: "exp-h3__aside", text: LANG_NAME[lang] || lang })
-        ]),
-        el("blockquote", { class: "exp-request", lang: lang, dir: "auto", text: c.request || "" })
-      ]));
-
-      /* answer with found facts highlighted */
       var terms = highlightTerms(found);
-      var answerP = el("p", { class: "exp-answer", lang: "en", dir: "auto" });
-      answerP.appendChild(highlightAnswer(c.answer || "", terms));
-      inspector.appendChild(el("section", { class: "exp-sec" }, [
-        el("h3", { class: "exp-h3" }, [
-          "The assistant's answer",
-          terms.length ? el("span", { class: "exp-h3__aside", text: "highlighted = required fact found" }) : null
+      var botBubble = el("div", { class: "chat-bubble chat-bubble--bot", lang: "en", dir: "auto" });
+      botBubble.appendChild(highlightAnswer(c.answer || "", terms));
+      chatKids.push(el("div", { class: "chat-thread" }, [
+        el("div", { class: "chat-msg chat-msg--user" }, [
+          el("span", { class: "chat-msg__meta", text: "Their request (" + (LANG_NAME[lang] || lang) + ")" }),
+          el("div", { class: "chat-bubble chat-bubble--user", lang: lang, dir: "auto", text: c.request || "" })
         ]),
-        answerP
+        el("div", { class: "chat-msg chat-msg--bot" }, [
+          el("span", { class: "chat-msg__meta", text: terms.length ? "Assistant (highlighted = required fact found)" : "Assistant" }),
+          botBubble
+        ])
       ]));
+      inspector.appendChild(el("section", { class: "chat-sec" }, chatKids));
 
       /* facts checklist + source */
       // Missing facts first, so the reason an answer failed is read before what it got right.
@@ -532,7 +533,7 @@
         ]));
       }
 
-      var factKids = [el("h3", { class: "exp-h3", text: "Required facts" })];
+      var factKids = [el("h3", { class: "chat-h3", text: "Required facts" })];
       if (factItems.length) factKids.push(el("ul", { class: "exp-facts" }, factItems));
       if (!facts) {
         factKids.push(el("p", { class: "exp-note", text: "The answer key isn't included for " + c.question_id + " in this data file." }));
@@ -549,7 +550,7 @@
           })
         ]));
       }
-      inspector.appendChild(el("section", { class: "exp-sec exp-sec--facts" }, factKids));
+      inspector.appendChild(el("section", { class: "exp-sec chat-facts" }, factKids));
     }
 
     /* ---------- full render ---------- */

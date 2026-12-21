@@ -141,7 +141,6 @@ a:hover { color: var(--fail-5); }
   font-variant-numeric: tabular-nums;
 }
 .verdict-how strong { color: var(--ink); font-weight: var(--fw-title); }
-.verdict-how .sep { margin: 0 0.45em; color: var(--rule-strong); }
 
 /* ---------- V2 who we tested ---------- */
 /* Three countries side by side on one shared share-of-people scale. */
@@ -248,13 +247,12 @@ a:hover { color: var(--fail-5); }
 
 /* ---------- Shared components ---------- */
 
-/* Segmented control (shared row of switches above the figures) */
+/* Segmented control: same look as run.css .seg (sunken track, raised white active pill) */
 .segmented {
   display: inline-flex;
   padding: 3px;
   gap: 2px;
-  background: var(--surface);
-  border: 1px solid var(--rule-strong);
+  background: var(--surface-sunken);
   border-radius: var(--radius-md);
 }
 .segmented button,
@@ -264,23 +262,29 @@ a:hover { color: var(--fail-5); }
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-title);
+  font-size: 15px;
+  font-weight: var(--fw-medium);
   line-height: 1.2;
-  padding: 8px 14px;
-  min-height: 38px;
+  padding: 6px 14px;
+  min-height: 36px;
   border-radius: 6px;
   white-space: nowrap;
+  transition: background 120ms var(--ease-out), color 120ms var(--ease-out);
 }
 .segmented button:hover,
 .segmented [role="tab"]:hover,
-.segmented [role="radio"]:hover { color: var(--ink); background: var(--surface-sunken); }
+.segmented [role="radio"]:hover { color: var(--ink); }
 .segmented button[aria-pressed="true"],
 .segmented button[aria-checked="true"],
 .segmented button[aria-selected="true"],
 .segmented [role="tab"][aria-selected="true"],
 .segmented [role="radio"][aria-checked="true"],
-.segmented .is-active { background: var(--ink); color: var(--surface); }
+.segmented .is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: var(--fw-title);
+  box-shadow: 0 0 0 1px var(--rule-strong);
+}
 .segmented button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .control-label { font-size: var(--fs-label); color: var(--muted); }
 
@@ -328,6 +332,10 @@ a:hover { color: var(--fail-5); }
   white-space: nowrap;
 }
 .chip-icon { font-weight: 700; font-size: 13px; line-height: 1; }
+/* Right / wrong as plain text: glyph + word in the status colour, no pill */
+.status-text { font-weight: var(--fw-strong); white-space: nowrap; }
+.status-text.is-pass { color: var(--status-good-text); }
+.status-text.is-fail { color: var(--status-bad-text); }
 .chip--pass { border-color: rgba(10, 172, 35, 0.4); }
 .chip--pass .chip-icon { color: var(--status-good); }
 .chip--fail { border-color: rgba(220, 60, 61, 0.4); }
@@ -379,7 +387,7 @@ a:hover { color: var(--fail-5); }
 }
 .panel-close:hover { background: var(--surface-sunken); }
 
-/* Filter state line ("Showing: KR · 60+ · baseline (n=123)  Clear") */
+/* Filter state line ("Showing South Korea, 60+, Baseline (n=123)", then Clear) */
 .state-line {
   display: inline-flex;
   align-items: center;
@@ -409,6 +417,152 @@ a:hover { color: var(--fail-5); }
 }
 .data-table th { font-weight: var(--fw-title); color: var(--muted); }
 .data-table .num, .data-table [data-number] { text-align: right; white-space: nowrap; }
+
+/* ================= Dashboard elevation (additive) ================= */
+
+/* Sticky top bar: hidden above the fold, slides in once the verdict scrolls past */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  height: var(--topbar-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  transform: translateY(-102%);
+  transition: transform 220ms var(--ease-out);
+}
+.topbar.is-visible { transform: none; }
+.topbar-inner {
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin: 0 auto; height: 100%; padding: 0 var(--gutter);
+  display: flex; align-items: center; gap: 20px;
+}
+.topbar-brand {
+  font-size: 16px; font-weight: var(--fw-strong); color: var(--ink);
+  text-decoration: none; letter-spacing: -0.004em; white-space: nowrap;
+}
+.topbar-brand:hover { color: var(--ink); }
+.topbar-meta {
+  font-size: var(--fs-label); color: var(--muted); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; flex: none; }
+.topbar-seg { padding: 2px; }
+.topbar-seg button { min-height: 32px; padding: 5px 12px; font-size: 15px; }
+.topbar-run {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 5px 12px;
+  text-decoration: none; font-size: 15px;
+}
+.topbar-run:hover { color: var(--ink); }
+
+/* Masthead: brand left, action right, meta below */
+.masthead-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.masthead-run { text-decoration: none; display: inline-flex; align-items: center; }
+.masthead-meta { margin-top: 2px; }
+
+/* Sticky-bar offset for anchor scrolls */
+.view { scroll-margin-top: calc(var(--topbar-h) + var(--s-5)); }
+
+/* Vertical rhythm: quieter rules, consistent breathing room between views */
+.view + .view { margin-top: var(--s-9); padding-top: var(--s-8); border-top: 1px solid var(--rule); }
+#v1 { padding-top: var(--s-2); }
+#v7 { margin-top: var(--s-8); padding-top: var(--s-6); }
+@media (max-width: 900px) { .view + .view { margin-top: var(--s-8); padding-top: var(--s-6); } }
+
+/* Verdict hero figure: one failure-rate bar per country from zero, one shared scale */
+.hero-fig {
+  margin-top: var(--s-6);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-md);
+  padding: 22px 26px 18px; max-width: 100%;
+}
+.hero-fig-cap { font-size: 15px; line-height: 1.4; color: var(--muted); font-weight: var(--fw-medium); margin-bottom: 12px; }
+.hero-rows { display: flex; flex-direction: column; gap: 4px; }
+.hero-row {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; column-gap: 14px;
+  width: 100%; padding: 7px 12px 7px 10px;
+  border: 0; border-radius: var(--radius-md); background: transparent; text-align: left;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.hero-row:hover { background: var(--ground); }
+.hero-row.is-selected { background: var(--select); }
+.hero-key { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.hero-name { font-size: 18px; color: var(--muted); font-weight: var(--fw-medium); }
+.hero-row.is-worst .hero-name { color: var(--ink); font-weight: var(--fw-strong); }
+.hero-n { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero-track {
+  position: relative; height: 28px;
+  background-image: linear-gradient(to right, transparent calc(100% - 1px), var(--rule) 0);
+  background-size: 25% 100%;
+}
+.hero-bar { position: absolute; left: 0; top: 4px; height: 20px; border-radius: 0 4px 4px 0; background: var(--bar-muted); }
+.hero-row.is-worst .hero-bar { background: var(--fail-ink); }
+.hero-row.is-zero .hero-bar { display: none; }
+.hero-val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 18px; line-height: 1; color: var(--muted); white-space: nowrap; }
+.hero-row.is-worst .hero-val { color: var(--ink); font-weight: var(--fw-strong); }
+.hero-row.is-worst .hero-val.is-inside { color: var(--surface); }
+.hero-axis { position: relative; height: 20px; margin: 2px 12px 0 224px; }
+.hero-tick { position: absolute; top: 4px; transform: translateX(-50%); font-size: 14px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero-tick:first-child { transform: none; }
+.hero-tick:last-child { transform: translateX(-100%); }
+.hero-fig .source { margin-top: 12px; }
+@media (max-width: 760px) {
+  .hero-row { grid-template-columns: 120px minmax(0, 1fr); column-gap: 10px; }
+  .hero-axis { margin-left: 140px; }
+  .hero-name { font-size: 15px; }
+  .topbar-meta { display: none; }
+}
+
+/* Empty / loading states */
+.empty-state { padding: var(--s-5) 0; color: var(--muted); font-size: var(--fs-body); line-height: var(--lh-body); max-width: 62ch; }
+.empty-state strong { display: block; margin-bottom: 4px; font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--ink); font-weight: var(--fw-title); }
+
+/* ================= Declutter pass (additive) ================= */
+
+/* First screen: nav sits in normal flow, then verdict, figure, one quiet line, Details */
+#v1 { padding-top: var(--s-7); }
+
+.topbar-nav { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; }
+.topbar-nav a {
+  display: inline-flex; align-items: center; min-height: 36px;
+  padding: 6px 10px; border-radius: 6px;
+  font-size: 15px; font-weight: var(--fw-medium); line-height: 1.2;
+  color: var(--muted); text-decoration: none; white-space: nowrap;
+  transition: color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+.topbar-nav a:hover { color: var(--ink); background: var(--surface-sunken); }
+@media (max-width: 1100px) { .topbar-nav a { padding: 6px 7px; font-size: 14px; } }
+
+.verdict-quiet {
+  margin-top: var(--s-5);
+  font-size: 18px; line-height: 1.5;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  max-width: 92ch;
+}
+.verdict-quiet a { font-weight: var(--fw-title); }
+
+.hero-details { margin-top: var(--s-3); }
+.hero-details summary {
+  display: inline-flex; align-items: center; gap: 7px;
+  list-style: none; cursor: pointer;
+  padding: 6px 10px 6px 0; border-radius: 6px;
+  font-size: 15px; font-weight: var(--fw-title); color: var(--muted);
+}
+.hero-details summary::-webkit-details-marker { display: none; }
+.hero-details summary::before { content: "+"; display: inline-block; width: 12px; font-weight: var(--fw-strong); }
+.hero-details[open] summary::before { content: "−"; }
+.hero-details summary:hover { color: var(--ink); }
+.hero-details-body { margin-top: 6px; padding-left: 19px; max-width: 96ch; }
+.hero-details-body .verdict-sub, .hero-details-body .verdict-how { margin-top: 0; font-size: 16px; line-height: 1.5; }
+.hero-details-body > * + * { margin-top: 8px; }
+.hero-details-body .source { margin-top: 8px; }
+
+/* About this audit: quieter supporting part */
+.about-head .section-lede { max-width: 78ch; }
+#about + .view { margin-top: var(--s-6); padding-top: 0; border-top: 0; }
+#v2 + .view, #v3 + .view { margin-top: var(--s-7); padding-top: var(--s-6); }
+#v2 .section-title, #v3 .b-h2, .method-title { font-size: 24px; line-height: 1.3; }
+#v3 .v3-takeaway { font-size: 18px; line-height: 1.45; }
+#v7 { margin-top: var(--s-7); padding-top: var(--s-6); }
+.method-how-link { margin-top: 8px; font-size: var(--fs-small); }
 
 /* Reduced motion: one motion moment (verdict count-up) is skipped in JS too */
 @media (prefers-reduced-motion: reduce) {

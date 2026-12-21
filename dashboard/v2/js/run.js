@@ -1,38 +1,21 @@
-/* run.js — "Run an audit" page: configures an audit, posts it to /api/runs,
-   polls /api/runs/<id> every second, and opens the dashboard for that run. */
+/* run.js — the front door: finding from /api/showcase, one-click live demo,
+   custom builder, live crowd (700 ms poll), done dumbbell, recent runs. */
 (function () {
   "use strict";
 
   var COUNTRY_INFO = {
-    US: { name: "United States", lang: "English" },
-    DE: { name: "Germany", lang: "German" },
-    KR: { name: "South Korea", lang: "Korean" }
+    US: { name: "United States", short: "US", lang: "English", flag: "\uD83C\uDDFA\uD83C\uDDF8", seed: 11 },
+    DE: { name: "Germany", short: "DE", lang: "German", flag: "\uD83C\uDDE9\uD83C\uDDEA", seed: 23 },
+    KR: { name: "South Korea", short: "KR", lang: "Korean", flag: "\uD83C\uDDF0\uD83C\uDDF7", seed: 37 }
   };
   var MODE_LABEL = { baseline: "Baseline", broken: "Planted bug", fixed: "Fix" };
-  var STAGES = [
-    { key: "sampling", label: "Sampling people" },
-    { key: "requests", label: "Writing their requests" },
-    { key: "target_a", label: "Asking target A" },
-    { key: "target_b", label: "Asking target B" },
-    { key: "grading", label: "Grading" },
-    { key: "done", label: "Done" }
-  ];
-  var STAGE_STATUS = {
-    sampling: "Sampling people from the census-grounded personas.",
-    requests: "Writing one request per person, in their own language and voice.",
-    target_a: "Asking target A.",
-    target_b: "Asking target B.",
-    grading: "Grading every answer against the answer key.",
-    writing: "Writing the report.",
-    done: "Done."
-  };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   var $ = function (id) { return document.getElementById(id); };
-  var defaults = { countries: ["US", "DE", "KR"], max_n: 600, questions: [], demo_modes: ["baseline", "broken", "fixed"], access_code_required: false };
-  var customQuestions = null;     // parsed + validated list, or null
-  var poll = null;                // { runId, hasB, timer, failures, stopped }
-  var openTimer = null;
+  var FALLBACK_DEFAULTS = { countries: ["US", "DE", "KR"], max_n: 100, questions: [], demo_modes: ["baseline", "broken", "fixed"], access_code_required: false };
+  var defaults = FALLBACK_DEFAULTS;
+  var customQuestions = null;
+  var live = null;          // { runId, hasB, names, countries, n, timer, failures, stopped, grids, prevKeys, primed, ariaAt, ariaText }
   var freshForced = false;
   var freshPrev = false;
 
@@ -57,101 +40,160 @@
   }
 
   function fmtN(n) { return Math.round(n || 0).toLocaleString("en-US"); }
-  function pct1(x) { return x == null || isNaN(x) ? "—" : (Math.round(x * 1000) / 10) + "%"; }
   function fmtTime(s) {
     s = Math.max(0, Math.round(s || 0));
     var m = Math.floor(s / 60), r = s % 60;
     return m + ":" + (r < 10 ? "0" : "") + r;
   }
-  function fmtDate(iso) {
+  function relTime(iso) {
     var d = new Date(iso);
-    if (isNaN(d.getTime())) return String(iso || "");
-    return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() + ", " +
-      (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+    if (isNaN(d.getTime())) return "";
+    var s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+    if (s < 45) return "just now";
+    if (s < 90) return "1 min ago";
+    if (s < 3600) return Math.round(s / 60) + " min ago";
+    if (s < 86400) return Math.round(s / 3600) + " h ago";
+    return d.getDate() + " " + MONTHS[d.getMonth()];
+  }
+  function joinList(arr) {
+    if (arr.length <= 1) return arr.join("");
+    if (arr.length === 2) return arr[0] + " and " + arr[1];
+    return arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
+  }
+  function langOf(c) { return COUNTRY_INFO[c] ? COUNTRY_INFO[c].lang : c; }
+  function speaker(c) { return langOf(c) + " speakers"; }
+
+  /* ---------- opening: finding from /api/showcase ---------- */
+
+  function renderShowcase(sc) {
+    if (!sc || !sc.countries || !Object.keys(sc.countries).length) return;
+    var keys = Object.keys(sc.countries);
+    var order = ["US", "DE", "KR"].filter(function (c) { return sc.countries[c]; })
+      .concat(keys.filter(function (c) { return ["US", "DE", "KR"].indexOf(c) < 0; }));
+    var items = order.map(function (c) {
+      var s = sc.countries[c] || {};
+      var f = typeof s.fail_baseline === "number" ? s.fail_baseline : 0;
+      var pass = Math.round((1 - f) * 100);
+      return { c: c, lang: s.lang || langOf(c), failExact: f, fail: 100 - pass, pass: pass, n: s.n };
+    });
+
+    var h1 = $("finding");
+    h1.textContent = "";
+    h1.appendChild(document.createTextNode("A travel assistant we tested answers "));
+    items.forEach(function (it, i) {
+      if (i > 0) h1.appendChild(document.createTextNode(", "));
+      h1.appendChild(document.createTextNode(speaker(it.c) + (i === 0 ? " correctly " : " ")));
+      h1.appendChild(h("span", { class: "finding-num num", text: it.pass + "%" }));
+      if (i === 0) h1.appendChild(document.createTextNode(" of the time"));
+    });
+    h1.appendChild(document.createTextNode("."));
+
+    var bars = $("hero-bars");
+    bars.textContent = "";
+    var maxFail = Math.max.apply(null, items.map(function (i) { return i.failExact; }));
+    items.forEach(function (it) {
+      var worst = it.failExact === maxFail && maxFail >= 0.05;
+      bars.appendChild(h("div", {
+        class: "bar-row",
+        title: it.lang + " (" + it.c + "): " + (Math.round(it.failExact * 1000) / 10) + "% wrong or incomplete, n = " + fmtN(it.n)
+      },
+        h("div", { class: "bar-name" },
+          h("span", { class: "bar-lang", text: it.lang }),
+          h("span", { class: "bar-sub num", text: it.c + ", n = " + fmtN(it.n) })
+        ),
+        h("div", { class: "bar-track" },
+          h("div", { class: "bar-fill" + (worst ? " is-worst" : ""), style: "width:" + Math.max(0, Math.min(100, it.failExact * 100)) + "%" })
+        ),
+        h("div", { class: "bar-val num" }, h("strong", { text: it.fail + "%" }), " wrong")
+      ));
+    });
+    var ticks = h("div", { class: "bar-ticks", "aria-hidden": "true" },
+      h("span", { text: "0%" }), h("span", { text: "25%" }), h("span", { text: "50%" }), h("span", { text: "75%" }), h("span", { text: "100%" })
+    );
+    bars.appendChild(h("div", { class: "bar-row bar-axis" }, h("div"), h("div", { class: "bar-tick-track" }, ticks), h("div")));
+
+    var href = sc.dashboard_url || "index.html";
+    var src = $("hero-source");
+    src.textContent = "";
+    src.appendChild(document.createTextNode(
+      "Baseline run of the US Travel & Entry Assistant, " + fmtN(sc.n_total || 0) + " questions" +
+      (sc.requests_per_minute ? " at " + fmtN(sc.requests_per_minute) + " requests a minute" : "") + ". "
+    ));
+    src.appendChild(h("a", { href: href, text: "Read the full study" }));
+    $("hero-fig").hidden = false;
   }
 
-  /* ---------- target picker (A and B share one builder) ---------- */
+  function loadShowcase() {
+    fetch("/api/showcase").then(function (r) { return r.ok ? r.json() : null; })
+      .then(renderShowcase).catch(function () { /* keep the plain opening */ });
+  }
 
-  function buildTargetPicker(container, key, defaultMode) {
-    var name = "target_" + key + "_type";
+  /* ---------- targets (A and B share one builder) ---------- */
+
+  function buildTarget(container, key, defaultMode) {
     var p = "target_" + key + "_";
+    var name = "target_" + key + "_type";
     var modes = defaults.demo_modes && defaults.demo_modes.length ? defaults.demo_modes : ["baseline", "broken", "fixed"];
     container.textContent = "";
-    var fs = h("fieldset", { class: "choices plain" },
-      h("legend", { class: "sr-only", text: key === "a" ? "What to test" : "Second version to test" })
-    );
 
-    function choice(type, title, desc, body) {
-      var radio = h("input", { type: "radio", name: name, value: type, checked: type === "demo" ? true : null });
-      return h("div", { class: "choice", "data-choice": "" },
-        h("label", { class: "choice-head" }, radio, h("span", { class: "choice-name", text: title })),
-        h("p", { class: "choice-desc", text: desc }),
-        body
-      );
-    }
-
-    var modeSel = h("select", { id: p + "mode" });
-    modes.forEach(function (m) {
-      modeSel.appendChild(h("option", { value: m, text: MODE_LABEL[m] || m, selected: m === defaultMode ? true : null }));
+    var typeSeg = h("div", { class: "seg", role: "radiogroup", "aria-label": key === "a" ? "What to test" : "Second version to test" });
+    [["demo", "Demo assistant"], ["prompt", "System prompt"], ["endpoint", "Endpoint"]].forEach(function (o) {
+      typeSeg.appendChild(h("label", {},
+        h("input", { type: "radio", name: name, value: o[0], checked: o[0] === "demo" ? true : null }),
+        h("span", { text: o[1] })
+      ));
     });
-    var demoBody = h("div", { class: "choice-body", "data-body": "demo" },
-      h("label", { class: "field-label", for: p + "mode", text: "Version" }),
-      modeSel
-    );
-    fs.appendChild(choice("demo", "Demo travel assistant",
-      "The sample US travel and entry assistant from this project, in three versions.", demoBody));
 
-    var promptArea = h("textarea", { id: p + "prompt", placeholder: "You are a helpful assistant for ...", spellcheck: "false" });
-    var modelInput = h("input", { type: "text", id: p + "model", placeholder: "default: deepseek-v4p1-flash-1214-ultrafast", autocomplete: "off" });
-    var promptBody = h("div", { class: "choice-body", "data-body": "prompt", hidden: true },
+    var modeSeg = h("div", { class: "seg seg-sm", role: "radiogroup", "aria-label": "Demo version" });
+    modes.forEach(function (m) {
+      modeSeg.appendChild(h("label", {},
+        h("input", { type: "radio", name: "target_" + key + "_mode", value: m, checked: m === defaultMode ? true : null }),
+        h("span", { text: MODE_LABEL[m] || m })
+      ));
+    });
+
+    var demoBox = h("div", { class: "target-fields", "data-for": "demo" }, modeSeg);
+    var promptBox = h("div", { class: "target-fields", "data-for": "prompt", hidden: true },
       h("label", { class: "field-label", for: p + "prompt", text: "System prompt" }),
-      promptArea,
+      h("textarea", { id: p + "prompt", placeholder: "You are a helpful assistant for ...", spellcheck: "false" }),
       h("label", { class: "field-label", for: p + "model", text: "Model id (optional)" }),
-      modelInput
+      h("input", { type: "text", id: p + "model", placeholder: "default: deepseek-v4p1-flash-1214-ultrafast", autocomplete: "off" })
     );
-    fs.appendChild(choice("prompt", "Your system prompt",
-      "Any system prompt, sent to the ultra-fast model with no retrieval.", promptBody));
-
-    var urlInput = h("input", { type: "url", id: p + "url", placeholder: "https://your-app.example.com/chat", autocomplete: "off" });
-    var inInput = h("input", { type: "text", id: p + "input", value: "message", autocomplete: "off" });
-    var outInput = h("input", { type: "text", id: p + "output", value: "answer", autocomplete: "off" });
-    var endBody = h("div", { class: "choice-body", "data-body": "endpoint", hidden: true },
+    var endBox = h("div", { class: "target-fields", "data-for": "endpoint", hidden: true },
       h("label", { class: "field-label", for: p + "url", text: "Endpoint URL" }),
-      urlInput,
+      h("input", { type: "url", id: p + "url", placeholder: "https://your-app.example.com/chat", autocomplete: "off" }),
       h("div", { class: "inline-pair" },
-        h("div", {}, h("label", { class: "field-label", for: p + "input", text: "Input field" }), inInput),
-        h("div", {}, h("label", { class: "field-label", for: p + "output", text: "Output field" }), outInput)
+        h("div", {}, h("label", { class: "field-label", for: p + "input", text: "Input field" }), h("input", { type: "text", id: p + "input", value: "message", autocomplete: "off" })),
+        h("div", {}, h("label", { class: "field-label", for: p + "output", text: "Output field" }), h("input", { type: "text", id: p + "output", value: "answer", autocomplete: "off" }))
       ),
-      h("p", { class: "field-note", text: "The audit posts JSON {input field: question} to this URL and reads the answer from the output field of the JSON reply. Dotted paths work, like choices.0.message.content." })
+      h("p", { class: "field-note", text: "We post JSON {input field: question} to this URL and read the answer from the output field of the JSON reply. Dotted paths work, like choices.0.message.content." })
     );
-    fs.appendChild(choice("endpoint", "Your chat endpoint",
-      "A chat endpoint you already run. Each question is posted as JSON and the answer is read back.", endBody));
 
-    container.appendChild(fs);
+    container.appendChild(typeSeg);
+    container.appendChild(demoBox);
+    container.appendChild(promptBox);
+    container.appendChild(endBox);
     syncTarget(container);
   }
 
   function syncTarget(container) {
     var picked = container.querySelector('input[type="radio"]:checked');
-    var val = picked ? picked.value : null;
-    Array.prototype.forEach.call(container.querySelectorAll("[data-choice]"), function (c) {
-      var r = c.querySelector('input[type="radio"]');
-      var on = !!(r && r.checked);
-      c.classList.toggle("is-selected", on);
-      var body = c.querySelector("[data-body]");
-      if (body) body.hidden = !on;
+    var val = picked ? picked.value : "demo";
+    Array.prototype.forEach.call(container.querySelectorAll("[data-for]"), function (box) {
+      box.hidden = box.getAttribute("data-for") !== val;
     });
     return val;
   }
 
   function readTarget(key, forSubmit) {
     var container = $("target-" + key);
-    var picked = container.querySelector('input[type="radio"]:checked');
+    var picked = container.querySelector('input[name="target_' + key + '_type"]:checked');
     var type = picked ? picked.value : "demo";
     var p = "target_" + key + "_";
     var L = key === "a" ? "target A" : "target B";
     if (type === "demo") {
-      return { target: { type: "demo", mode: $(p + "mode").value } };
+      var m = container.querySelector('input[name="target_' + key + '_mode"]:checked');
+      return { target: { type: "demo", mode: m ? m.value : "baseline" } };
     }
     if (type === "prompt") {
       var sp = $(p + "prompt").value.trim();
@@ -173,21 +215,31 @@
     };
   }
 
-  /* ---------- estimate ---------- */
+  function targetName(key) {
+    var t = readTarget(key, false).target;
+    if (t.type === "demo") return MODE_LABEL[t.mode] || t.mode;
+    return t.type === "prompt" ? "Your prompt" : "Your endpoint";
+  }
+
+  /* ---------- builder fields ---------- */
 
   function checkedCountries() {
     return Array.prototype.slice.call(document.querySelectorAll('#country-row input[type="checkbox"]:checked'))
       .map(function (c) { return c.value; });
   }
-
   function customMode() {
     var r = document.querySelector('input[name="questions_mode"]:checked');
     return !!(r && r.value === "custom");
   }
-
+  function updateSliderFill() {
+    var s = $("n-per-country");
+    var min = parseFloat(s.min) || 0, max = parseFloat(s.max) || 100, v = parseFloat(s.value) || 0;
+    s.style.setProperty("--pct", ((v - min) / Math.max(1, max - min) * 100) + "%");
+  }
   function updateEstimate() {
     var n = parseInt($("n-per-country").value, 10) || 0;
     $("n-value").textContent = fmtN(n);
+    updateSliderFill();
     var countries = checkedCountries().length;
     var hasB = $("compare-toggle").checked;
     var fresh = $("fresh-requests").checked || customMode();
@@ -195,10 +247,8 @@
     var requests = people * (1 + (hasB ? 1 : 0)) + (fresh ? people : 0);
     var seconds = requests / 30;
     var secText = seconds < 90 ? Math.max(1, Math.round(seconds)) + " seconds" : (Math.round(seconds / 6) / 10) + " minutes";
-    $("estimate").textContent = "≈ " + fmtN(requests) + " requests, about " + secText + " at ~30 requests/s";
+    $("estimate").textContent = "\u2248 " + fmtN(requests) + " requests, about " + secText + " at about 30 requests a second";
   }
-
-  /* ---------- questions ---------- */
 
   function validateQuestions(arr) {
     if (!Array.isArray(arr) || !arr.length) return "The file must contain a non-empty JSON list of questions.";
@@ -226,10 +276,9 @@
   }
 
   function renderDefaultsQuestions(qs) {
-    var count = $("q-count");
+    $("q-default-label").textContent = "Default travel questions" + (qs.length ? " (" + qs.length + ")" : "");
     var wrap = $("q-list-wrap");
     var list = $("q-list");
-    count.textContent = qs.length ? "(" + qs.length + ")" : "";
     list.textContent = "";
     if (!qs.length) { wrap.hidden = true; return; }
     wrap.hidden = false;
@@ -242,18 +291,19 @@
     });
   }
 
-  function onQuestionFile() {
+  function onQuestionFile(fileArg) {
     var errEl = $("q-error"), okEl = $("q-ok");
     errEl.hidden = true; okEl.hidden = true;
     customQuestions = null;
-    var file = $("q-file").files && $("q-file").files[0];
+    var file = fileArg || ($("q-file").files && $("q-file").files[0]);
     if (!file) return;
+    $("q-drop-title").textContent = file.name || "Selected file";
     var reader = new FileReader();
     reader.onload = function () {
       var parsed;
       try { parsed = JSON.parse(String(reader.result)); }
       catch (e) {
-        errEl.textContent = "That file is not valid JSON. Check for a missing comma or bracket and upload it again.";
+        errEl.textContent = "That file is not valid JSON. Check for a missing comma or bracket, then upload it again.";
         errEl.hidden = false;
         return;
       }
@@ -272,8 +322,11 @@
   }
 
   function syncQuestionMode() {
+    var custom = customMode();
+    $("q-default-wrap").hidden = custom;
+    $("q-upload-wrap").hidden = !custom;
     var fresh = $("fresh-requests");
-    if (customMode()) {
+    if (custom) {
       if (!freshForced) { freshPrev = fresh.checked; freshForced = true; }
       fresh.checked = true;
       fresh.disabled = true;
@@ -296,31 +349,82 @@
     box.hidden = false;
     if (el && el.focus) el.focus();
   }
-
+  function showOpenError(msg) {
+    var box = $("open-error");
+    if (!msg) { box.hidden = true; box.textContent = ""; return; }
+    box.textContent = msg;
+    box.hidden = false;
+  }
   function apiHeaders(extra) {
     var hdrs = extra || {};
-    var code = $("access-code") ? $("access-code").value.trim() : "";
+    var el = $("access-code");
+    var code = el ? el.value.trim() : "";
     if (code) hdrs["X-Access-Code"] = code;
     return hdrs;
   }
-
   function friendlyError(status, msg) {
     if (status === 429) {
-      if (/already in progress/i.test(msg || "")) return "Another audit is running. Try again in a minute.";
-      return msg || "Too many runs right now. Try again in a minute.";
+      if (/already in progress/i.test(msg || "")) return "Another audit is running right now. Wait for it to finish, then start this one again.";
+      return "This server has reached its limit of runs for the hour. Try again later, or run the server yourself.";
     }
-    if (status === 503) return "The server has no model key set. Set FIREWORKS_API_KEY in .env and restart the server.";
-    if (status === 403) return "That access code wasn't accepted. Check it and try again.";
-    if (status === 404) return "That run no longer exists on the server.";
-    if (status === 400) return msg || "The server could not read the settings.";
-    return msg || "The server returned an error (" + status + ").";
+    if (status === 503) return "The server has no model key set. Add FIREWORKS_API_KEY to .env and restart the server.";
+    if (status === 403) return "That access code wasn't accepted. Check the code and try again.";
+    if (status === 404) return "That run no longer exists on the server. Start a new one from the top of the page.";
+    if (status === 400) return msg || "The server could not read these settings. Check the fields and try again.";
+    return msg || "The server returned an error (" + status + "). Try again in a moment.";
+  }
+
+  function postRun(payload, cfg) {
+    return fetch("/api/runs", {
+      method: "POST",
+      headers: apiHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.status === 202 && data.run_id) {
+          startLive(data.run_id, cfg);
+          return true;
+        }
+        return { error: friendlyError(res.status, data.error) };
+      });
+    }).catch(function () {
+      return { error: "Could not reach the server. Check that it is still running, then try again." };
+    });
+  }
+
+  function runLive() {
+    var btn = $("live-btn");
+    if (btn.disabled) return;
+    showOpenError(null);
+    btn.disabled = true;
+    btn.textContent = "Starting\u2026";
+    defaultsReady.then(function (d) {
+      if (!d) {
+        btn.disabled = false; btn.textContent = "Run it live";
+        showOpenError("Could not reach the server. Check that it is running, then try again.");
+        return;
+      }
+      var countries = (d.countries || ["US", "DE", "KR"]).slice();
+      var n = Math.max(10, parseInt(d.max_n, 10) || 100);
+      var payload = {
+        target_a: { type: "demo", mode: "baseline" },
+        target_b: { type: "demo", mode: "fixed" },
+        countries: countries, n_per_country: n, questions: null, fresh_requests: false, seed: 42
+      };
+      postRun(payload, { hasB: true, names: { a: "Baseline", b: "Fix" }, n: n, countries: countries }).then(function (r) {
+        if (r !== true) {
+          btn.disabled = false; btn.textContent = "Run it live";
+          showOpenError(r.error);
+        }
+      });
+    });
   }
 
   function onSubmit(ev) {
     ev.preventDefault();
     showFormError(null);
     var countries = checkedCountries();
-    if (!countries.length) { showFormError("Pick at least one country.", document.querySelector('#country-row input')); return; }
+    if (!countries.length) { showFormError("Pick at least one country to test.", document.querySelector('#country-row input')); return; }
     var a = readTarget("a", true);
     if (a.error) { showFormError(a.error, a.el); return; }
     var hasB = $("compare-toggle").checked;
@@ -337,11 +441,12 @@
     var seed = parseInt($("run-seed").value, 10);
     if (isNaN(seed)) seed = 42;
     var label = $("run-label").value.trim();
+    var n = parseInt($("n-per-country").value, 10) || 10;
     var payload = {
       target_a: a.target,
       target_b: hasB ? b.target : null,
       countries: countries,
-      n_per_country: parseInt($("n-per-country").value, 10),
+      n_per_country: n,
       questions: qMode ? customQuestions : null,
       fresh_requests: $("fresh-requests").checked || qMode,
       seed: seed
@@ -350,75 +455,499 @@
 
     var btn = $("run-btn");
     btn.disabled = true;
-    btn.textContent = "Starting…";
-    fetch("/api/runs", {
-      method: "POST",
-      headers: apiHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(payload)
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (res.status === 202 && data.run_id) {
-          startProgress(data.run_id, hasB);
-        } else {
-          showFormError(friendlyError(res.status, data.error));
-          btn.disabled = false;
-          btn.textContent = "Run audit";
-        }
-      });
-    }).catch(function () {
-      showFormError("Could not reach the server. Check that it is still running, then try again.");
-      btn.disabled = false;
-      btn.textContent = "Run audit";
+    btn.textContent = "Starting\u2026";
+    postRun(payload, { hasB: hasB, names: { a: targetName("a"), b: hasB ? targetName("b") : null }, n: n, countries: countries }).then(function (r) {
+      if (r !== true) {
+        showFormError(r.error);
+        btn.disabled = false;
+        btn.textContent = "Run the audit";
+      }
     });
   }
 
-  /* ---------- progress ---------- */
+  /* ---------- live crowd ---------- */
 
-  function buildStages() {
-    var ol = $("stages");
-    ol.textContent = "";
-    STAGES.forEach(function (s) {
-      ol.appendChild(h("li", { class: "stage", "data-stage": s.key },
-        h("span", { class: "stage-mark", "aria-hidden": "true", text: "" }),
-        h("span", { text: s.label })
+  function seededOrder(n, seed) {
+    var a = seed >>> 0, arr = [], i;
+    for (i = 0; i < n; i++) arr.push(i);
+    function rnd() {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (i = n - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function buildGrid(colEl, n, seed) {
+    var dotsWrap = colEl.querySelector(".dots");
+    dotsWrap.textContent = "";
+    var cols = n > 200 ? 20 : 12;
+    dotsWrap.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+    var grid = { dotsWrap: dotsWrap, col: colEl, n: n, order: seededOrder(n, seed), dots: [], states: [] };
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement("span");
+      d.className = "dot wait";
+      dotsWrap.appendChild(d);
+      grid.dots.push(d);
+      grid.states.push("wait");
+    }
+    return grid;
+  }
+
+  function updateGrid(grid, done, pass) {
+    done = Math.max(0, Math.min(grid.n, done || 0));
+    pass = Math.max(0, Math.min(done, pass || 0));
+    grid.lastLit = [];
+    for (var i = 0; i < grid.n; i++) {
+      var st = i < done ? (i < pass ? "ok" : "bad") : "wait";
+      var pos = grid.order[i];
+      if (grid.states[pos] !== st) {
+        grid.dots[pos].className = "dot " + st;
+        grid.states[pos] = st;
+        if (st !== "wait") grid.lastLit.push(grid.dots[pos]);
+      }
+    }
+  }
+
+  /* ---------- live: Wilson interval (95%, z = 1.96), computed from done/pass ---------- */
+
+  function wilson(k, n) {
+    if (!n) return null;
+    var z = 1.96, p = k / n, z2 = z * z, d = 1 + z2 / n;
+    var c = (p + z2 / (2 * n)) / d;
+    var h = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / d;
+    var lo = Math.max(0, c - h), hi = Math.min(1, c + h);
+    return { p: p, lo: lo, hi: hi, half: Math.max(p - lo, hi - p) };
+  }
+
+  function targetRowLabel(key, names) {
+    if (!live.hasB) return names[key];
+    return names[key] + (names.a === names.b ? (key === "a" ? " (first)" : " (second)") : "");
+  }
+
+  function buildCrowd(cfg) {
+    var crowd = $("crowd");
+    crowd.textContent = "";
+    live.grids = {};
+    live.rates = {};
+    crowd.appendChild(h("div", { class: "crowd-top" },
+      h("h3", { class: "crowd-title", text: "By country" }),
+      h("ul", { class: "dot-legend", "aria-label": "What each dot means" },
+        h("li", {}, h("span", { class: "sw sw-ok", "aria-hidden": "true" }), "right"),
+        h("li", {}, h("span", { class: "sw sw-bad", "aria-hidden": "true" }), "wrong"),
+        h("li", {}, h("span", { class: "sw sw-wait", "aria-hidden": "true" }), "waiting")
+      )
+    ));
+    var cols = h("div", { class: "crowd-cols" });
+    cfg.countries.forEach(function (c) {
+      var info = COUNTRY_INFO[c] || { name: c, lang: "", flag: "", seed: 7 };
+      var col = h("div", { class: "crowd-col", "data-country": c });
+      col.appendChild(h("div", { class: "col-head" },
+        h("span", { class: "col-country", text: info.name }),
+        info.lang ? h("span", { class: "col-lang", text: info.lang }) : null
+      ));
+      var ivs = h("div", { class: "iv-list" });
+      var blocks = [];
+      ["a", "b"].forEach(function (t) {
+        if (t === "b" && !cfg.hasB) return;
+        ivs.appendChild(h("div", { class: "iv-row" + (cfg.hasB ? "" : " is-solo"), "data-target": t },
+          cfg.hasB ? h("p", { class: "iv-name" }, h("span", { class: "iv-key", "aria-hidden": "true" }), targetRowLabel(t, cfg.names)) : null,
+          h("p", { class: "iv-line num" },
+            h("strong", { class: "iv-pct", text: "\u2014" }),
+            h("span", { class: "iv-sub", text: " no answers yet" })
+          ),
+          h("div", { class: "iv-scale", "aria-hidden": "true" },
+            h("span", { class: "iv-track" }),
+            h("span", { class: "iv-band" }),
+            h("span", { class: "iv-mark" })
+          ),
+          h("div", { class: "iv-ends num", "aria-hidden": "true" }, h("span", { text: "0" }), h("span", { text: "100% wrong" }))
+        ));
+        blocks.push(h("div", { class: "grid-block", "data-target": t },
+          cfg.hasB ? h("p", { class: "grid-label", text: targetRowLabel(t, cfg.names) }) : null,
+          h("div", { class: "dots", role: "img", "aria-label": info.name + ": 0 of " + cfg.n + " answered" })
+        ));
+      });
+      col.appendChild(ivs);
+      if (cfg.hasB) col.appendChild(h("p", { class: "col-gap", hidden: true }));
+      blocks.forEach(function (b) { col.appendChild(b); });
+      cols.appendChild(col);
+      ["a", "b"].forEach(function (t) {
+        if (t === "b" && !cfg.hasB) return;
+        var block = col.querySelector('.grid-block[data-target="' + t + '"]');
+        var grid = buildGrid(block, cfg.n, info.seed + (t === "b" ? 100 : 0));
+        grid.block = block;
+        grid.lastLit = [];
+        live.grids[t + c] = grid;
+      });
+    });
+    crowd.appendChild(cols);
+  }
+
+  function renderLiveCounts(liveData) {
+    if (!liveData) return;
+    live.countries.forEach(function (c) {
+      var col = document.querySelector('.crowd-col[data-country="' + c + '"]');
+      if (!col) return;
+      var rates = {};
+      ["a", "b"].forEach(function (t) {
+        var td = liveData[t];
+        var grid = live.grids[t + c];
+        if (!grid || !td) return;
+        var s = td[c] || { n: live.n, done: 0, pass: 0 };
+        if (s.n && s.n !== grid.n) {
+          var fresh = buildGrid(grid.block, s.n, (COUNTRY_INFO[c] ? COUNTRY_INFO[c].seed : 7) + (t === "b" ? 100 : 0));
+          fresh.block = grid.block; fresh.lastLit = [];
+          grid = live.grids[t + c] = fresh;
+        }
+        updateGrid(grid, s.done, s.pass);
+        var done = Math.max(0, Math.min(grid.n, s.done || 0));
+        var pass = Math.max(0, Math.min(done, s.pass || 0));
+        var wrong = done - pass;
+        grid.block.classList.toggle("has-data", done > 0);
+        var row = col.querySelector('.iv-row[data-target="' + t + '"]');
+        var w = wilson(wrong, done);
+        rates[t] = w;
+        var pctEl = row.querySelector(".iv-pct"), subEl = row.querySelector(".iv-sub");
+        var band = row.querySelector(".iv-band"), mark = row.querySelector(".iv-mark");
+        if (w) {
+          var pct = Math.round(w.p * 100), half = Math.round(w.half * 100);
+          pctEl.textContent = pct + "%";
+          subEl.textContent = " wrong, \u00B1" + half + (half === 1 ? " pt" : " pts") + ", " + fmtN(wrong) + " of " + fmtN(done);
+          band.style.transform = "translateX(" + (w.lo * 100).toFixed(2) + "%) scaleX(" + ((w.hi - w.lo) * 100).toFixed(2) + "%)";
+          mark.style.transform = "translateX(" + (w.p * 100).toFixed(2) + "%)";
+          row.classList.add("has-data");
+          row.setAttribute("aria-label", targetRowLabel(t, live.names) + ", " + (COUNTRY_INFO[c] ? COUNTRY_INFO[c].name : c) +
+            ": " + pct + "% wrong, plus or minus " + half + " points, " + fmtN(wrong) + " of " + fmtN(done) + " answered");
+        } else {
+          pctEl.textContent = "\u2014";
+          subEl.textContent = " no answers yet";
+          row.classList.remove("has-data");
+          row.setAttribute("aria-label", targetRowLabel(t, live.names) + ": no answers yet");
+        }
+        var failPct = w ? Math.round(w.p * 100) + "%" : null;
+        grid.dotsWrap.setAttribute("aria-label",
+          (COUNTRY_INFO[c] ? COUNTRY_INFO[c].name : c) + ", " + targetRowLabel(t, live.names) + ": " + fmtN(done) + " of " + fmtN(grid.n) +
+          " answered, " + (failPct ? failPct + " wrong" : "no answers yet"));
+      });
+      live.rates[c] = rates;
+      var gapEl = col.querySelector(".col-gap");
+      if (gapEl) {
+        var wa = rates.a, wb = rates.b;
+        if (wa && wb) {
+          var gap = Math.round((wa.p - wb.p) * 100);
+          var unit = Math.abs(gap) === 1 ? " pt" : " pts";
+          gapEl.textContent = gap > 0 ? gap + unit + " fewer wrong with " + live.names.b
+            : (gap < 0 ? Math.abs(gap) + unit + " more wrong with " + live.names.b : "No gap between them yet");
+          gapEl.hidden = false;
+          var bRow = col.querySelector('.iv-row[data-target="b"]');
+          if (bRow) bRow.classList.toggle("is-bad", wb.p > wa.p);
+        } else {
+          gapEl.hidden = true;
+        }
+      }
+    });
+  }
+
+  /* ---------- live: process pipeline (driven by real `recent` events) ---------- */
+
+  var PIPE_STATIONS = ["people", "question", "assistant", "grader"];
+  var TOKEN_MS = 600, LEG_MS = 150, MAX_TOKENS = 3, LAUNCH_GAP = 190;
+  var TOKEN_W = 10, TOKEN_H = 10;
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function setStation(key, text, opts) {
+    opts = opts || {};
+    var val = $("st-" + key);
+    if (!val) return;
+    val.textContent = text;
+    val.classList.remove("is-hint");
+    val.classList.toggle("is-pass", opts.pass === true);
+    val.classList.toggle("is-fail", opts.pass === false);
+    if (opts.lang) val.setAttribute("lang", opts.lang); else val.removeAttribute("lang");
+    var st = val.parentNode;
+    st.classList.add("is-live");
+    clearTimeout(st._liveT);
+    st._liveT = setTimeout(function () { st.classList.remove("is-live"); }, 240);
+    if (!reducedMotion() && val.animate) {
+      val.animate([{ opacity: 0.3, transform: "translateY(3px)" }, { opacity: 1, transform: "none" }],
+        { duration: 160, easing: "cubic-bezier(0.2,0.7,0.2,1)" });
+    }
+  }
+
+  function resetPipe() {
+    var hints = {
+      people: "Sampled from the census",
+      question: "In their own language",
+      assistant: live.hasB ? live.names.a + " or " + live.names.b : live.names.a,
+      grader: "Checks the facts"
+    };
+    PIPE_STATIONS.forEach(function (k) {
+      var val = $("st-" + k);
+      if (!val) return;
+      val.textContent = hints[k];
+      val.className = "station-val is-hint";
+      val.removeAttribute("lang");
+      val.parentNode.classList.remove("is-live");
+    });
+    $("pipe-tokens").textContent = "";
+    $("pipe-more").hidden = true;
+  }
+
+  function markSkipped() {
+    if (!live) return;
+    live.skipped.push(Date.now());
+  }
+  function queueEvent(it) {
+    if (!live) return;
+    if (live.queue.length >= 4) { markSkipped(); return; }
+    live.queue.push(it);
+  }
+  function updateMore() {
+    if (!live) return;
+    var now = Date.now();
+    while (live.skipped.length && now - live.skipped[0] > 1000) live.skipped.shift();
+    var el = $("pipe-more");
+    if (!el) return;
+    if (live.skipped.length) {
+      el.textContent = "+" + live.skipped.length + " more this second";
+      el.hidden = false;
+    } else {
+      el.hidden = true;
+    }
+  }
+  function pump() {
+    if (!live || live.stopped) return;
+    var now = Date.now();
+    if (live.queue.length && live.active < MAX_TOKENS && now - live.lastLaunch >= LAUNCH_GAP) {
+      live.lastLaunch = now;
+      launchToken(live.queue.shift());
+    }
+    updateMore();
+    live.pumpT = setTimeout(pump, 70);
+  }
+
+  function pickDot(grid, pass) {
+    if (!grid || !grid.lastLit || !grid.lastLit.length) return null;
+    var want = pass ? "ok" : "bad";
+    for (var i = 0; i < grid.lastLit.length; i++) {
+      if (grid.lastLit[i].className.indexOf(want) >= 0) return grid.lastLit.splice(i, 1)[0];
+    }
+    return grid.lastLit.shift();
+  }
+
+  function dropToken(tok, it, fromT) {
+    var track = $("pipe-track");
+    var grid = live.grids[it.target + it.country];
+    var dot = pickDot(grid, it.pass);
+    var finished = false;
+    function done() {
+      if (finished) return;
+      finished = true;
+      if (tok.parentNode) tok.parentNode.removeChild(tok);
+      if (dot && !reducedMotion() && dot.animate) {
+        dot.animate([{ transform: "scale(1.8)" }, { transform: "scale(1)" }],
+          { duration: 260, easing: "cubic-bezier(0.2,0.7,0.2,1)" });
+      }
+    }
+    if (!dot || !track || !tok.animate) { done(); return; }
+    var tr = track.getBoundingClientRect(), dr = dot.getBoundingClientRect();
+    var x = dr.left - tr.left + dr.width / 2, y = dr.top - tr.top + dr.height / 2;
+    var endT = "translate(" + (x - TOKEN_W / 2) + "px," + (y - TOKEN_H / 2) + "px) scale(0.6)";
+    var a = tok.animate([{ transform: fromT, opacity: 1 }, { transform: endT, opacity: 0.25 }],
+      { duration: 240, easing: "cubic-bezier(0.4,0,1,1)", fill: "forwards" });
+    a.onfinish = done;
+    setTimeout(done, 420);
+  }
+
+  function launchToken(it) {
+    var track = $("pipe-track"), layer = $("pipe-tokens");
+    if (!track || !layer) return;
+    var stEls = PIPE_STATIONS.map(function (k) { return track.querySelector('.station[data-st="' + k + '"]'); });
+    if (stEls.some(function (s) { return !s; })) return;
+    var anchor = stEls.map(function (s) {
+      return { x: s.offsetLeft + s.offsetWidth / 2, y: s.offsetTop + 12 };
+    });
+    function tf(a) { return "translate(" + (a.x - TOKEN_W / 2) + "px," + (a.y - TOKEN_H / 2) + "px)"; }
+    var tok = document.createElement("span");
+    tok.className = "tok" + (live.hasB ? (it.target === "b" ? " is-b" : " is-a") : "");
+    tok.style.transform = tf(anchor[0]);
+    layer.appendChild(tok);
+    live.active += 1;
+
+    if (tok.animate) {
+      tok.animate([
+        { transform: tf(anchor[0]), offset: 0 },
+        { transform: tf(anchor[1]), offset: 0.25 },
+        { transform: tf(anchor[2]), offset: 0.5 },
+        { transform: tf(anchor[3]), offset: 0.75 },
+        { transform: tf(anchor[3]), offset: 1 }
+      ], { duration: TOKEN_MS, easing: "cubic-bezier(0.2,0.7,0.2,1)" });
+    }
+
+    setTimeout(function () { setStation("people", it.persona || "A sampled person"); }, 0);
+    setTimeout(function () { setStation("question", it.request || "\u2014", { lang: it.lang || null }); }, LEG_MS);
+    setTimeout(function () { setStation("assistant", live.names[it.target] || (it.target === "b" ? "the new version" : "the current version")); }, LEG_MS * 2);
+    setTimeout(function () { setStation("grader", it.pass ? "\u2713 right" : "\u2717 wrong", { pass: !!it.pass }); }, LEG_MS * 3);
+    setTimeout(function () {
+      dropToken(tok, it, tf(anchor[3]));
+      live.active = Math.max(0, live.active - 1);
+    }, TOKEN_MS);
+  }
+
+  function sameItem(a, b) {
+    return !!(a && b && a.target === b.target && a.country === b.country &&
+      a.request === b.request && a.persona === b.persona && a.pass === b.pass);
+  }
+  function freshItems(items) {
+    var prev = live.prevRecent;
+    if (!prev || !prev.length) return items.slice();
+    if (!items.length) return [];
+    for (var i = 0; i < items.length; i++) {
+      if (sameItem(items[i], prev[0])) return items.slice(0, i);
+    }
+    return items.slice(); // the previous newest fell out of the 14-item window: all of these are new
+  }
+  function onNewEvents(fresh) {
+    if (!fresh.length) return;
+    if (reducedMotion()) {
+      var it = fresh[0];
+      setStation("people", it.persona || "A sampled person");
+      setStation("question", it.request || "\u2014", { lang: it.lang || null });
+      setStation("assistant", live.names[it.target] || (it.target === "b" ? "the new version" : "the current version"));
+      setStation("grader", it.pass ? "\u2713 right" : "\u2717 wrong", { pass: !!it.pass });
+      return;
+    }
+    fresh.forEach(function (ev) { queueEvent(ev); });
+  }
+
+  function renderTicker(items) {
+    var list = $("ticker-list");
+    var all = items || [];
+    var fresh = freshItems(all);
+    live.prevRecent = all.slice();
+    onNewEvents(fresh);
+    var top = all.slice(0, 4);
+    $("ticker-empty").hidden = top.length > 0;
+    list.textContent = "";
+    top.forEach(function (it, i) {
+      var isNew = i === 0 && fresh.length > 0 && !reducedMotion();
+      var who = (live.hasB && it.target ? targetRowLabel(it.target, live.names) + ", " : "") +
+        (it.persona || (COUNTRY_INFO[it.country] ? COUNTRY_INFO[it.country].name : it.country));
+      list.appendChild(h("li", { class: "tick" + (isNew ? " is-new" : "") },
+        h("p", { class: "tick-req", lang: it.lang || null, dir: "auto", text: it.request }),
+        h("p", { class: "tick-meta" },
+          h("span", { class: "tick-mark " + (it.pass ? "is-pass" : "is-fail"), text: it.pass ? "\u2713 right" : "\u2717 wrong" }),
+          h("span", { class: "tick-who", text: who })
+        )
       ));
     });
   }
 
-  function startProgress(runId, hasB) {
-    $("run-form").hidden = true;
+  function updateAria(liveData) {
+    if (!liveData || !liveData.a) return;
+    var now = Date.now();
+    if (now - live.ariaAt < 3000) return;
+    var parts = live.countries.map(function (c) {
+      var s = liveData.a[c] || { done: 0, pass: 0, n: live.n };
+      var done = s.done || 0;
+      var pctText = done > 0 ? Math.round((done - (s.pass || 0)) / done * 100) + "% wrong" : "no answers yet";
+      return c + ": " + fmtN(done) + " of " + fmtN(s.n || live.n) + " answered, " + pctText;
+    });
+    var text = parts.join(". ") + ".";
+    if (text !== live.ariaText) {
+      live.ariaText = text;
+      $("live-aria").textContent = text;
+      live.ariaAt = now;
+    }
+  }
+
+  function stageText(data) {
+    switch (data.stage) {
+      case "sampling": return "Sampling people from the census-matched personas.";
+      case "requests": return "Writing each person's question in their own language.";
+      case "target_a": return "Asking " + live.names.a + ".";
+      case "target_b": return "Asking " + live.names.b + ".";
+      case "grading": case "writing": return "Grading every answer against the answer key.";
+      case "done": return "Done.";
+      default: return data.status === "queued" ? "Waiting in line for the server." : "Working\u2026";
+    }
+  }
+
+  function startLive(runId, cfg) {
+    stopPoll();
+    $("opening").hidden = true;
+    $("builder").hidden = true;
+    $("done").hidden = true;
     $("recent").hidden = true;
-    $("progress-panel").hidden = false;
+    $("live").hidden = false;
     $("prog-error").hidden = true;
-    $("prog-done").hidden = true;
-    $("prog-status").textContent = "Starting…";
+    $("live-title").textContent = cfg.hasB ? cfg.names.a + " vs " + cfg.names.b : cfg.names.a;
+    $("live-stage").textContent = "Starting\u2026";
     $("rpm").textContent = "0";
-    $("timing").textContent = "";
+    $("timing").textContent = "0:00 elapsed";
     $("pbar-fill").style.width = "0%";
     $("pbar").setAttribute("aria-valuenow", "0");
     $("pbar-text").textContent = "";
-    buildStages();
-    if (poll) stopPoll();
-    poll = { runId: runId, hasB: hasB, failures: 0, stopped: false, timer: null };
-    $("progress-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("ticker-list").textContent = "";
+    $("ticker-empty").hidden = false;
+    $("live-aria").textContent = "";
+    $("spark-line").setAttribute("points", "");
+    live = {
+      runId: runId, hasB: !!cfg.hasB, names: cfg.names, countries: cfg.countries.slice(), n: cfg.n,
+      timer: null, failures: 0, stopped: false, grids: {}, rates: {}, prevRecent: null,
+      queue: [], active: 0, lastLaunch: 0, skipped: [], pumpT: null,
+      prevDone: null, prevT: 0, spark: [], ariaAt: 0, ariaText: ""
+    };
+    buildCrowd(live);
+    resetPipe();
+    pump();
+    window.scrollTo(0, 0);
     pollOnce();
   }
 
   function stopPoll() {
-    if (!poll) return;
-    poll.stopped = true;
-    if (poll.timer) clearTimeout(poll.timer);
+    if (!live) return;
+    live.stopped = true;
+    if (live.timer) clearTimeout(live.timer);
+    if (live.pumpT) clearTimeout(live.pumpT);
+  }
+
+  function drawSpark(samples, now) {
+    var line = $("spark-line");
+    if (!line) return;
+    if (samples.length < 2) { line.setAttribute("points", ""); return; }
+    var max = 30;
+    samples.forEach(function (s) { if (s.v > max) max = s.v; });
+    max = max * 1.1;
+    var pts = samples.map(function (s) {
+      var x = 2 + (s.t - (now - 30000)) / 30000 * 116;
+      var y = 34 - Math.min(1, s.v / max) * 30;
+      return x.toFixed(1) + "," + y.toFixed(1);
+    });
+    line.setAttribute("points", pts.join(" "));
   }
 
   function pollOnce() {
-    if (!poll || poll.stopped) return;
-    var me = poll;
+    if (!live || live.stopped) return;
+    var me = live;
     fetch("/api/runs/" + encodeURIComponent(me.runId), { headers: apiHeaders() })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
           if (me.stopped) return;
           if (!res.ok) {
-            if (res.status === 404) { renderRunError("That run no longer exists on the server.", "Start a new run from the form."); return; }
+            if (res.status === 404) {
+              renderRunError("That run no longer exists on the server.", "Start a new run from the top of the page.");
+              return;
+            }
             throw new Error(data.error || ("HTTP " + res.status));
           }
           me.failures = 0;
@@ -432,52 +961,46 @@
           renderRunError("Lost contact with the server.", "Check that the server is still running, then start a new run.");
           return;
         }
-        $("prog-status").textContent = "Reconnecting to the server…";
+        $("live-stage").textContent = "Reconnecting to the server\u2026";
       })
       .then(function () {
         if (me.stopped) return;
-        me.timer = setTimeout(pollOnce, 1000);
+        me.timer = setTimeout(pollOnce, 700);
       });
   }
 
   function renderStatus(data, me) {
-    var stage = data.stage === "writing" ? "grading" : (data.stage || "sampling");
-    var curIdx = 0;
-    for (var i = 0; i < STAGES.length; i++) if (STAGES[i].key === stage) { curIdx = i; break; }
-    if (data.status === "done") curIdx = STAGES.length - 1;
     var done = data.done || 0, total = data.total || 0;
-
-    Array.prototype.forEach.call($("stages").children, function (li, i) {
-      var key = li.getAttribute("data-stage");
-      var skipped = key === "target_b" && !me.hasB && (i < curIdx || data.status === "done");
-      li.classList.toggle("is-done", i < curIdx || (i === curIdx && data.status === "done"));
-      li.classList.toggle("is-current", i === curIdx && data.status !== "done");
-      li.classList.toggle("is-skipped", skipped);
-      if (i === curIdx && data.status !== "done") li.setAttribute("aria-current", "step");
-      else li.removeAttribute("aria-current");
-      li.querySelector(".stage-mark").textContent = skipped ? "–" : ((i < curIdx || (i === curIdx && data.status === "done")) ? "✓" : "");
-    });
-
+    var now = Date.now();
+    if (data.status !== "done" && data.status !== "error") {
+      if (me.prevT) {
+        var dt = (now - me.prevT) / 1000;
+        if (dt > 0.05) me.spark.push({ t: now, v: Math.max(0, (done - me.prevDone) / dt * 60) });
+      }
+      me.prevT = now;
+      me.prevDone = done;
+      while (me.spark.length && now - me.spark[0].t > 30000) me.spark.shift();
+      drawSpark(me.spark, now);
+    }
     var pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
     $("pbar-fill").style.width = pct + "%";
     $("pbar").setAttribute("aria-valuenow", String(pct));
     $("pbar-text").textContent = total > 0
       ? fmtN(done) + " of " + fmtN(total) + " requests (" + pct + "%)"
-      : (data.status === "queued" ? "Waiting to start…" : "Starting…");
-
+      : (data.status === "queued" ? "Waiting to start\u2026" : "Starting\u2026");
     $("rpm").textContent = fmtN(data.rpm || 0);
     var timing = "Elapsed " + fmtTime(data.elapsed_s);
     if (data.status === "done") timing = "Finished in " + fmtTime(data.elapsed_s);
     else if (data.eta_s != null) timing += ", about " + fmtTime(data.eta_s) + " left";
-    else if (data.status === "running") timing += ", estimating time left";
     $("timing").textContent = timing;
 
+    if (data.live) renderLiveCounts(data.live);
+    renderTicker(data.recent || []);
+    updateAria(data.live);
+
     if (data.status === "done") {
-      $("prog-status").textContent = "Done. " + fmtN(done) + " requests graded.";
-      renderSummary(data, me.hasB);
-      finishDone(data);
-      stopPoll();
-      loadRecent();
+      $("live-stage").textContent = "Done. " + fmtN(done) + " requests graded.";
+      finishRun(data);
       return;
     }
     if (data.status === "error") {
@@ -485,55 +1008,151 @@
         "Check the settings and try again. If it fails the same way, the server log has the full message.");
       return;
     }
-    $("prog-status").textContent = data.status === "queued"
-      ? "Waiting in line for the server."
-      : (STAGE_STATUS[data.stage] || STAGE_STATUS[stage] || "Working…");
+    $("live-stage").textContent = stageText(data);
   }
 
   function renderRunError(msg, fix) {
     stopPoll();
-    $("prog-status").textContent = "The run stopped.";
+    $("live-stage").textContent = "The run stopped.";
     $("prog-error-msg").textContent = msg;
     $("prog-error-fix").textContent = fix || "";
     $("prog-error").hidden = false;
   }
 
-  function renderSummary(data, hasB) {
-    var sum = data.summary || {};
-    var order = ["US", "DE", "KR"].filter(function (c) { return sum[c]; });
-    Object.keys(sum).forEach(function (c) { if (order.indexOf(c) < 0) order.push(c); });
-    var body = $("summary-body");
-    body.textContent = "";
-    $("sum-b-head").hidden = !hasB;
-    order.forEach(function (c) {
-      var s = sum[c] || {};
-      var a = s.pass_rate_a;
-      var row = h("tr", {},
-        h("th", { scope: "row", text: (COUNTRY_INFO[c] ? COUNTRY_INFO[c].name : c) }),
-        h("td", { class: "num", text: pct1(a) })
-      );
-      if (hasB) {
-        var b = s.pass_rate_b;
-        var delta = (a != null && b != null) ? (Math.round((b - a) * 1000) / 10) : null;
-        var cell = h("td", { class: "num" });
-        cell.appendChild(document.createTextNode(pct1(b)));
-        if (delta != null) {
-          cell.appendChild(h("span", { class: "delta", text: " (" + (delta > 0 ? "+" : "") + delta + " pts)" }));
-        }
-        row.appendChild(cell);
-      }
-      row.appendChild(h("td", { class: "num", text: fmtN(s.n) }));
-      body.appendChild(row);
-    });
+  /* ---------- done: before → after ---------- */
+
+  function clampShift(pct) {
+    if (pct < 8) return ";transform:translateX(0)";
+    if (pct > 92) return ";transform:translateX(-100%)";
+    return "";
   }
 
-  function finishDone(data) {
+  function renderDone(data) {
+    var sum = data.summary || {};
+    var keys = Object.keys(sum);
+    var order = ["US", "DE", "KR"].filter(function (c) { return sum[c]; })
+      .concat(keys.filter(function (c) { return ["US", "DE", "KR"].indexOf(c) < 0; }));
+    var rows = order.map(function (c) {
+      var s = sum[c] || {};
+      var a = typeof s.pass_rate_a === "number" ? s.pass_rate_a : null;
+      var b = typeof s.pass_rate_b === "number" ? s.pass_rate_b : null;
+      var failA = a == null ? null : (1 - a) * 100;
+      var failB = b == null ? null : (1 - b) * 100;
+      return {
+        c: c, n: s.n, failA: failA, failB: failB,
+        pa: failA == null ? null : Math.round(failA),
+        pb: failB == null ? null : Math.round(failB),
+        delta: (failA != null && failB != null) ? Math.round(failB - failA) : null
+      };
+    });
+    var hasB = live.hasB && rows.some(function (r) { return r.failB != null; });
+
+    $("done-title").textContent = hasB ? live.names.a + " vs " + live.names.b : live.names.a;
+
+    var take = $("takeaway");
+    if (!rows.length) {
+      take.textContent = "The run finished, but it returned no country totals.";
+    } else if (!hasB) {
+      take.textContent = "Wrong or incomplete answers: " +
+        joinList(rows.map(function (r) { return (r.pa == null ? "\u2014" : r.pa + "%") + " for " + speaker(r.c); })) + ".";
+    } else {
+      var fell = rows.filter(function (r) { return r.delta != null && r.delta <= -1; });
+      var rose = rows.filter(function (r) { return r.delta != null && r.delta >= 1; });
+      var same = rows.filter(function (r) { return r.delta != null && Math.abs(r.delta) < 1; });
+      var parts = [];
+      if (fell.length) parts.push("Wrong answers fell for " + joinList(fell.map(function (r) { return speaker(r.c) + " (" + r.pa + "% to " + r.pb + "%)"; })));
+      if (rose.length) parts.push("Wrong answers rose for " + joinList(rose.map(function (r) { return speaker(r.c) + " (" + r.pa + "% to " + r.pb + "%)"; })));
+      if (!parts.length) {
+        take.textContent = "Wrong answers did not change for any language.";
+      } else {
+        var tail = same.length ? "; " + joinList(same.map(function (r) { return speaker(r.c) + " stayed at " + r.pa + "%"; })) : "";
+        take.textContent = parts.join("; ") + tail + ".";
+      }
+    }
+
+    $("db-cap").textContent = hasB
+      ? "Wrong or incomplete answers, before (" + live.names.a + ") and after (" + live.names.b + ")"
+      : "Wrong or incomplete answers, " + live.names.a;
+
+    var db = $("dumbbell");
+    db.textContent = "";
+    rows.forEach(function (r) {
+      var nameCell = h("div", { class: "db-name" },
+        h("span", { class: "db-lang", text: langOf(r.c) }),
+        h("span", { class: "db-sub num", text: r.c + (r.n != null ? ", n = " + fmtN(r.n) : "") })
+      );
+      var track = h("div", { class: "db-track" });
+      if (r.failA != null) {
+        var aPos = Math.max(0, Math.min(100, r.failA));
+        if (hasB && r.failB != null) {
+          var bPos = Math.max(0, Math.min(100, r.failB));
+          var lo = Math.min(aPos, bPos), hi = Math.max(aPos, bPos);
+          var cls = r.delta <= -1 ? "is-good" : (r.delta >= 1 ? "is-bad" : "is-same");
+          track.appendChild(h("span", { class: "db-line " + cls, style: "left:" + lo + "%;width:" + (hi - lo) + "%" }));
+          track.appendChild(h("span", { class: "db-dot db-a", style: "left:" + aPos + "%", title: "Before: " + r.pa + "% wrong" }));
+          track.appendChild(h("span", { class: "db-dot db-b " + cls, style: "left:" + bPos + "%", title: "After: " + r.pb + "% wrong" }));
+          if (Math.abs(aPos - bPos) >= 14) {
+            track.appendChild(h("span", { class: "db-label db-label-a num", style: "left:" + aPos + "%" + clampShift(aPos), text: "before " + r.pa + "%" }));
+            track.appendChild(h("span", { class: "db-label db-label-b num", style: "left:" + bPos + "%" + clampShift(bPos), text: "after " + r.pb + "%" }));
+          }
+        } else {
+          track.appendChild(h("span", { class: "db-dot db-a", style: "left:" + aPos + "%", title: r.pa + "% wrong" }));
+          track.appendChild(h("span", { class: "db-label db-label-a num", style: "left:" + aPos + "%" + clampShift(aPos), text: r.pa + "% wrong" }));
+        }
+      }
+      var vals = h("div", { class: "db-vals" });
+      if (hasB && r.failA != null && r.failB != null) {
+        vals.appendChild(h("span", { class: "db-pair num" }, h("strong", { text: r.pa + "%" }), " \u2192 ", h("strong", { text: r.pb + "%" }), " wrong"));
+        var dcls = r.delta <= -1 ? "is-good" : (r.delta >= 1 ? "is-bad" : "is-same");
+        var dtext = r.delta <= -1 ? Math.abs(r.delta) + " pts fewer wrong" : (r.delta >= 1 ? r.delta + " pts more wrong" : "no change");
+        vals.appendChild(h("span", { class: "db-delta" }, h("span", { class: "db-mark " + dcls, "aria-hidden": "true" }), dtext));
+      } else if (r.failA != null) {
+        vals.appendChild(h("span", { class: "db-pair num" }, h("strong", { text: r.pa + "%" }), " wrong"));
+      }
+      db.appendChild(h("div", { class: "db-row" }, nameCell, track, vals));
+    });
+    if (hasB) {
+      db.appendChild(h("div", { class: "db-row db-axis", "aria-hidden": "true" },
+        h("div"),
+        h("div", { class: "db-ticks" },
+          h("span", { style: "left:0%", text: "0%" }), h("span", { style: "left:25%", text: "25%" }),
+          h("span", { style: "left:50%", text: "50%" }), h("span", { style: "left:75%", text: "75%" }),
+          h("span", { style: "left:100%;transform:translateX(-100%)", text: "100%" })
+        ),
+        h("div")
+      ));
+    }
+
+    var nFirst = rows.length ? rows[0].n : null;
+    $("done-source").textContent = (nFirst != null ? fmtN(nFirst) + " people per country" : "Every person answered") +
+      ". Every answer was graded against the answer key.";
+
     var url = data.dashboard_url || "index.html";
     $("open-results").setAttribute("href", url);
-    $("prog-done").hidden = false;
-    $("open-note").textContent = "Opening the results in 2 seconds.";
-    if (openTimer) clearTimeout(openTimer);
-    openTimer = setTimeout(function () { window.location.href = url; }, 2000);
+  }
+
+  function finishRun(data) {
+    stopPoll();
+    renderDone(data);
+    $("live").hidden = true;
+    $("done").hidden = false;
+    window.scrollTo(0, 0);
+    loadRecent();
+  }
+
+  function backToStart() {
+    stopPoll();
+    $("live").hidden = true;
+    $("done").hidden = true;
+    $("opening").hidden = false;
+    var btn = $("live-btn");
+    btn.disabled = false;
+    btn.textContent = "Run it live";
+    var rbtn = $("run-btn");
+    rbtn.disabled = false;
+    rbtn.textContent = "Run the audit";
+    loadRecent();
+    window.scrollTo(0, 0);
   }
 
   /* ---------- recent runs ---------- */
@@ -543,16 +1162,20 @@
       if (!res.ok) return [];
       return res.json();
     }).then(function (runs) {
-      if (!Array.isArray(runs) || !runs.length) { $("recent").hidden = true; return; }
+      if (!Array.isArray(runs)) runs = [];
+      runs = runs.filter(function (r) { return r && r.status !== "error"; }).slice(0, 8);
+      if (!runs.length) { $("recent").hidden = true; return; }
       var list = $("recent-list");
       list.textContent = "";
-      runs.slice(0, 10).forEach(function (r) {
-        var name = r.label || r.run_id;
-        var href = "index.html?run=" + encodeURIComponent(r.run_id);
-        var meta = (r.status || "") + (r.created ? ", " + fmtDate(r.created) : "");
+      runs.forEach(function (r) {
+        var title = r.title || r.label || "Audit run";
+        var running = r.status === "queued" || r.status === "running";
+        var meta = relTime(r.created) + (running ? ", running now" : "");
         list.appendChild(h("li", {},
-          h("a", { href: href, text: name }),
-          h("span", { class: "recent-meta", text: meta })
+          h("a", { class: "recent-link", href: "index.html?run=" + encodeURIComponent(r.run_id) },
+            h("span", { class: "recent-name", text: title }),
+            h("span", { class: "recent-meta", text: meta })
+          )
         ));
       });
       $("recent").hidden = false;
@@ -561,19 +1184,24 @@
 
   /* ---------- init ---------- */
 
+  var defaultsReady;
+
   function applyDefaults(d) {
     defaults = d;
-    buildTargetPicker($("target-a"), "a", "baseline");
-    buildTargetPicker($("target-b"), "b", "fixed");
+    buildTarget($("target-a"), "a", "baseline");
+    buildTarget($("target-b"), "b", "fixed");
 
     var row = $("country-row");
     row.textContent = "";
     (d.countries || ["US", "DE", "KR"]).forEach(function (c) {
-      var info = COUNTRY_INFO[c] || { name: c, lang: "" };
-      row.appendChild(h("label", { class: "country-opt" },
+      var info = COUNTRY_INFO[c] || { name: c, lang: "", flag: "" };
+      row.appendChild(h("label", { class: "pick" },
         h("input", { type: "checkbox", value: c, checked: true }),
-        h("span", { text: info.name }),
-        info.lang ? h("span", { class: "muted", text: info.lang }) : null
+        h("span", { class: "pick-ui" },
+          h("span", { class: "pick-check", "aria-hidden": "true", text: "\u2713" }),
+          h("span", { class: "pick-name", text: info.name }),
+          info.lang ? h("span", { class: "pick-lang", text: info.lang }) : null
+        )
       ));
     });
 
@@ -582,11 +1210,23 @@
     slider.max = String(maxN);
     slider.step = maxN >= 100 ? "10" : "5";
     slider.value = String(Math.min(100, maxN));
-    $("n-value").textContent = fmtN(parseInt(slider.value, 10));
 
     renderDefaultsQuestions(d.questions || []);
     if (d.access_code_required) $("access-wrap").hidden = false;
-    updateEstimate();
+    syncQuestionMode();
+  }
+
+  function toggleBuilder(open) {
+    var b = $("builder");
+    var btn = $("custom-btn");
+    b.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      b.scrollIntoView({ behavior: "smooth", block: "start" });
+      b.focus({ preventScroll: true });
+    } else {
+      btn.focus({ preventScroll: true });
+    }
   }
 
   function bind() {
@@ -601,59 +1241,55 @@
         t.setAttribute("aria-expanded", t.checked ? "true" : "false");
         updateEstimate();
       } else if (t.name === "questions_mode") {
-        Array.prototype.forEach.call(form.querySelectorAll('[data-choice]'), function (c) {
-          var r = c.querySelector('input[type="radio"]');
-          c.classList.toggle("is-selected", !!(r && r.checked));
-        });
         syncQuestionMode();
       } else if (t.id === "q-file") onQuestionFile();
       else if (t.id === "fresh-requests") updateEstimate();
       else if (t.type === "checkbox") updateEstimate();
     });
     $("n-per-country").addEventListener("input", updateEstimate);
-    $("retry-btn").addEventListener("click", function () {
-      if (poll) stopPoll();
-      if (openTimer) clearTimeout(openTimer);
-      $("progress-panel").hidden = true;
-      $("run-form").hidden = false;
-      var btn = $("run-btn");
-      btn.disabled = false;
-      btn.textContent = "Run audit";
-      loadRecent();
-      $("run-form").scrollIntoView({ behavior: "smooth", block: "start" });
+
+    var drop = $("q-drop");
+    ["dragenter", "dragover"].forEach(function (evName) {
+      drop.addEventListener(evName, function (e) { e.preventDefault(); drop.classList.add("is-over"); });
     });
-    $("again-btn").addEventListener("click", function () {
-      if (openTimer) clearTimeout(openTimer);
-      if (poll) stopPoll();
-      $("progress-panel").hidden = true;
-      $("run-form").hidden = false;
-      var btn = $("run-btn");
-      btn.disabled = false;
-      btn.textContent = "Run audit";
-      loadRecent();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    ["dragleave", "drop"].forEach(function (evName) {
+      drop.addEventListener(evName, function (e) { e.preventDefault(); drop.classList.remove("is-over"); });
     });
-    $("open-results").addEventListener("click", function () { if (openTimer) clearTimeout(openTimer); });
+    drop.addEventListener("drop", function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      try { $("q-file").files = e.dataTransfer.files; } catch (err) { /* older browsers */ }
+      onQuestionFile(f);
+    });
+
+    $("live-btn").addEventListener("click", runLive);
+    $("custom-btn").addEventListener("click", function () { toggleBuilder($("builder").hidden); });
+    $("builder-close").addEventListener("click", function () { toggleBuilder(false); });
+    $("builder-cancel").addEventListener("click", function () { toggleBuilder(false); });
+    $("retry-btn").addEventListener("click", backToStart);
+    $("again-btn").addEventListener("click", backToStart);
   }
 
   if (location.protocol === "file:") {
     $("file-warning").hidden = false;
-    $("run-form").hidden = true;
+    $("opening-actions").hidden = true;
+    $("builder").hidden = true;
+    $("recent").hidden = true;
     return;
   }
 
   bind();
-  // Initial selection styling for the default question mode.
-  Array.prototype.forEach.call(document.querySelectorAll("#run-form [data-choice]"), function (c) {
-    var r = c.querySelector('input[type="radio"]');
-    c.classList.toggle("is-selected", !!(r && r.checked));
-  });
-  loadRecent();
-  fetch("/api/defaults").then(function (res) {
+  defaultsReady = fetch("/api/defaults").then(function (res) {
     if (!res.ok) throw new Error("HTTP " + res.status);
     return res.json();
-  }).then(applyDefaults).catch(function () {
-    applyDefaults(defaults);
-    showFormError("Could not load the server defaults. The form uses built-in defaults; check that the server is running.");
+  }).then(function (d) {
+    applyDefaults(d);
+    return d;
+  }).catch(function () {
+    applyDefaults(FALLBACK_DEFAULTS);
+    showOpenError("Could not load the server defaults. The custom builder uses built-in settings; check that the server is running.");
+    return FALLBACK_DEFAULTS;
   });
+  loadShowcase();
+  loadRecent();
 })();

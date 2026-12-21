@@ -3,89 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Run an audit: Who does your AI app fail?</title>
+  <title>Who does your AI app fail?</title>
+  <meta name="description" content="Test an AI assistant with census-matched people who write in their own language. See who it fails.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="fonts/font.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/run.css">
+  <link rel="stylesheet" href="css/nav.css">
 </head>
 <body>
-  <main class="page run-page">
-    <header class="masthead">
-      <p class="masthead-kicker"><a class="masthead-home" href="index.html">Who does your AI app fail?</a></p>
-      <h1 class="run-title">Run an audit</h1>
-      <p class="run-lede">Pick the assistant to test, who should test it, and what they ask. Each synthetic person sends one question; the audit grades every answer and shows who the assistant fails.</p>
-    </header>
+  <nav id="site-nav" aria-label="Site"></nav>
 
+  <main class="page run-page">
     <div id="file-warning" class="notice" hidden>
-      <p><strong>This page needs the app server.</strong> In the project folder run <code>./.venv/Scripts/python server.py</code>, then open <a href="http://127.0.0.1:8800/">http://127.0.0.1:8800/</a>.</p>
+      <p><strong>This page needs the app server.</strong> Run <code>./.venv/Scripts/python server.py</code> in the project folder, then open <a href="http://127.0.0.1:8800/">http://127.0.0.1:8800/</a>.</p>
     </div>
 
-    <form id="run-form" novalidate>
-      <section class="step" aria-labelledby="s1-title">
-        <h2 id="s1-title" class="step-title">What do you want to test?</h2>
-        <div id="target-a" class="target-picker" data-target="a"></div>
-      </section>
+    <!-- OPENING: the finding is the hero -->
+    <section id="opening" class="opening" aria-labelledby="finding">
+      <h1 id="finding" class="finding">Who does your AI app fail?</h1>
+      <p class="what" id="what">We send synthetic people, matched to each country's census, to ask your AI assistant real questions in their own language, then show who it fails.</p>
 
-      <section class="step" aria-labelledby="s2-title">
-        <h2 id="s2-title" class="step-title">Compare with a second version</h2>
-        <label class="switch">
-          <input type="checkbox" id="compare-toggle" aria-controls="target-b-wrap" aria-expanded="false">
-          <span>Run the same people against a second version</span>
-        </label>
-        <p class="field-note">Both versions get the same questions from the same people, so the difference is the change you made, not a different crowd.</p>
-        <div id="target-b-wrap" hidden>
-          <div id="target-b" class="target-picker" data-target="b"></div>
+      <figure class="hero-fig" id="hero-fig" hidden>
+        <figcaption class="fig-cap">Wrong or incomplete answers in our baseline test, by language</figcaption>
+        <div id="hero-bars" class="bars"></div>
+        <p class="source" id="hero-source"></p>
+      </figure>
+
+      <div class="actions" id="opening-actions">
+        <button type="button" id="live-btn" class="btn-primary btn-lg">Run it live</button>
+        <button type="button" id="custom-btn" class="btn-secondary btn-lg" aria-expanded="false" aria-controls="builder">Audit your own assistant</button>
+        <p id="open-error" class="field-error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- CUSTOM BUILDER -->
+    <section id="builder" class="builder" hidden tabindex="-1" aria-labelledby="builder-title">
+      <div class="builder-head">
+        <h2 id="builder-title" class="builder-title">Audit your own assistant</h2>
+        <button type="button" class="link-btn" id="builder-close">Close</button>
+      </div>
+
+      <form id="run-form" novalidate>
+        <div class="f-row">
+          <span class="field-label" id="lbl-target-a">What to test</span>
+          <div id="target-a" class="target" data-target="a"></div>
         </div>
-      </section>
 
-      <section class="step" aria-labelledby="s3-title">
-        <h2 id="s3-title" class="step-title">Who should test it?</h2>
-        <fieldset class="plain">
-          <legend class="field-label">Countries</legend>
-          <div class="country-row" id="country-row"></div>
-          <p class="field-note">Each person writes in their country's language: English, German or Korean, in their own voice and at their own education level.</p>
-        </fieldset>
+        <div class="f-row">
+          <label class="switch">
+            <input type="checkbox" id="compare-toggle" aria-controls="target-b-wrap" aria-expanded="false">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>Compare with a second version</span>
+          </label>
+          <p class="field-note">Both versions get the same people and the same questions, so any difference comes from the change you made.</p>
+          <div id="target-b-wrap" hidden>
+            <span class="field-label" id="lbl-target-b">Second version</span>
+            <div id="target-b" class="target" data-target="b"></div>
+          </div>
+        </div>
 
-        <div class="slider-block">
+        <div class="f-row">
+          <span class="field-label" id="lbl-countries">Who should test it</span>
+          <div class="country-row" id="country-row" role="group" aria-labelledby="lbl-countries"></div>
+          <p class="field-note">Each person writes in their country's language, in their own voice and at their own education level.</p>
+        </div>
+
+        <div class="f-row">
           <label class="field-label" for="n-per-country">People per country</label>
           <div class="slider-row">
             <input type="range" id="n-per-country" min="10" max="600" step="10" value="100">
             <output class="slider-value num" id="n-value" for="n-per-country">100</output>
           </div>
-          <p class="estimate" id="estimate"></p>
+          <p class="estimate num" id="estimate"></p>
         </div>
-      </section>
 
-      <section class="step" aria-labelledby="s4-title">
-        <h2 id="s4-title" class="step-title">Questions</h2>
-        <fieldset class="choices plain">
-          <legend class="sr-only">Questions</legend>
-          <div class="choice" data-choice>
-            <label class="choice-head">
-              <input type="radio" name="questions_mode" value="default" checked>
-              <span class="choice-name">Default travel questions <span class="muted" id="q-count"></span></span>
-            </label>
-            <p class="choice-desc">Questions about US passports, ESTA and the Visa Waiver Program, each with an answer key of required facts.</p>
+        <div class="f-row">
+          <span class="field-label" id="lbl-questions">Questions</span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbl-questions" id="q-seg">
+            <label><input type="radio" name="questions_mode" value="default" checked><span id="q-default-label">Default travel questions</span></label>
+            <label><input type="radio" name="questions_mode" value="custom"><span>Upload your own (JSON)</span></label>
+          </div>
+          <div id="q-default-wrap">
+            <p class="field-note" id="q-default-desc">Questions about US passports, ESTA and the Visa Waiver Program, each with an answer key of required facts.</p>
             <details class="q-list" id="q-list-wrap" hidden>
               <summary>Show the questions</summary>
               <ol id="q-list" class="q-list-items"></ol>
             </details>
           </div>
-          <div class="choice" data-choice>
-            <label class="choice-head">
-              <input type="radio" name="questions_mode" value="custom">
-              <span class="choice-name">Upload your own (JSON)</span>
+          <div id="q-upload-wrap" hidden>
+            <label class="drop" id="q-drop" for="q-file">
+              <input type="file" id="q-file" accept=".json,application/json" class="sr-only">
+              <span class="drop-title" id="q-drop-title">Drop a JSON file here, or choose one</span>
+              <span class="drop-sub" id="q-drop-sub">A list of questions with answer keys. New requests are written for each person.</span>
             </label>
-            <p class="choice-desc">A JSON list of your own questions and answer keys. New persona requests are written for them.</p>
-            <div class="choice-body" data-body="custom">
-              <label class="field-label" for="q-file">Questions file</label>
-              <input type="file" id="q-file" accept=".json,application/json">
-              <details class="q-schema">
-                <summary>File format</summary>
-                <p class="field-note">A JSON list. Each question needs <code>question_id</code>, <code>audience</code> (country codes), <code>intent_en</code> (the question in English) and <code>facts</code> (the answer key). Each fact has a <code>type</code> (<code>keyword</code>, <code>number</code> or <code>yesno</code>), a <code>value</code> and the accepted <code>accept</code> spellings. <code>source_url</code> is optional.</p>
-                <pre class="schema-pre">[
+            <p id="q-error" class="field-error" role="alert" hidden></p>
+            <p id="q-ok" class="field-note" role="status" hidden></p>
+            <details class="q-schema">
+              <summary>File format</summary>
+              <p class="field-note">A JSON list. Each question needs <code>question_id</code>, <code>audience</code> (country codes), <code>intent_en</code> (the question in English) and <code>facts</code> (the answer key). Each fact has a <code>type</code> (<code>keyword</code>, <code>number</code> or <code>yesno</code>), a <code>value</code> and the accepted <code>accept</code> spellings. <code>source_url</code> is optional.</p>
+              <pre class="schema-pre">[
   {
     "question_id": "us_form_new",
     "audience": ["US"],
@@ -94,84 +112,142 @@
     "source_url": "https://www.usa.gov/apply-adult-passport"
   }
 ]</pre>
-              </details>
-              <p id="q-error" class="field-error" role="alert" hidden></p>
-              <p id="q-ok" class="field-note" role="status" hidden></p>
-            </div>
+            </details>
           </div>
-        </fieldset>
-      </section>
+        </div>
 
-      <section class="step">
         <details class="advanced">
-          <summary>Advanced</summary>
+          <summary>Advanced options</summary>
           <div class="adv-grid">
             <label class="check">
               <input type="checkbox" id="fresh-requests">
               <span>Write new persona requests instead of reusing the saved ones</span>
             </label>
             <p class="field-note" id="fresh-note">Saved requests are reused by default so runs can be compared with each other. Turn this on to have the model write fresh requests for each person.</p>
-            <label class="field-label" for="run-seed">Random seed</label>
-            <input type="number" id="run-seed" value="42" step="1">
-            <label class="field-label" for="run-label">Run name (optional)</label>
-            <input type="text" id="run-label" maxlength="80" placeholder="e.g. Support bot before launch">
+            <div class="inline-pair">
+              <div>
+                <label class="field-label" for="run-seed">Random seed</label>
+                <input type="number" id="run-seed" value="42" step="1">
+              </div>
+              <div>
+                <label class="field-label" for="run-label">Run name (optional)</label>
+                <input type="text" id="run-label" maxlength="80" placeholder="e.g. Support bot before launch">
+              </div>
+            </div>
           </div>
         </details>
-      </section>
 
-      <section class="step" id="access-wrap" hidden aria-labelledby="access-title">
-        <h2 id="access-title" class="step-title">Access code</h2>
-        <label class="field-label" for="access-code">Access code</label>
-        <input type="password" id="access-code" autocomplete="off" aria-describedby="access-note">
-        <p class="field-note" id="access-note">This server asks for a code before it starts a run. Ask the person who shared the link.</p>
-      </section>
+        <div class="f-row" id="access-wrap" hidden>
+          <label class="field-label" for="access-code">Access code</label>
+          <input type="password" id="access-code" autocomplete="off" aria-describedby="access-note">
+          <p class="field-note" id="access-note">This server asks for a code before it starts a run. Ask the person who shared the link.</p>
+        </div>
 
-      <div class="submit-row">
-        <button type="submit" class="btn-primary" id="run-btn">Run audit</button>
-        <p id="form-error" class="field-error" role="alert" hidden></p>
+        <div class="submit-row">
+          <button type="submit" class="btn-primary" id="run-btn">Run the audit</button>
+          <button type="button" class="link-btn" id="builder-cancel">Cancel</button>
+          <p id="form-error" class="field-error" role="alert" hidden></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- LIVE: pipeline on top, three country columns, last four answers at the side -->
+    <section id="live" class="live-panel" hidden aria-labelledby="live-title">
+      <div class="live-head">
+        <div class="live-heading">
+          <h2 id="live-title" class="live-title">Running the audit</h2>
+          <p id="live-stage" class="live-stage" role="status">Starting…</p>
+        </div>
+        <div class="live-stats">
+          <div class="rpm-wrap">
+            <p class="rpm"><span id="rpm" class="rpm-num num">0</span> <span class="rpm-label">requests per minute</span></p>
+            <div class="spark-wrap">
+              <svg id="spark" class="spark" viewBox="0 0 120 36" width="120" height="36" aria-hidden="true">
+                <line x1="0" y1="34.5" x2="120" y2="34.5" class="spark-base"></line>
+                <polyline id="spark-line" class="spark-line" points=""></polyline>
+              </svg>
+              <span class="spark-cap">last 30 seconds</span>
+            </div>
+          </div>
+          <p id="timing" class="timing num">0:00 elapsed</p>
+        </div>
       </div>
-    </form>
 
-    <section id="progress-panel" class="step progress-panel" hidden aria-labelledby="prog-title">
-      <h2 id="prog-title" class="step-title">Running the audit</h2>
-      <p id="prog-status" class="prog-status" role="status" aria-live="polite"></p>
-      <ol id="stages" class="stages" aria-label="Stages"></ol>
-      <div class="progress-bar" id="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Requests finished">
-        <div id="pbar-fill" class="progress-fill"></div>
+      <div class="pbar" id="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Requests finished">
+        <div id="pbar-fill" class="pbar-fill"></div>
       </div>
       <p id="pbar-text" class="pbar-text num"></p>
 
-      <div class="live">
-        <p class="live-num"><span id="rpm" class="rpm num">0</span> <span class="rpm-label">requests per minute</span></p>
-        <p id="timing" class="timing num"></p>
+      <section class="pipe" aria-labelledby="pipe-title">
+        <div class="pipe-head">
+          <h3 class="pipe-title" id="pipe-title">Happening right now</h3>
+          <p class="pipe-more" id="pipe-more" hidden></p>
+        </div>
+        <div class="pipe-track" id="pipe-track">
+          <ol class="stations">
+            <li class="station" data-st="people">
+              <span class="station-name">People</span>
+              <span class="station-val is-hint" id="st-people">Sampled from the census</span>
+            </li>
+            <li class="station" data-st="question">
+              <span class="station-name">Their question</span>
+              <span class="station-val is-hint" id="st-question" dir="auto">In their own language</span>
+            </li>
+            <li class="station" data-st="assistant">
+              <span class="station-name">Assistant</span>
+              <span class="station-val is-hint" id="st-assistant">Baseline or Fix</span>
+            </li>
+            <li class="station" data-st="grader">
+              <span class="station-name">Grader</span>
+              <span class="station-val is-hint" id="st-grader">Checks the facts</span>
+            </li>
+          </ol>
+          <div class="pipe-tokens" id="pipe-tokens" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <div class="live-grid">
+        <div class="crowd" id="crowd"></div>
+        <aside class="ticker" aria-labelledby="ticker-head">
+          <h3 class="ticker-head" id="ticker-head">Latest answers</h3>
+          <ol id="ticker-list" class="ticker-list"></ol>
+          <p id="ticker-empty" class="field-note">Waiting for the first answers…</p>
+        </aside>
       </div>
+
+      <p id="live-aria" class="sr-only" aria-live="polite"></p>
 
       <div id="prog-error" class="error-box" hidden>
         <p id="prog-error-msg"></p>
         <p id="prog-error-fix" class="field-note"></p>
-        <button type="button" id="retry-btn" class="btn">Back to the form</button>
-      </div>
-
-      <div id="prog-done" hidden>
-        <h3 class="step-subtitle">Answers that were right, by country</h3>
-        <table class="data-table summary-table" id="summary-table">
-          <thead><tr><th scope="col">Country</th><th scope="col" class="num">Target A</th><th scope="col" class="num" id="sum-b-head" hidden>Target B</th><th scope="col" class="num">People</th></tr></thead>
-          <tbody id="summary-body"></tbody>
-        </table>
-        <div class="done-row">
-          <a id="open-results" class="btn-primary" href="index.html">Open results</a>
-          <button type="button" id="again-btn" class="btn">Run another audit</button>
-        </div>
-        <p id="open-note" class="field-note" role="status"></p>
+        <button type="button" id="retry-btn" class="btn-secondary">Back to start</button>
       </div>
     </section>
 
-    <section id="recent" class="step recent" aria-labelledby="recent-title" hidden>
-      <h2 id="recent-title" class="step-title">Recent runs</h2>
+    <!-- DONE -->
+    <section id="done" class="done-panel" hidden aria-labelledby="done-title">
+      <h2 id="done-title" class="done-title">Result</h2>
+      <p id="takeaway" class="takeaway"></p>
+      <figure class="db-fig" aria-labelledby="db-cap">
+        <figcaption class="fig-cap" id="db-cap">Wrong or incomplete answers, before and after</figcaption>
+        <div id="dumbbell" class="db"></div>
+        <p class="source" id="done-source"></p>
+      </figure>
+      <div class="actions">
+        <a id="open-results" class="btn-primary btn-lg" href="index.html">Open full results</a>
+        <a id="how-link" class="btn-secondary btn-lg" href="how.html">See how it works</a>
+        <button type="button" id="again-btn" class="link-btn">Run another audit</button>
+      </div>
+    </section>
+
+    <!-- RECENT RUNS -->
+    <section id="recent" class="recent" aria-labelledby="recent-title" hidden>
+      <h2 id="recent-title" class="recent-title">Recent runs</h2>
       <ul id="recent-list" class="recent-list"></ul>
     </section>
   </main>
 
+  <script src="js/nav.js"></script>
   <script src="js/run.js"></script>
 </body>
 </html>

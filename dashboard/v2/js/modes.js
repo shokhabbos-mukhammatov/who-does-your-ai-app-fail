@@ -1,6 +1,7 @@
 /* modes.js — shared controls (mode segmented control + rows toggle) and V5 "Bug → fix":
-   arrow plot baseline → selected mode per group, diverging colour by direction, census-style
-   Δ / ±CI / Different? columns, tooltip, table view. Builder B. */
+   dumbbell per group, baseline dot → mode dot, connecting line coloured by direction from the
+   validated diverging pair, census-style Δ / ±CI / Different? columns, tooltip, table view.
+   Builder B. */
 (function () {
   "use strict";
 
@@ -77,7 +78,6 @@
     return [];
   };
 
-  var MODE_OPTS = [{ id: "baseline", label: "Baseline" }, { id: "broken", label: "Planted bug" }, { id: "fixed", label: "Fix" }];
   var DIM_OPTS = [{ id: "age_band", label: "Age" }, { id: "education", label: "Education" }];
 
   function toFail(g) {
@@ -92,6 +92,11 @@
   function clampPct(x) { return Math.max(0, Math.min(100, x)); }
   function px(x) { return clampPct(x).toFixed(2) + "%"; }
 
+  function modeOpts(App) {
+    if (App && typeof App.modeOptions === "function") return App.modeOptions();
+    return [{ id: "baseline", label: "Baseline" }, { id: "broken", label: "Planted bug" }, { id: "fixed", label: "Fix" }];
+  }
+
   /* ---------- shared controls ---------- */
 
   function buildControls(App) {
@@ -100,15 +105,18 @@
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "Chart controls");
 
-    var modeHtml = MODE_OPTS.map(function (m) {
-      return '<button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="' + m.id + '">' + m.label + "</button>";
+    var modeOptsList = modeOpts(App);
+    var modeHtml = modeOptsList.map(function (m) {
+      return '<button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="' + m.id + '">' + B.esc(m.label) + "</button>";
     }).join("");
     var dimHtml = DIM_OPTS.map(function (d) {
       return '<button type="button" role="radio" aria-checked="false" tabindex="-1" data-dim="' + d.id + '">' + d.label + "</button>";
     }).join("");
 
     bar.innerHTML =
-      '<div class="segmented b-seg" role="radiogroup" aria-label="Mode">' + modeHtml + "</div>" +
+      (modeOptsList.length >= 2
+        ? '<div class="segmented b-seg" role="radiogroup" aria-label="Mode">' + modeHtml + "</div>"
+        : "") +
       '<div class="b-ctl-pair">' +
         '<span class="control-label" id="b-rows-label">Rows</span>' +
         '<div class="segmented b-seg" role="radiogroup" aria-labelledby="b-rows-label">' + dimHtml + "</div>" +
@@ -175,7 +183,7 @@
     return bar;
   }
 
-  /* ---------- V5 arrow plot ---------- */
+  /* ---------- V5 dumbbell ---------- */
 
   function buildRows(App) {
     var state = App.state || {};
@@ -194,13 +202,14 @@
       return {
         i: i, country: bg.country, key: bg.key, n: bg.n,
         b: b, c: c, delta: delta, different: different,
-        label: bg.country + " · " + B.keyLabel(dim, bg.key)
+        label: B.countryName(App, bg.country) + ", " + B.keyLabel(dim, bg.key)
       };
     });
 
     if (mode === "baseline") {
       rows.sort(function (a, b) { return b.b.f - a.b.f || a.i - b.i; });
     } else {
+      // Sorted by size of change: the biggest movers read first.
       rows.sort(function (a, b) {
         var da = a.delta == null ? -1 : Math.abs(a.delta);
         var db = b.delta == null ? -1 : Math.abs(b.delta);
@@ -212,7 +221,13 @@
 
   function takeaway(info, App) {
     var rows = info.rows, mode = info.mode, modeLabel = B.modeName(App, mode), dim = info.dim;
-    if (mode === "baseline") return "Pick Planted bug or Fix above to compare with the baseline.";
+    if (mode === "baseline") {
+      var opts = modeOpts(App);
+      var others = opts.filter(function (o) { return o.id !== "baseline"; }).map(function (o) { return o.label; });
+      var baseLabel = opts.length ? opts[0].label : "the baseline";
+      if (!others.length) return "Only one mode is present in this run.";
+      return "Pick " + others.join(" or ") + " above to compare with " + baseLabel + ".";
+    }
     if (!rows.length) return "No results for this mode yet.";
     var sig = rows.filter(function (r) { return r.different; });
     if (!sig.length) return modeLabel + ": no group differs from the baseline — every 95% interval overlaps.";
@@ -222,7 +237,7 @@
     var where = countries.length === 1 ? "all in " + countries[0] : "in " + countries.join(", ");
     var dir = big.delta > 0 ? "more failures" : "fewer failures";
     return modeLabel + ": " + sig.length + " of " + rows.length + " groups differ from the baseline (95% intervals don't overlap) — " + where +
-      ". Biggest change: " + big.country + " · " + B.keyLabel(dim, big.key) + ", " + signedPts(big.delta) + " pts (" + dir + ").";
+      ". Biggest change: " + B.countryName(App, big.country) + ", " + B.keyLabel(dim, big.key) + ", " + signedPts(big.delta) + " pts (" + dir + ").";
   }
 
   window.Views = window.Views || {};
@@ -250,7 +265,7 @@
         var comparing = mode !== "baseline";
         var sel = App.state.selected;
 
-        var ticks = [0, 20, 40, 60, 80, 100].map(function (t, i, arr) {
+        var ticks = [0, 25, 50, 75, 100].map(function (t, i, arr) {
           var cls = "md-tick" + (i === 0 ? " is-first" : "") + (i === arr.length - 1 ? " is-last" : "");
           return '<span class="' + cls + '" style="left:' + t + '%">' + t + "%</span>";
         }).join("");
@@ -260,57 +275,65 @@
 
         rows.forEach(function (r) {
           var isSel = !!(sel && sel.country === r.country && sel.key === r.key);
-          var bLeft = px(r.b.f * 100);
-          var keyHtml = '<span class="md-cc">' + B.esc(r.country) + '</span><span class="md-grp">' + B.esc(B.keyLabel(dim, r.key)) + "</span>" +
+          var keyHtml = '<span class="md-cc">' + B.esc(B.countryName(App, r.country)) + '</span><span class="md-grp">' + B.esc(B.keyLabel(dim, r.key)) + "</span>" +
             '<span class="md-n">n=' + B.num(r.n) + "</span>";
 
           var plot = "";
           var deltaTxt = "—", pmTxt = "—", diffTxt = "—";
           var deltaCls = "is-none", diffCls = "is-none";
+          var rowCls = "";
           var aria;
 
           if (!comparing) {
-            // Baseline only: one filled dot + its CI, no delta columns.
+            var bPos = px(r.b.f * 100);
+            var bLeft = r.b.f * 100 > 82;
             plot =
               '<span class="md-ci md-ci-solo" style="left:' + px(r.b.ci[0] * 100) + ";width:" + ((clampPct(r.b.ci[1] * 100) - clampPct(r.b.ci[0] * 100))).toFixed(2) + '%"></span>' +
-              '<span class="md-dot md-dot-solo" style="left:' + bLeft + '"></span>';
-            aria = r.label + ", baseline: " + B.fmtPct(App, r.b.f) + " wrong or incomplete, " + B.pm(r.b.ci) + " (95% CI), n = " + B.num(r.n);
+              '<span class="md-dot md-dot-solo" style="left:' + bPos + '"></span>' +
+              '<span class="md-val is-mode ' + (bLeft ? "is-left" : "is-right") + '" style="left:' + bPos + '">' + B.esc(B.fmtPct(App, r.b.f)) + "</span>";
+            aria = r.label + ", baseline: " + B.fmtPct(App, r.b.f) + " wrong or incomplete, " + B.pm(r.b.ci) + " (95% CI), n = " + B.num(r.n) +
+              ". Click to read this group's conversations.";
           } else if (!r.c) {
-            // No result for this mode yet: keep the baseline dot so the row is not blank.
             plot =
               '<span class="md-ci md-ci-base" style="left:' + px(r.b.ci[0] * 100) + ";width:" + ((clampPct(r.b.ci[1] * 100) - clampPct(r.b.ci[0] * 100))).toFixed(2) + '%"></span>' +
-              '<span class="md-dot md-dot-base" style="left:' + bLeft + '"></span>';
+              '<span class="md-dot md-dot-base" style="left:' + px(r.b.f * 100) + '"></span>';
             aria = r.label + ": baseline " + B.fmtPct(App, r.b.f) + " wrong or incomplete; no result for " + modeLabel + ".";
             deltaTxt = "no data";
           } else {
             var c = r.c;
             var dir = r.different ? (r.delta > 0 ? "dir-neg" : "dir-pos") : "dir-ns";
-            var cLeft = px(c.f * 100);
-            var lo = Math.min(r.b.f, c.f) * 100, hi = Math.max(r.b.f, c.f) * 100;
-            var arrowW = hi - lo;
-            var arrowCls = "md-arrow " + dir + (c.f >= r.b.f ? " to-right" : " to-left");
-            var baseCiW = clampPct(r.b.ci[1] * 100) - clampPct(r.b.ci[0] * 100);
+            var bP = r.b.f * 100, cP = c.f * 100;
+            var lo = Math.min(bP, cP), hi = Math.max(bP, cP);
             var curCiW = clampPct(c.ci[1] * 100) - clampPct(c.ci[0] * 100);
+            // Direct labels flank the dumbbell: the dot on the left is labelled on its left, the right dot on its right.
+            var baseOnLeft = bP <= cP;
+            var leftCls = "md-val " + (baseOnLeft ? "is-base" : "is-mode") + " is-left";
+            var rightCls = "md-val " + (baseOnLeft ? "is-mode" : "is-base") + " is-right";
+            var leftVal = baseOnLeft ? r.b.f : c.f;
+            var rightVal = baseOnLeft ? c.f : r.b.f;
 
             plot =
-              '<span class="md-ci md-ci-base" style="left:' + px(r.b.ci[0] * 100) + ";width:" + baseCiW.toFixed(2) + '%"></span>' +
-              '<span class="md-ci md-ci-cur ' + dir + '" style="left:' + px(c.ci[0] * 100) + ";width:" + curCiW.toFixed(2) + '%"></span>' +
-              (arrowW >= 0.6 ? '<span class="' + arrowCls + '" style="left:' + px(lo) + ";width:" + arrowW.toFixed(2) + '%"></span>' : "") +
-              '<span class="md-dot md-dot-base" style="left:' + bLeft + '"></span>' +
-              '<span class="md-dot md-dot-cur ' + dir + '" style="left:' + cLeft + '"></span>';
+              '<span class="md-ci ' + dir + '" style="left:' + px(c.ci[0] * 100) + ";width:" + curCiW.toFixed(2) + '%"></span>' +
+              (hi - lo >= 0.2 ? '<span class="md-link ' + dir + '" style="left:' + px(lo) + ";width:" + (hi - lo).toFixed(2) + '%"></span>' : "") +
+              '<span class="md-dot md-dot-base" style="left:' + px(bP) + '"></span>' +
+              '<span class="md-dot md-dot-cur ' + dir + '" style="left:' + px(cP) + '"></span>' +
+              '<span class="' + leftCls + '" style="left:' + px(lo) + '">' + B.esc(B.fmtPct(App, leftVal)) + "</span>" +
+              '<span class="' + rightCls + '" style="left:' + px(hi) + '">' + B.esc(B.fmtPct(App, rightVal)) + "</span>";
 
             deltaTxt = signedPts(r.delta);
             deltaCls = r.different ? "is-sig" : "is-ns";
             pmTxt = B.pm(c.ci);
             diffTxt = r.different ? "Yes" : "No";
             diffCls = r.different ? "is-yes" : "is-no";
+            rowCls = (r.different ? "" : " is-ns") + (Math.abs(r.delta) < 3 ? " is-tight" : "");
             var changeWord = r.delta > 0 ? "more failures" : r.delta < 0 ? "fewer failures" : "no change";
             aria = r.label + ", n = " + B.num(r.n) + ". Baseline " + B.fmtPct(App, r.b.f) + ", " + modeLabel + " " + B.fmtPct(App, c.f) +
-              ", change " + signedPts(r.delta) + " points (" + changeWord + "). 95% intervals " + (r.different ? "do not overlap" : "overlap") + ".";
+              ", change " + signedPts(r.delta) + " points (" + changeWord + "). 95% intervals " + (r.different ? "do not overlap" : "overlap") +
+              ". Click to read this group's conversations.";
           }
 
           plotHtml +=
-            '<div class="md-row' + (isSel ? " is-selected" : "") + '" tabindex="0" role="img" aria-label="' + B.esc(aria) + '" data-country="' + B.esc(r.country) + '" data-key="' + B.esc(r.key) + '">' +
+            '<div class="md-row' + (isSel ? " is-selected" : "") + rowCls + '" tabindex="0" role="button" aria-pressed="' + (isSel ? "true" : "false") + '" aria-label="' + B.esc(aria) + '" data-country="' + B.esc(r.country) + '" data-key="' + B.esc(r.key) + '">' +
               '<div class="md-key">' + keyHtml + "</div>" +
               '<div class="md-plot">' + plot + "</div>" +
               '<div class="md-delta ' + deltaCls + '">' + deltaTxt + "</div>" +
@@ -333,6 +356,9 @@
         });
 
         var curCol = comparing ? B.esc(modeLabel) + " failure" : "Selected mode";
+        var plotHead = comparing
+          ? "Wrong or incomplete: ○ baseline, ● " + B.esc(modeLabel)
+          : "Wrong or incomplete: ● baseline";
 
         root.innerHTML =
           '<div class="b-head-row">' +
@@ -343,9 +369,9 @@
           '<p class="md-takeaway' + (comparing ? "" : " is-note") + '">' + B.esc(takeaway(info, App)) + "</p>" +
           '<figure class="b-fig md-fig">' +
             '<div class="md-chart"' + (showTable ? " hidden" : "") + ">" +
-              '<div class="md-head" aria-hidden="true">' +
+              '<div class="md-head">' +
                 '<div class="md-key">Group</div>' +
-                '<div class="md-plot-cell"><div class="md-axis">' + ticks + "</div></div>" +
+                '<div class="md-plot-cell"><div class="md-colhead" aria-hidden="true">' + plotHead + '</div><div class="md-axis" aria-hidden="true">' + ticks + "</div></div>" +
                 '<div class="md-delta">Δ (pts)</div>' +
                 '<div class="md-pm">±CI</div>' +
                 '<div class="md-diff">Different?</div>' +
@@ -363,53 +389,57 @@
                 "<tbody>" + tableHtml + "</tbody>" +
               "</table>" +
             "</div>" +
-            '<figcaption class="source">Source: audit results · failure = answers that were wrong or missing a required fact · ' +
+            '<figcaption class="source">Failure = answers that were wrong or missing a required fact. ' +
               (comparing
-                ? "line runs from the baseline dot to the " + B.esc(modeLabel) + " dot; blue = fewer failures, orange = more failures, grey = 95% intervals overlap · ±CI is the 95% CI half-width of the " + B.esc(modeLabel) + " estimate · Different? = Yes only when the baseline and " + B.esc(modeLabel) + " 95% intervals do not overlap."
-                : "single dot = baseline failure rate · Δ and Different? appear once you pick Planted bug or Fix above.") +
+                ? "Line runs from the hollow baseline dot to the filled " + B.esc(modeLabel) + " dot. Blue = fewer failures, orange = more failures, grey = 95% intervals overlap. Different? = Yes only when the two 95% intervals do not overlap."
+                : "Δ and Different? appear once you pick another mode above.") +
             "</figcaption>" +
           "</figure>";
 
         var toggle = root.querySelector(".b-head-row .btn");
         toggle.addEventListener("click", function () {
           showTable = !showTable;
-          toggle.setAttribute("aria-pressed", showTable ? "true" : "false");
-          toggle.textContent = showTable ? "Show as chart" : "Show as table";
-          root.querySelector(".md-chart").hidden = showTable;
-          root.querySelector(".md-tablewrap").hidden = !showTable;
+          render();
         });
 
-        // Row tooltips: pointer + keyboard focus, same content.
+        // Row tooltips + selection: pointer, keyboard focus, click/Enter/Space.
         Array.prototype.forEach.call(root.querySelectorAll(".md-row"), function (rowEl, i) {
           var r = rows[i];
           if (!r) return;
           var html;
           var c = r.c;
           if (!comparing) {
-            html = "<strong>" + B.esc(r.label) + " · n = " + B.num(r.n) + "</strong>" +
+            html = "<strong>" + B.esc(r.label) + ", n = " + B.num(r.n) + "</strong>" +
               "<div>Baseline: <b>" + B.esc(B.fmtPct(App, r.b.f)) + "</b> wrong or incomplete</div>" +
               "<div>" + B.esc(B.pm(r.b.ci)) + " (95% CI: " + B.esc(B.ciText(r.b.ci)) + ")</div>";
           } else if (!c) {
             html = "<strong>" + B.esc(r.label) + "</strong><div>No result for " + B.esc(modeLabel) + ".</div>";
           } else {
             var changeWord = r.delta > 0 ? "more failures" : r.delta < 0 ? "fewer failures" : "no change";
-            html = "<strong>" + B.esc(r.label) + " · n = " + B.num(r.n) + "</strong>" +
-              "<div>Baseline: <b>" + B.esc(B.fmtPct(App, r.b.f)) + "</b> wrong · " + B.esc(B.pm(r.b.ci)) + " (" + B.esc(B.ciText(r.b.ci)) + ")</div>" +
-              "<div>" + B.esc(modeLabel) + ": <b>" + B.esc(B.fmtPct(App, c.f)) + "</b> wrong · " + B.esc(B.pm(c.ci)) + " (" + B.esc(B.ciText(c.ci)) + ")</div>" +
+            html = "<strong>" + B.esc(r.label) + ", n = " + B.num(r.n) + "</strong>" +
+              "<div>Baseline: <b>" + B.esc(B.fmtPct(App, r.b.f)) + "</b> wrong, " + B.esc(B.pm(r.b.ci)) + " (" + B.esc(B.ciText(r.b.ci)) + ")</div>" +
+              "<div>" + B.esc(modeLabel) + ": <b>" + B.esc(B.fmtPct(App, c.f)) + "</b> wrong, " + B.esc(B.pm(c.ci)) + " (" + B.esc(B.ciText(c.ci)) + ")</div>" +
               "<div>Change: " + B.esc(signedPts(r.delta)) + " pts (" + changeWord + ")</div>" +
-              "<div>" + (r.different ? "95% intervals don't overlap → different" : "95% intervals overlap → not different") + "</div>";
+              "<div>" + (r.different ? "95% intervals don't overlap: different" : "95% intervals overlap: not different") + "</div>";
+          }
+          function pick() {
+            App.set({ selected: { country: r.country, key: r.key } });
           }
           rowEl.addEventListener("pointermove", function (e) { B.tip(App, html, e.clientX, e.clientY); });
           rowEl.addEventListener("pointerleave", function () { B.tipHide(App); });
           rowEl.addEventListener("focus", function () { B.focusTip(App, rowEl, html, 0.6); });
           rowEl.addEventListener("blur", function () { B.tipHide(App); });
+          rowEl.addEventListener("click", pick);
+          rowEl.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+          });
         });
       }
 
       function sigOf(s) {
         s = s || {};
         return (s.mode || "baseline") + "|" + (s.rowDim || "age_band") + "|" +
-          (s.selected ? s.selected.country + ":" + s.selected.key : "");
+          (s.selected ? s.selected.country + ":" + s.selected.key : "") + "|" + (showTable ? "t" : "c");
       }
       var lastSig = sigOf(App.state || {});
       render();

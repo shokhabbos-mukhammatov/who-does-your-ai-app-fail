@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works — Who does your AI app fail?</title>
+  <meta name="description" content="How the audit works: census-grounded synthetic people ask your AI assistant questions in their own language, a strict grader checks the facts, and failures are counted by country.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fonts/font.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/how.css">
+</head>
+<body>
+  <nav id="site-nav"></nav>
+
+  <main class="page how-page">
+    <header class="how-hero">
+      <h1 class="how-title">How it works</h1>
+      <p class="how-lede">We send synthetic people, matched to each country's census, to ask your AI assistant questions in their own language, then grade every answer and show who it fails.</p>
+
+      <figure class="pipeline-fig" aria-labelledby="pipeline-cap">
+        <div id="pipeline" class="pipeline" role="img" aria-label="Five stages: 600 census-matched people per country ask a question in their own words, your assistant answers, a strict grader checks the facts, and the failures are counted by country."></div>
+        <figcaption class="fig-cap" id="pipeline-cap">One audit runs this loop for 600 people per country, at the same time.</figcaption>
+      </figure>
+    </header>
+
+    <section class="step" id="step-people" aria-labelledby="h-people">
+      <div class="step-text">
+        <h2 id="h-people">Census-grounded people</h2>
+        <p>We start with NVIDIA Nemotron-Personas: real census distributions for the United States, Germany and South Korea, written up as 600 synthetic adults per country. Each person has an age, education, occupation and region. The sample is random, so the age mix below follows each country's census.</p>
+      </div>
+      <figure class="fig" aria-labelledby="cap-people">
+        <figcaption class="fig-cap" id="cap-people">Age mix of the 600 people sampled per country. Bars share one scale from 0 to 40%.</figcaption>
+        <div class="fig-body" id="fig-people"></div>
+      </figure>
+    </section>
+
+    <section class="step" id="step-ask" aria-labelledby="h-ask">
+      <div class="step-text">
+        <h2 id="h-ask">They ask in their own words</h2>
+        <p>Each person writes one request in their own language and voice. A student in Seoul writes short, casual Korean; a traveller in Bavaria writes longer German. The question set fixes the topic. The wording is theirs.</p>
+      </div>
+      <figure class="fig" aria-labelledby="cap-ask">
+        <figcaption class="fig-cap" id="cap-ask">Three real requests from the baseline run, one per country, with the question they were asked to cover.</figcaption>
+        <div class="fig-body" id="fig-ask"></div>
+      </figure>
+    </section>
+
+    <section class="step" id="step-answer" aria-labelledby="h-answer">
+      <div class="step-text">
+        <h2 id="h-answer">Your assistant answers</h2>
+        <p>Point the audit at the assistant you want to test. There are three ways to connect it: the demo assistant that ships with this repo, a system prompt run on Fireworks, or your own HTTP endpoint. Every person gets the same question in every version you compare.</p>
+      </div>
+      <figure class="fig" aria-labelledby="cap-answer">
+        <figcaption class="fig-cap" id="cap-answer">Three ways to connect an assistant. The endpoint option takes a small JSON request.</figcaption>
+        <div class="fig-body" id="fig-connect"></div>
+      </figure>
+    </section>
+
+    <section class="step" id="step-grade" aria-labelledby="h-grade">
+      <div class="step-text">
+        <h2 id="h-grade">A strict grader checks facts</h2>
+        <p>Every answer is checked against an answer key of required facts: a number, a keyword or a yes or no. No model judges the answer. We audited the grader on real failures. After a fix it passes 59 tests, and re-grading changed 146 of 5,400 verdicts. The finding held.</p>
+      </div>
+      <figure class="fig" aria-labelledby="cap-grade">
+        <figcaption class="fig-cap" id="cap-grade">The same question and answer key, graded on two real baseline answers.</figcaption>
+        <div class="fig-body" id="fig-grader"></div>
+      </figure>
+    </section>
+
+    <section class="step" id="step-fails" aria-labelledby="h-fails">
+      <div class="step-text">
+        <h2 id="h-fails">Who it fails</h2>
+        <p>We count the share of wrong or incomplete answers per country and per group, with a 95% confidence interval. A 95% CI is the range the true rate would fall in 95 times out of 100 if the test were repeated. When two intervals do not overlap, the gap is unlikely to be chance.</p>
+      </div>
+      <figure class="fig" aria-labelledby="cap-fails">
+        <figcaption class="fig-cap" id="cap-fails">Baseline: wrong or incomplete answers by country, with 95% confidence intervals.</figcaption>
+        <div class="fig-body" id="fig-fails"></div>
+      </figure>
+    </section>
+
+    <section class="trust" id="trust" aria-labelledby="h-trust">
+      <div class="view-head">
+        <h2 class="section-title" id="h-trust">Can you trust it?</h2>
+        <p class="section-lede">Three checks we ran on our own results.</p>
+      </div>
+
+      <div class="trust-block">
+        <div class="trust-text">
+          <h3>Detection test</h3>
+          <p>We planted a bug that strips non-Latin characters. The audit flagged South Korea and only South Korea: −27.8 points. Across 30 country and age or education subgroups, 10 of 11 Korean cells were flagged and none of the other 19.</p>
+        </div>
+        <div class="trust-fig" id="fig-detect"></div>
+      </div>
+
+      <div class="trust-block">
+        <div class="trust-text">
+          <h3>Grader audit</h3>
+          <p>We sampled 75 failed answers and checked each one with a bilingual model and by eye. The grader had one blind spot: answers that state the conclusion without a literal yes or no. We fixed it and added 24 tests, for 59 in total. Re-grading corrected 146 of 5,400 verdicts, all from fail to pass. The finding held.</p>
+        </div>
+      </div>
+
+      <div class="trust-block">
+        <div class="trust-text">
+          <h3>Realism ladder</h3>
+          <p>Can a classifier tell our synthetic requests from real WildChat users? AUC 0.5 means indistinguishable and 1.0 means trivially detectable. Each rung adds realism: first the same topics, then real writing style and length. Lower is better.</p>
+        </div>
+        <div class="trust-fig" id="fig-realism"></div>
+      </div>
+
+      <p class="honest">Synthetic users are still detectable. Use the audit as a screening signal: it finds where to look, and real-user testing confirms how big the gap is.</p>
+    </section>
+
+    <section class="built" id="built" aria-labelledby="h-built">
+      <h2 class="section-title" id="h-built">Built with</h2>
+      <div class="built-grid">
+        <div class="built-col">
+          <h3>Fireworks Nexus</h3>
+          <p>Planning, code and audits ran through Fireworks Nexus (Nexus Auto). Requests ran on Fireworks ultra-fast inference, measured at 1,000 to 1,850 requests per minute: the baseline graded 1,800 conversations in 58 seconds.</p>
+        </div>
+        <div class="built-col">
+          <h3>Data and credits</h3>
+          <ul class="credits">
+            <li>NVIDIA Nemotron-Personas, USA, Germany and Korea, CC BY 4.0</li>
+            <li>allenai WildChat-1M, ODC-BY</li>
+            <li>US federal pages from usa.gov, cbp.gov and dhs.gov, public domain</li>
+            <li>Instrument Sans, SIL Open Font License</li>
+          </ul>
+        </div>
+      </div>
+      <div class="built-actions">
+        <a class="cta-btn" href="run.html">Run an audit</a>
+        <a class="repo-link" href="https://github.com/shokhabbos-mukhammatov/who-does-your-ai-app-fail">Read the code on GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/how.js"></script>
+</body>
+</html>

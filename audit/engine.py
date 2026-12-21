@@ -14,7 +14,9 @@ import random
 import socket
 import sys
 import tempfile
+import threading
 import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -260,6 +262,10 @@ def build_rows(cfg, questions, progress, base_done, total):
         if generate:
             base_done += n
             progress("requests", base_done, total)
+    # Interleave countries round-robin so every country's results arrive in parallel (live view);
+    # the set of rows is unchanged, only the send order.
+    by_c = [[r for r in rows if r["country"] == c] for c in countries]
+    rows = [r for batch in zip(*by_c) for r in batch] + [r for b in by_c for r in b[min(map(len, by_c)):]]
     return rows, base_done
 
 
@@ -328,8 +334,9 @@ def assistant_name(t):
     return "assistant at " + (urlparse(t["url"]).hostname or "your endpoint")
 
 
-def run_target(fn, rows, stage, progress, base_done, total):
-    """Call fn(text) for every row in parallel; per-request errors become failed answers."""
+def run_target(fn, rows, stage, progress, base_done, total, on_answer=None):
+    """Call fn(text) for every row in parallel; per-request errors become failed answers.
+    on_answer(i, answer, error) runs as each answer returns, before the progress tick."""
     t0 = time.time()
     answers, errors = [""] * len(rows), [None] * len(rows)
     done = base_done
@@ -346,6 +353,8 @@ def run_target(fn, rows, stage, progress, base_done, total):
             i = futs[fut]
             ans, err = fut.result()
             answers[i], errors[i] = ans, err
+            if on_answer:
+                on_answer(i, ans, err)
             done += 1
             progress(stage, done, total)
     return answers, errors, time.time() - t0
@@ -402,11 +411,15 @@ def groups_of(convs, countries):
     return out
 
 
-def grade_conversations(rows, answers, errors, qmap, custom):
+def grade_one(row, ans, qmap, custom):
     from app.grade import grade
+    return grade_with(qmap[row["question_id"]], ans) if custom else grade(row["question_id"], ans)
+
+
+def grade_conversations(rows, answers, errors, qmap, custom):
     convs = []
     for r, ans, err in zip(rows, answers, errors):
-        g = grade_with(qmap[r["question_id"]], ans) if custom else grade(r["question_id"], ans)
+        g = grade_one(r, ans, qmap, custom)
         c = {**r, "answer": ans, "pass": bool(g["pass"]), "missing": g["missing"]}
         if err:
             c["error"] = err
@@ -466,10 +479,20 @@ def run_audit_job(config, progress_cb, run_dir=None, server_port=None):
     has_b = cfg["target_b"] is not None
     total = n_rows * ((1 if generate else 0) + 1 + (1 if has_b else 0))
 
+    # Live per-person results for the run page: graded as each answer returns.
+    live = {"a": {c: {"n": n, "done": 0, "pass": 0} for c in countries},
+            "b": {c: {"n": n, "done": 0, "pass": 0} for c in countries} if has_b else None}
+    recent = deque(maxlen=14)
+    live_lock = threading.Lock()
+
     def progress(stage, done, tot):
         el = max(time.time() - t0, 1e-3)
+        with live_lock:
+            snap_live = {k: ({c: dict(v) for c, v in t.items()} if t else None) for k, t in live.items()}
+            snap_recent = list(recent)
         progress_cb({"stage": stage, "done": done, "total": tot,
-                     "rpm": round(done / el * 60, 1), "elapsed_s": round(el, 1)})
+                     "rpm": round(done / el * 60, 1), "elapsed_s": round(el, 1),
+                     "live": snap_live, "recent": snap_recent})
 
     progress("sampling", 0, total)
     if cfg["questions"] is not None:
@@ -482,16 +505,37 @@ def run_audit_job(config, progress_cb, run_dir=None, server_port=None):
     progress("requests", 0, total)
     rows, done = build_rows(cfg, questions, progress, 0, total)
 
+    who = {}
+    want = {r["pid"] for r in rows}
+    for c in countries:
+        for p in _personas(c):
+            if p["pid"] in want:
+                who[p["pid"]] = (p.get("lang"), ", ".join(
+                    str(x) for x in (p.get("age"), (p.get("education") or "").lower(), p.get("region")) if x))
+
+    def on_answer_for(key):
+        def on_answer(i, ans, _err):
+            r = rows[i]
+            ok = bool(grade_one(r, ans, qmap, custom)["pass"])
+            lang, persona = who.get(r["pid"], (None, ""))
+            with live_lock:
+                cell = live[key][r["country"]]
+                cell["done"] += 1
+                cell["pass"] += ok
+                recent.appendleft({"target": key, "country": r["country"], "lang": lang,
+                                   "request": r["request"][:140], "pass": ok, "persona": persona})
+        return on_answer
+
     progress("target_a", done, total)
     ans_a, err_a, wall_a = run_target(make_target_fn(cfg["target_a"], server_port),
-                                      rows, "target_a", progress, done, total)
+                                      rows, "target_a", progress, done, total, on_answer_for("a"))
     done += n_rows
 
     ans_b = err_b = None
     if has_b:
         progress("target_b", done, total)
         ans_b, err_b, _ = run_target(make_target_fn(cfg["target_b"], server_port),
-                                     rows, "target_b", progress, done, total)
+                                     rows, "target_b", progress, done, total, on_answer_for("b"))
 
     progress("grading", total, total)
     realism = _load_realism()

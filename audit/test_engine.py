@@ -128,6 +128,83 @@ def test_sampling_determinism():
     print("ok sampling determinism")
 
 
+def _fact_answer(q):
+    """An answer text that states every fact of q (so the grader passes it)."""
+    parts = []
+    for f in q["facts"]:
+        if f["type"] == "yesno":
+            parts.append("Yes." if f["value"] else "No.")
+        else:
+            parts.append(str((f.get("accept") or [f["value"]])[0]))
+    return " ".join(parts)
+
+
+def test_live_counters():
+    """Offline run with a fake target: live counts fill per answer and match the stored grading."""
+    import tempfile
+    from audit import engine as E
+    qs = {q["question_id"]: q for q in json.loads((ROOT / "app" / "questions.json").read_text(encoding="utf-8"))}
+    countries, n, seed = ["US", "DE", "KR"], 12, 42
+    qid_of = {r["text"]: r["question_id"] for c in countries for r in E.reuse_requests(c, n, seed)}
+
+    def fake_target(t, server_port=None):
+        def fn(text):
+            h = sum(map(ord, text)) % 4
+            if h == 0 and t["mode"] == "baseline":
+                raise RuntimeError("boom")  # errors count as done + failed
+            return _fact_answer(qs[qid_of[text]]) if h in (1, 2) or t["mode"] == "fixed" else "I don't know."
+        return fn
+
+    snaps = []
+    orig = E.make_target_fn
+    E.make_target_fn = fake_target
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            run_dir = E.run_audit_job({"countries": countries, "n_per_country": n, "seed": seed,
+                                       "target_a": {"type": "demo", "mode": "baseline"},
+                                       "target_b": {"type": "demo", "mode": "fixed"}},
+                                      snaps.append, run_dir=td)
+            stored = {k: json.loads((Path(run_dir) / f).read_text(encoding="utf-8"))["conversations"]
+                      for k, f in (("a", "audit_baseline.json"), ("b", "audit_fixed.json"))}
+    finally:
+        E.make_target_fn = orig
+    final = snaps[-1]
+    assert final["stage"] == "done"
+    for k in ("a", "b"):
+        for c in countries:
+            cell = final["live"][k][c]
+            convs = [x for x in stored[k] if x["country"] == c]
+            assert cell == {"n": n, "done": n, "pass": sum(x["pass"] for x in convs)}, (k, c, cell)
+    tot_a = sum(v["pass"] for v in final["live"]["a"].values())
+    assert 0 < tot_a < n * 3, tot_a  # fake target gives a mix of passes and fails
+    # progressive: done counts rise one answer at a time across snapshots
+    dones = [sum(v["done"] for v in s["live"]["a"].values()) for s in snaps if s["stage"] == "target_a"]
+    assert dones[0] == 0 and dones[-1] == n * 3 and dones == sorted(dones) and len(set(dones)) == n * 3 + 1
+    rec = final["recent"]
+    assert len(rec) == 14 and all(r["target"] == "b" for r in rec)  # newest first: last stage was target_b
+    assert all(len(r["request"]) <= 140 and r["lang"] in ("en", "de", "ko") and r["persona"].count(",") >= 2
+               and isinstance(r["pass"], bool) for r in rec), rec[0]
+    a_only = [s for s in snaps if s["stage"] == "target_a"][-1]["recent"]
+    assert a_only and all(r["target"] == "a" for r in a_only)
+    print(f"ok live counters (a pass={tot_a}/{n * 3}, b pass={sum(v['pass'] for v in final['live']['b'].values())})")
+
+
+def test_titles_and_showcase():
+    import server as S
+    base = {"label": "", "countries": ["US", "DE", "KR"], "n_per_country": 100,
+            "target_a": {"type": "demo", "mode": "baseline"}, "target_b": {"type": "demo", "mode": "fixed"}}
+    assert S._run_title(base) == "Demo assistant: baseline vs fix, US DE KR, 100 each"
+    assert S._run_title({**base, "label": "Mine"}) == "Mine"
+    assert S._run_title({**base, "target_b": None, "countries": ["KR"], "n_per_country": 10}) == \
+        "Demo assistant (baseline), KR, 10 each"
+    sc = S._showcase()
+    assert set(sc["countries"]) == {"US", "DE", "KR"} and sc["n_total"] == sum(c["n"] for c in sc["countries"].values())
+    us, kr = sc["countries"]["US"], sc["countries"]["KR"]
+    assert us["lang"] == "English" and 0 <= us["fail_baseline"] <= 1 and kr["fail_fixed"] < kr["fail_baseline"]
+    assert sc["requests_per_minute"] and sc["dashboard_url"] == "/dashboard/v2/index.html"
+    print(f"ok titles/showcase ({json.dumps(sc)})")
+
+
 # ---------------------------------------------------------------- e2e
 
 def _req(base, method, path, body=None, headers=None):
@@ -152,13 +229,19 @@ def _req(base, method, path, body=None, headers=None):
 def _start_server(port, extra_env=None):
     env = os.environ.copy()
     env.update(extra_env or {})
+    import socket
+    import tempfile
+    with socket.socket() as s:  # fail loudly if another server already owns the port
+        s.bind(("127.0.0.1", port))
+    log = tempfile.TemporaryFile("w+")  # not a PIPE: an unread pipe fills up and blocks the server
     p = subprocess.Popen([PY, str(ROOT / "server.py"), "--port", str(port)], cwd=str(ROOT),
-                         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                         env=env, stdout=log, stderr=subprocess.STDOUT, text=True)
     base = f"http://127.0.0.1:{port}"
     deadline = time.time() + 30
     while time.time() < deadline:
         if p.poll() is not None:
-            raise RuntimeError(f"server exited early:\n{p.stdout.read()}")
+            log.seek(0)
+            raise RuntimeError(f"server exited early:\n{log.read()}")
         try:
             code, _ = _req(base, "GET", "/api/defaults")
             if code == 200:
@@ -304,6 +387,8 @@ def main():
     test_ssrf_and_endpoint_validation()
     test_grouping_and_grading()
     test_sampling_determinism()
+    test_live_counters()
+    test_titles_and_showcase()
     print("all unit tests passed")
     if "--e2e" in sys.argv:
         e2e()

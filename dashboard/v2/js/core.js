@@ -226,8 +226,40 @@
   function countryAdj(cc) { return COUNTRY_ADJ[cc] || cc; }
   function countryName(cc) { return COUNTRY_NAME[cc] || cc; }
   function speakerLabel(cc) { return COUNTRY_SPEAKER[cc] || countryName(cc); }
+  // A study has a planted-bug arm; a two-target run only has baseline (A) and fixed (B).
+  function isStudy() { return !!AUDIT.broken; }
+  function modeOptions() {
+    return ["baseline", "broken", "fixed"].filter(function (id) { return !!AUDIT[id]; }).map(function (id) {
+      return { id: id, label: modeName(id) };
+    });
+  }
+  var DEMO_NAME = { baseline: "Baseline", broken: "Planted bug", fixed: "Fix" };
+  // A two-target run names each side after what was tested, never a bare "A"/"B".
+  function targetName(t) {
+    if (!t) return "";
+    if (t.type === "demo") return DEMO_NAME[t.mode] || "";
+    if (t.type === "prompt") return "System prompt";
+    if (t.type === "endpoint") return "Endpoint";
+    return "";
+  }
   function modeName(mode) {
-    return { baseline: "Baseline", broken: "Planted bug", fixed: "Fix" }[mode] || mode;
+    if (isStudy()) return DEMO_NAME[mode] || mode;
+    var m = metaOf(), a = targetName(m.target_a), b = targetName(m.target_b);
+    if (!a || !b || a === b) { a = "First version"; b = "Second version"; }
+    return { baseline: a, fixed: b }[mode] || mode;
+  }
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function fmtDate(ts) {
+    if (!ts) return "";
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return String(ts);
+    return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  }
+  function metaOf() {
+    var modes = AUDIT || {};
+    var base = modes.baseline || modes[Object.keys(modes)[0]] || {};
+    return base.meta || {};
   }
 
   function groupLabel(g, rowDim) {
@@ -365,9 +397,78 @@
     countryAdj: countryAdj,
     speakerLabel: speakerLabel,
     modeName: modeName,
+    modeOptions: modeOptions,
+    isStudy: isStudy,
+    meta: metaOf,
+    fmtDate: fmtDate,
     groupLabel: groupLabel
   };
   window.Views = window.Views || {};
+
+  /* ---------- sticky top bar (appears once the verdict scrolls past) ---------- */
+
+  (function initTopbar() {
+    var bar = document.getElementById("topbar");
+    if (!bar) return;
+    var meta = metaOf();
+    var m = /[?&]run=([A-Za-z0-9_-]+)/.exec(location.search);
+    var label = meta.label || meta.app || (m ? m[1] : "");
+    if (label) document.title = "Who does your AI app fail? — " + label;
+
+    var seg = document.getElementById("topbar-mode");
+    var opts = modeOptions();
+    if (seg && opts.length >= 2) {
+      seg.innerHTML = opts.map(function (o) {
+        return '<button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="' + o.id + '">' + o.label + "</button>";
+      }).join("");
+      function sync(s) {
+        var cur = (s || state).mode || "baseline";
+        Array.prototype.forEach.call(seg.querySelectorAll("[data-mode]"), function (b) {
+          var on = b.getAttribute("data-mode") === cur;
+          b.setAttribute("aria-checked", on ? "true" : "false");
+          b.tabIndex = on ? 0 : -1;
+        });
+      }
+      Array.prototype.forEach.call(seg.querySelectorAll("[data-mode]"), function (b) {
+        b.addEventListener("click", function () { set({ mode: b.getAttribute("data-mode") }); });
+      });
+      seg.addEventListener("keydown", function (e) {
+        var keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
+        if (keys.indexOf(e.key) < 0) return;
+        var btns = Array.prototype.slice.call(seg.querySelectorAll('[role="radio"]'));
+        var i = btns.indexOf(document.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        var n = btns.length, next = i;
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (i - 1 + n) % n;
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (i + 1) % n;
+        else if (e.key === "Home") next = 0;
+        else next = n - 1;
+        btns[next].focus();
+        btns[next].click();
+      });
+      sync(state);
+      on("state", sync);
+    } else if (seg) {
+      seg.hidden = true;
+    }
+
+    var v1 = document.getElementById("v1");
+    if (v1) {
+      var ticking = false;
+      var check = function () {
+        ticking = false;
+        bar.classList.toggle("is-visible", v1.getBoundingClientRect().bottom <= 0);
+      };
+      window.addEventListener("scroll", function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(check);
+      }, { passive: true });
+      window.addEventListener("resize", check);
+      check();
+    }
+  })();
 
   // MOCK banner: shown only when the loaded data is mock.
   if (window.App.data.mock) {

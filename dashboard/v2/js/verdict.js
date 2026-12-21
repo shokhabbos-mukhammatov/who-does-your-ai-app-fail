@@ -64,7 +64,6 @@
 
   function nEq(n) { return "n\u00A0=\u00A0" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
-  function sep() { return h("span", { class: "sep", "aria-hidden": "true", text: "·" }); }
 
   /* ================= V1: Verdict ================= */
 
@@ -75,37 +74,6 @@
     if (t.type === "prompt") return "System prompt" + (t.model ? " (" + t.model + ")" : "");
     if (t.type === "endpoint") return "Endpoint " + (t.url || "");
     return String(t.type || "");
-  }
-
-  function fillMeta(App) {
-    var box = document.getElementById("run-meta");
-    if (!box) return;
-    box.textContent = "";
-    var meta = metaOf(App);
-    var ov = App.overall("baseline");
-    var countries = App.totals("baseline").length;
-    var m = /[?&]run=([A-Za-z0-9_-]+)/.exec(location.search);
-    if (meta.n_requests && meta.wall_seconds) {
-      box.appendChild(h("span", {
-        class: "masthead-throughput",
-        text: App.fmtN(meta.n_requests) + " conversations per mode, graded in " + Math.round(meta.wall_seconds) + " s on Fireworks ultra-fast inference"
-      }));
-    }
-    if (m) {
-      box.appendChild(h("span", {
-        text: "Run " + (meta.label || meta.app || m[1]) + (meta.timestamp ? ", " + fmtDate(meta.timestamp) : "")
-      }));
-    } else if (meta.app) {
-      box.appendChild(h("span", { text: meta.app }));
-    }
-    if (meta.target_a) {
-      var tLine = "Target A: " + describeTarget(meta.target_a);
-      if (meta.target_b) tLine += " / Target B: " + describeTarget(meta.target_b);
-      box.appendChild(h("span", { text: tLine }));
-    }
-    if (meta.model) box.appendChild(h("span", { text: "model " + meta.model }));
-    if (!m && meta.timestamp) box.appendChild(h("span", { text: "run " + fmtDate(meta.timestamp) }));
-    if (ov.n) box.appendChild(h("span", { text: App.fmtN(ov.n) + " people in " + countries + " countries" }));
   }
 
   function animateNumber(node, target, App) {
@@ -122,16 +90,86 @@
     requestAnimationFrame(frame);
   }
 
+  function buildHero(App, v, mode, selectCountry) {
+    var totals = App.totals(mode).filter(function (t) { return t.n > 0 && t.pass_rate != null; });
+    var fig = h("figure", { class: "hero-fig" });
+    fig.appendChild(h("figcaption", {
+      class: "hero-fig-cap",
+      text: "Wrong or incomplete answers by language, " + App.modeName(mode) + " mode"
+    }));
+    var rows = h("div", { class: "hero-rows" });
+    var sel = App.state.selected;
+    var totalKey = App.TOTAL_KEY || "__total__";
+    totals.forEach(function (t) {
+      var f = 1 - t.pass_rate;
+      var fPct = Math.max(0, Math.min(100, f * 100));
+      var pct = App.fmtPct(f);
+      var isWorst = !!(v.worst && t.country === v.worst.country);
+      var isSel = !!(sel && sel.country === t.country && (sel.key === totalKey || sel.key === "__total__"));
+      var inside = fPct > 84;
+      var row = h("button", {
+        type: "button",
+        class: "hero-row" + (isWorst ? " is-worst" : "") + (isSel ? " is-selected" : "") + (fPct <= 0 ? " is-zero" : ""),
+        "data-country": t.country,
+        "aria-pressed": isSel ? "true" : "false",
+        "aria-label": App.speakerLabel(t.country) + ": " + pct + " wrong or incomplete, n = " + App.fmtN(t.n) + ". Show in the heatmap."
+      },
+        h("span", { class: "hero-key" },
+          h("span", { class: "hero-name", text: App.speakerLabel(t.country) }),
+          h("span", { class: "hero-n", text: "n\u00A0=\u00A0" + App.fmtN(t.n) })
+        ),
+        h("span", { class: "hero-track" },
+          h("span", { class: "hero-bar", style: "width:" + fPct.toFixed(2) + "%" }),
+          h("span", {
+            class: "hero-val num" + (inside ? " is-inside" : ""),
+            style: inside
+              ? "left:calc(" + fPct.toFixed(2) + "% - 10px);transform:translate(-100%,-50%)"
+              : "left:calc(" + fPct.toFixed(2) + "% + 10px)",
+            text: pct
+          })
+        )
+      );
+      row.addEventListener("click", function () { selectCountry(t.country); });
+      rows.appendChild(row);
+    });
+    fig.appendChild(rows);
+    fig.appendChild(h("div", { class: "hero-axis", "aria-hidden": "true" },
+      [0, 25, 50, 75, 100].map(function (tv) {
+        return h("span", { class: "hero-tick", style: "left:" + tv + "%", text: tv + "%" });
+      })
+    ));
+    return fig;
+  }
+
   function mountVerdict(el, App) {
-    fillMeta(App);
     var lastMode = App.state.mode;
+
+    function selectCountry(cc) {
+      App.set({ rowDim: "age_band", selected: { country: cc, key: App.TOTAL_KEY } });
+      var target = document.getElementById("v4");
+      if (target) target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    }
+
+    function syncHeroSelection() {
+      var sel = App.state.selected;
+      var totalKey = App.TOTAL_KEY || "__total__";
+      Array.prototype.forEach.call(el.querySelectorAll(".hero-row"), function (row) {
+        var on = !!(sel && sel.country === row.getAttribute("data-country") &&
+          (sel.key === totalKey || sel.key === "__total__"));
+        row.classList.toggle("is-selected", on);
+        row.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
 
     function render() {
       var mode = App.state.mode;
       var v = App.verdict(mode);
       el.textContent = "";
       if (!v) {
-        el.appendChild(h("p", { class: "verdict", text: "No audit data is loaded yet." }));
+        el.appendChild(h("div", { class: "empty-state" },
+          h("strong", { text: "No audit data is loaded yet." }),
+          "Open this page from the dashboard folder, or run an audit to generate data."
+        ));
         return;
       }
       var meta = metaOf(App);
@@ -174,7 +212,7 @@
         p.appendChild(document.createTextNode(" for " + bestLabel + "."));
       } else if (v.gapPts < 0.5) {
         p.appendChild(document.createTextNode(
-          "No group stands out in " + modePhrase(mode) + ": " + overallPct +
+          "No group stands out in " + modePhrase(mode, App) + ": " + overallPct +
           " of answers are wrong or incomplete overall, and differences between countries are within confidence-interval noise."
         ));
       } else {
@@ -188,21 +226,42 @@
           ", at ",
           h("span", { class: "verdict-num", text: failPct })
         );
-        p.appendChild(document.createTextNode("No country is clearly worse in " + modePhrase(mode) + ". The largest gap is "));
+        p.appendChild(document.createTextNode("No country is clearly worse in " + modePhrase(mode, App) + ". The largest gap is "));
         p.appendChild(btn2);
         p.appendChild(document.createTextNode(", against " + bestFailPct + " for " + bestLabel + ", but the confidence intervals overlap."));
       }
       el.appendChild(p);
+      el.appendChild(buildHero(App, v, mode, selectCountry));
 
       if (sig && numSpan && !verdictAnimated) {
         verdictAnimated = true;
         animateNumber(numSpan, v.failure, App);
       }
 
-      // One quieter line, only when a within-country subgroup gap is significant.
+      // One short quiet line: confidence interval, sample, throughput, method link.
+      var failCi = sig
+        ? [1 - v.worst.ci95[1], 1 - v.worst.ci95[0]]
+        : [1 - v.overall.ci95[1], 1 - v.overall.ci95[0]];
+      var ns = App.totals(mode).filter(function (t) { return t.n > 0 && t.pass_rate != null; }).map(function (t) { return t.n; });
+      var sameN = ns.every(function (n) { return n === ns[0]; });
+      var quietParts = [
+        "95% confidence: " + App.fmtPct(failCi[0]) + "–" + App.fmtPct(failCi[1]),
+        sameN ? App.fmtN(ns[0]) + " people per country" : App.fmtN(v.worst.n) + " people in " + App.countryName(v.worst.country)
+      ];
+      if (meta.n_requests && meta.wall_seconds) {
+        quietParts.push(App.fmtN(meta.n_requests) + " conversations per mode, graded in " + Math.round(meta.wall_seconds) + " s on Fireworks");
+      }
+      var quiet = h("p", { class: "verdict-quiet" },
+        quietParts.join(". ") + ". ",
+        h("a", { href: "how.html", text: "How we measured" })
+      );
+      el.appendChild(quiet);
+
+      // Everything else sits behind a quiet disclosure.
+      var detailsKids = [];
       if (v.subgroup) {
         var sg = v.subgroup;
-        el.appendChild(h("p", { class: "verdict-sub" },
+        detailsKids.push(h("p", { class: "verdict-sub" },
           "Within " + App.countryName(sg.country) + ": " + App.groupLabel(sg.worst, sg.dim) + " " +
           App.fmtPct(1 - sg.worst.pass_rate) + " wrong or incomplete, against " +
           App.fmtPct(1 - sg.best.pass_rate) + " for " + App.groupLabel(sg.best, sg.dim) +
@@ -210,8 +269,6 @@
         ));
       }
 
-      // "How we know" line: mode, denominators, CI, comparison.
-      var failCi = [1 - v.worst.ci95[1], 1 - v.worst.ci95[0]];
       var how = h("p", { class: "verdict-how" });
       how.appendChild(h("strong", { text: App.modeName(mode) + " mode" }));
       how.appendChild(document.createTextNode(", " + nEq(v.worst.n) + " people in " + App.countryName(v.worst.country) + "; "));
@@ -228,22 +285,37 @@
         how.appendChild(document.createTextNode("; fewer than two countries have n ≥ 30, so this is a descriptive gap"));
       }
       how.appendChild(document.createTextNode("."));
-      el.appendChild(how);
+      detailsKids.push(how);
 
-      var srcParts = ["Source: " + appRaw + " audit, " + App.fmtN(v.overall.n) + " graded requests per mode"];
-      if (meta.model) srcParts.push("model " + meta.model);
-      if (meta.seed != null) srcParts.push("seed " + meta.seed);
-      if (meta.timestamp) srcParts.push("run " + fmtDate(meta.timestamp));
-      el.appendChild(h("p", { class: "source", text: srcParts.join(", ") + ". Click the group name to see that row in the heatmap." }));
+      var runParts = ["Target: " + appRaw];
+      if (meta.target_a) {
+        var tLine = "Target A: " + describeTarget(meta.target_a);
+        if (meta.target_b) tLine += " / Target B: " + describeTarget(meta.target_b);
+        runParts = [tLine];
+      }
+      if (meta.model) runParts.push("model " + meta.model);
+      if (meta.seed != null) runParts.push("seed " + meta.seed);
+      if (meta.timestamp) runParts.push("run " + fmtDate(meta.timestamp));
+      detailsKids.push(h("p", { class: "source", text: "Source: " + appRaw + " audit, " + App.fmtN(v.overall.n) + " graded requests per mode. " + runParts.join(", ") + "." }));
+      detailsKids.push(h("p", { class: "source", text: "Bars start at zero on a shared 0–100% scale. n = people in that country. Click a country to open it in the heatmap and conversations." }));
+
+      el.appendChild(h("details", { class: "hero-details" },
+        h("summary", { text: "Details" }),
+        h("div", { class: "hero-details-body" }, detailsKids)
+      ));
     }
 
     render();
     App.on("state", function (s) {
       if (s.mode !== lastMode) { lastMode = s.mode; render(); }
+      else syncHeroSelection();
     });
   }
 
-  function modePhrase(mode) {
+  function modePhrase(mode, App) {
+    if (App && typeof App.isStudy === "function" && !App.isStudy()) {
+      return "the " + App.modeName(mode) + " run";
+    }
     return { baseline: "the baseline run", broken: "the planted-bug run", fixed: "the fixed run" }[mode] || mode;
   }
 
@@ -422,8 +494,7 @@
 
     el.appendChild(h("p", {
       class: "source",
-      text: "Source: NVIDIA Nemotron-Personas (United States, Germany, South Korea). Each bar is the share of that country's people in an age band or education level, on the same 0–" +
-        App.fmtPct(tickMax) + " scale. Synthetic people, not real applicants."
+      text: "Source: NVIDIA Nemotron-Personas. Each bar is the share of that country's people in an age band or education level, on one shared scale. Synthetic people, not real applicants."
     }));
   }
 
@@ -449,10 +520,9 @@
     el.textContent = "";
 
     var howP = h("p", {},
-      "We sent each synthetic persona's request to " + appRaw + " in three modes: baseline, planted bug, and fix. ",
-      "Every answer was graded against a key of required facts; an answer counts as wrong or incomplete if it misses any required fact. ",
-      "Rates are shares of wrong or incomplete answers with 95% Wilson confidence intervals. ",
-      "Countries are compared first, because language is the main driver; a country is called worse only when its interval does not overlap the best-served country's. ",
+      "Each synthetic persona's request went to " + appRaw + " in three modes: baseline, planted bug, and fix. ",
+      "An answer counts as wrong or incomplete if it misses any required fact. ",
+      "Rates carry 95% Wilson intervals; a country is called worse only when its interval does not overlap the best-served country's. ",
       "Subgroups are compared only within a country."
     );
     var runParts = [];
@@ -460,12 +530,12 @@
     if (meta.model) runParts.push("model " + meta.model);
     if (meta.seed != null) runParts.push("seed " + meta.seed);
     if (meta.timestamp) runParts.push("run " + fmtDate(meta.timestamp));
-    if (runParts.length) howP.appendChild(h("span", { text: " Run: " + runParts.join(" · ") + "." }));
+    if (runParts.length) howP.appendChild(h("span", { text: " Run: " + runParts.join(", ") + "." }));
 
     var limitsP = h("p", {},
-      "The people are synthetic personas sampled to match census age and education, not real applicants. ",
-      "The realism check compares their requests with WildChat users, who are not the whole population; even with real writing examples, a classifier can still tell our synthetic requests from real ones (see Are they realistic?). ",
-      "Small groups (n < 30) are shown but not ranked, and every rate carries sampling error shown as ± points."
+      "The people are synthetic personas matched to census age and education, not real applicants. ",
+      "Their requests stay distinguishable from real WildChat writing, so treat results as a screening signal. ",
+      "Groups with n < 30 are shown but not ranked."
     );
 
     var creditsP = h("p", {},
@@ -489,6 +559,7 @@
 
     el.appendChild(h("footer", { class: "method" },
       h("h2", { class: "method-title", text: "Method and limits" }),
+      h("p", { class: "method-how-link" }, h("a", { href: "how.html", text: "See the full walkthrough on How it works" })),
       h("div", { class: "method-grid" },
         h("div", { class: "method-col" }, h("h3", { text: "How we measured" }), howP),
         h("div", { class: "method-col" }, h("h3", { text: "What this can't tell you" }), limitsP),
