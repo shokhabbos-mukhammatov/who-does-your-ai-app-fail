@@ -79,6 +79,18 @@ Each folder has its own README with checks and numbers: [`personas/`](personas/R
 
 Models: `deepseek-v4p1-flash-1214-ultrafast` via the Fireworks OpenAI-compatible endpoint, for persona requests, the app, and the realism intents. Seed 42; the same requests are used in every mode.
 
+## Countries: four in the demo, more available
+
+The demo covers four countries: the **United States, Germany and South Korea** (the 1,800-person study) and **Japan** (available in "Ask your own question" runs). We chose them to span English, a European language and two Asian languages.
+
+The pipeline is not tied to these four. Personas come from NVIDIA's census-grounded Nemotron-Personas datasets, which are published for more countries: **Belgium, Brazil, El Salvador, France, India, Malaysia, Singapore, the United Kingdom and Vietnam**. Adding one takes three steps:
+
+1. Map its persona fields (education, sex, region).
+2. Add a language check.
+3. Add grader tests for its yes/no phrasing, as was done for Japan.
+
+Until a country has those grader tests, treat its numbers as unvalidated.
+
 ## Limitations
 - **Synthetic users are not real users.** The realism gate shows they are still detectable (AUC 0.83–0.92 at best). Use the audit to find where to look, not to quote final numbers.
 - **WildChat users are ChatGPT users, not travel-bot users.** The realism comparison uses general requests, with small held-out samples (151–298 per country).
