@@ -100,7 +100,6 @@ Until a country has those grader tests, treat its numbers as unvalidated.
 
 ## Credits and data
 
-- Landing page visual style (paper palette, pixel display type, grid and grain texture, bordered panels) adapted from the Deja View landing page, https://github.com/vincivv/deja-view.
 - **NVIDIA Nemotron-Personas** USA / Germany / Korea / Japan, CC BY 4.0. Japan is available in "Ask your own question" runs; the 1,800-person study covers US, Germany and Korea.
 - **allenai/WildChat-1M**, ODC-BY.
 - **US federal web pages** (usa.gov, cbp.gov, dhs.gov), public domain.
