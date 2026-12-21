@@ -18,15 +18,15 @@
 
   /* ---------- headline background: one faint dot per participant, lit as the replay grades them ---------- */
   function heroBg() {
-    var cv = $("hero-bg"), box = $("opening"), head = $("finding"), what = $("what") || head;
+    var cv = $("hero-bg"), box = $("hero-top") || $("opening"), head = $("finding"), what = $("what") || head;
     var noop = { lit: function () {}, reset: function () {}, run: function () {} };
     if (!cv || !cv.getContext || !box || !what || !head) return noop;
     var ctx = cv.getContext("2d"), N = 1800, DUR = 400;
     var css = getComputedStyle(document.documentElement);
-    var NEU = css.getPropertyValue("--muted").trim() || "#5D6675";
-    var ACC = css.getPropertyValue("--accent").trim() || "#2a3fc7";
+    var NEU = css.getPropertyValue("--ink").trim() || "#0d0d0c";
+    var ACC = css.getPropertyValue("--hot").trim() || "#ff4a14";
     // [loud, under-text] alpha per state: quiet values keep text >= 4.5:1 over a lit dot.
-    var A = { u: [0.16, 0.05], r: [0.2, 0.06], w: [0.6, 0.1] };
+    var A = { u: [0.14, 0.04], r: [0.3, 0.06], w: [0.85, 0.12] };
     var jx = new Float32Array(N), jy = new Float32Array(N), order = [], i;
     for (i = 0; i < N; i++) { jx[i] = Math.random(); jy[i] = Math.random(); order.push(i); }
     for (i = N - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
@@ -35,7 +35,7 @@
 
     function layout() {
       var br = box.getBoundingClientRect();
-      h = Math.max(40, Math.round(what.getBoundingClientRect().bottom - br.top + 32));
+      h = Math.max(40, Math.round(br.height));
       cv.style.height = h + "px";
       var cr = cv.getBoundingClientRect();
       w = cr.width; dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -52,7 +52,7 @@
       }
       draw(performance.now());
     }
-    function dot(k, dx, dy, s) { ctx.moveTo(xs[k] + dx + 1.5 * s, ys[k] + dy); ctx.arc(xs[k] + dx, ys[k] + dy, 1.5 * s, 0, 6.2832); }
+    function dot(k, dx, dy, s) { var z = Math.round(3 * s); ctx.rect(Math.round((xs[k] + dx) / 3) * 3, Math.round((ys[k] + dy) / 3) * 3, z, z); } // pixel squares on a 3px grid: dithered look
     function batch(list, color, alpha, dx, dy) {
       if (!list.length) return;
       ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath();
@@ -254,10 +254,33 @@
     });
     document.addEventListener("visibilitychange", sync);
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; sync(); }).observe($("hero-fig"));
+      var vis = new Map();
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { vis.set(e.target, e.isIntersecting); }); onScreen = Array.from(vis.values()).some(Boolean); sync(); });
+      ["hero-top", "hx-track", "hero-fig"].forEach(function (id) { if ($(id)) io.observe($(id)); });
     }
     reset();
     sync();
+  }
+
+  /* ---------- problem: one question, English graded right vs Korean graded wrong ---------- */
+  function buildChats(convs) {
+    var box = $("prob-chats");
+    // Question sets are per country, so pair the shortest English right answer with the shortest Korean wrong one.
+    function pick(c, pass) {
+      return convs.filter(function (x) { return x.country === c && x.pass === pass && x.request.length > 40; })
+        .sort(function (a, b) { return a.request.length - b.request.length; })[0];
+    }
+    var pair = [pick("US", true), pick("KR", false)];
+    if (!pair[0] || !pair[1]) pair = null;
+    if (!box || !pair) return;
+    pair.forEach(function (it) {
+      var col = el("div", "dv-chat" + (it.pass ? "" : " is-wrong"));
+      col.appendChild(el("p", "dv-silk dv-chat-h", LANG_NAME[it.country] + " \u00b7 " + (it.age_band || "") + " \u00b7 " + (it.education || "")));
+      var q = el("p", "dv-bub is-user", it.request); q.setAttribute("lang", LANG[it.country]); col.appendChild(q);
+      var a = el("p", "dv-bub is-bot", it.answer.length > 360 ? it.answer.slice(0, 357) + "\u2026" : it.answer); a.setAttribute("lang", LANG[it.country]); col.appendChild(a);
+      col.appendChild(el("p", "dv-silk dv-verdict " + (it.pass ? "is-pass" : "is-fail"), it.pass ? "\u2713 Graded right" : "\u2717 Graded wrong" + (it.missing && it.missing.length ? " \u00b7 missing " + it.missing.map(function (m) { return /^yesno:/.test(m) ? "a clear yes/no" : m.replace(/^\w+:/, ""); }).join(", ") : "")));
+      box.appendChild(col);
+    });
   }
 
   /* ---------- story sections ---------- */
@@ -292,6 +315,7 @@
       ba.appendChild(row);
     });
 
+    buildChats(convs);
     $("story").hidden = false;
   }
 

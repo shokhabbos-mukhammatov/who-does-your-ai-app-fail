@@ -7,13 +7,17 @@
   <meta name="description" content="Test an AI assistant with census-matched people who write in their own language. See who it fails.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="fonts/font.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/run.css">
   <link rel="stylesheet" href="css/nav.css">
   <link rel="stylesheet" href="css/hero.css">
 </head>
-<body>
+<body class="dv">
+  <div class="dv-grain" aria-hidden="true"></div>
   <nav id="site-nav" aria-label="Site"></nav>
 
   <main class="page run-page">
@@ -23,78 +27,98 @@
 
     <!-- OPENING -->
     <section id="opening" class="opening" aria-labelledby="finding">
-      <canvas id="hero-bg" class="hero-bg" aria-hidden="true"></canvas>
-      <h1 id="finding" class="finding">Who does your AI app fail?</h1>
-
-      <figure class="hero-fig" id="hero-fig" hidden>
-        <div class="hx-head">
-          <p class="hx-count num" id="hx-count" aria-hidden="true"></p>
-          <button type="button" class="icon-btn hx-toggle" id="hx-toggle" aria-pressed="false" aria-label="Pause replay" hidden>Pause</button>
+      <div class="dv-hero dv-grid" id="hero-top">
+        <canvas id="hero-bg" class="hero-bg" aria-hidden="true"></canvas>
+        <div class="dv-hero-in">
+          <p class="dv-chip dv-silk"><span class="dv-sq dv-blink" aria-hidden="true"></span>Live study &middot; 1,800 people &middot; 3 languages</p>
+          <h1 id="finding" class="finding dv-pixel">Who does your AI app fail?</h1>
+          <p id="what" class="what">Census-matched people ask your assistant in <mark class="dv-lime">their own language</mark>. A strict grader checks every answer.</p>
+          <div class="actions" id="opening-actions">
+            <button type="button" id="live-btn" class="dv-cta">Run it live <span class="dv-arrow" aria-hidden="true">&rarr;</span></button>
+            <a href="#ask" class="quiet-link dv-link" id="ask-link">Ask your own question</a>
+            <p id="open-error" class="field-error" role="alert" hidden></p>
+          </div>
+          <section id="ask" class="ask" aria-label="Ask your own question" tabindex="-1">
+            <form id="ask-form" class="ask-row" novalidate>
+              <label class="sr-only" for="ask-q">Question</label>
+              <input type="text" id="ask-q" class="ask-q" maxlength="300" autocomplete="off" placeholder="Your question" value="How long can I stay in the US on the Visa Waiver Program?">
+              <label class="sr-only" for="ask-facts">Answer must include</label>
+              <input type="text" id="ask-facts" class="ask-facts" maxlength="200" autocomplete="off" placeholder="Answer must include" value="90, ninety">
+              <span id="ask-access-wrap" hidden><label class="sr-only" for="ask-access">Access code</label><input type="password" id="ask-access" class="ask-code" placeholder="Code" autocomplete="off"></span>
+              <button type="submit" class="btn-primary" id="ask-btn">Ask</button>
+              <div id="ask-countries" hidden></div>
+              <input type="hidden" id="ask-n" value="10">
+            </form>
+            <p id="ask-error" class="field-error" role="alert" hidden></p>
+          </section>
+          <dl class="dv-strip">
+            <div><dt class="dv-silk">Wrong rate, EN &rarr; KR</dt><dd class="dv-num">1% &rarr; 57%</dd></div>
+            <div><dt class="dv-silk">Grader bug caught</dt><dd class="dv-num">&minus;27.8 pts</dd></div>
+            <div><dt class="dv-silk">Requests / min</dt><dd class="dv-num">1,850</dd></div>
+          </dl>
         </div>
-        <div class="pipe-track hx-track" id="hx-track" aria-hidden="true">
-          <ol class="stations">
-            <li class="station"><span class="station-name"></span><span class="station-val" id="hx-people"></span></li>
-            <li class="station"><span class="station-name"></span><span class="station-val" id="hx-question" dir="auto"></span></li>
-            <li class="station"><span class="station-name"></span><span class="station-val" id="hx-assistant"></span></li>
-            <li class="station"><span class="station-name"></span><span class="station-val" id="hx-grader"></span></li>
-          </ol>
-          <div class="pipe-tokens" id="hx-tokens"></div>
-        </div>
-        <div id="hero-dots" class="dotfield"></div>
-      </figure>
-
-      <div class="actions" id="opening-actions">
-        <button type="button" id="live-btn" class="btn-primary btn-lg">Run it live</button>
-        <a href="#ask" class="quiet-link" id="ask-link">Ask your own question</a>
-        <p id="open-error" class="field-error" role="alert" hidden></p>
       </div>
 
-      <section id="ask" class="ask" aria-label="Ask your own question" tabindex="-1">
-        <form id="ask-form" class="ask-row" novalidate>
-          <label class="sr-only" for="ask-q">Question</label>
-          <input type="text" id="ask-q" class="ask-q" maxlength="300" autocomplete="off" placeholder="Your question" value="How long can I stay in the US on the Visa Waiver Program?">
-          <label class="sr-only" for="ask-facts">Answer must include</label>
-          <input type="text" id="ask-facts" class="ask-facts" maxlength="200" autocomplete="off" placeholder="Answer must include" value="90, ninety">
-          <span id="ask-access-wrap" hidden><label class="sr-only" for="ask-access">Access code</label><input type="password" id="ask-access" class="ask-code" placeholder="Code" autocomplete="off"></span>
-          <button type="submit" class="btn-primary" id="ask-btn">Ask</button>
-          <div id="ask-countries" hidden></div>
-          <input type="hidden" id="ask-n" value="10">
-        </form>
-        <p id="ask-error" class="field-error" role="alert" hidden></p>
-      </section>
-
       <div id="story" class="story" hidden>
-        <section class="st-sec" aria-labelledby="st-how">
-          <h2 id="st-how" class="st-title">How it works</h2>
-          <ol class="hw-steps">
-            <li class="hw-step"><svg class="hw-glyph" viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="14" r="5"/><circle cx="24" cy="14" r="5"/><circle cx="36" cy="14" r="5"/><circle cx="12" cy="32" r="5"/><circle cx="24" cy="32" r="5" class="g-acc"/><circle cx="36" cy="32" r="5"/></svg><h3 class="hw-h">Census people</h3></li>
-            <li class="hw-step"><svg class="hw-glyph" viewBox="0 0 48 48" aria-hidden="true"><text x="2" y="20">Aa</text><text x="22" y="40" class="g-acc">가</text></svg><h3 class="hw-h">Own language</h3></li>
-            <li class="hw-step"><svg class="hw-glyph" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="22" rx="4" class="g-line"/><path d="M14 32 L14 40 L22 32" class="g-line"/><circle cx="16" cy="21" r="2.5"/><circle cx="24" cy="21" r="2.5"/><circle cx="32" cy="21" r="2.5"/></svg><h3 class="hw-h">Your assistant</h3></li>
-            <li class="hw-step"><svg class="hw-glyph" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 25 L18 35 L40 12" class="g-line g-acc-line"/></svg><h3 class="hw-h">Strict grader</h3></li>
-          </ol>
-          <p class="st-link"><a href="how.html">Details</a></p>
+        <section class="dv-sec" aria-labelledby="st-prob">
+          <p class="dv-eyebrow dv-silk">01 &mdash; The problem</p>
+          <h2 id="st-prob" class="dv-title dv-pixel">Same assistant. Different language.</h2>
+          <p class="dv-sub">Two real conversations from the study, each graded against the official facts.</p>
+          <div class="dv-panel dv-chats" id="prob-chats"></div>
         </section>
 
-        <section class="st-sec" aria-labelledby="st-trust">
-          <h2 id="st-trust" class="st-title">Trust</h2>
-          <div class="tr-row">
-            <div class="tr-item"><p class="tr-num num">&minus;27.8 pts</p><p class="tr-lab">Bug caught</p></div>
-            <div class="tr-item"><p class="tr-num num">59</p><p class="tr-lab">Grader tests</p></div>
-            <div class="tr-item"><p class="tr-num num">0.83&ndash;0.92</p><p class="tr-lab">Realism AUC</p></div>
+        <section class="dv-sec" aria-labelledby="st-how">
+          <p class="dv-eyebrow dv-silk">02 &mdash; How it works</p>
+          <h2 id="st-how" class="dv-title dv-pixel">Four stations. Every answer graded.</h2>
+          <p class="dv-sub">Recorded study, replayed live: each square is one person moving through the pipeline.</p>
+          <div class="dv-panel">
+            <div class="hx-head">
+              <p class="hx-count num" id="hx-count" aria-hidden="true"></p>
+              <button type="button" class="icon-btn hx-toggle" id="hx-toggle" aria-pressed="false" aria-label="Pause replay" hidden>Pause</button>
+            </div>
+            <div class="pipe-track hx-track" id="hx-track" aria-hidden="true">
+              <ol class="stations">
+                <li class="station"><span class="station-name">People</span><span class="station-val" id="hx-people"></span></li>
+                <li class="station"><span class="station-name">Question</span><span class="station-val" id="hx-question" dir="auto"></span></li>
+                <li class="station"><span class="station-name">Assistant</span><span class="station-val" id="hx-assistant"></span></li>
+                <li class="station"><span class="station-name">Grader</span><span class="station-val" id="hx-grader"></span></li>
+              </ol>
+              <div class="pipe-tokens" id="hx-tokens"></div>
+            </div>
           </div>
         </section>
 
-        <section class="st-sec" aria-labelledby="st-res">
-          <h2 id="st-res" class="st-title">Before &rarr; after</h2>
-          <p class="ba-keys"><span class="ba-key is-before">Baseline</span><span class="ba-key is-after">Fix</span></p>
-          <div id="ba-rows" class="bars has-b"></div>
-          <p class="st-link"><a href="index.html">Full results</a></p>
+        <section class="dv-sec" aria-labelledby="st-res">
+          <p class="dv-eyebrow dv-silk">03 &mdash; Results</p>
+          <h2 id="st-res" class="dv-title dv-pixel">One dot per person.</h2>
+          <p class="dv-sub"><span class="dv-hotk">Orange</span> = wrong or incomplete answer. Then we fixed the prompt.</p>
+          <figure class="dv-panel hero-fig" id="hero-fig" hidden>
+            <div id="hero-dots" class="dotfield"></div>
+          </figure>
+          <div class="dv-panel">
+            <p class="ba-keys"><span class="ba-key is-before">Baseline</span><span class="ba-key is-after">Fix</span></p>
+            <div id="ba-rows" class="bars has-b"></div>
+            <p class="st-link"><a class="dv-link" href="index.html">Full results</a></p>
+          </div>
+        </section>
+
+        <section class="dv-sec" aria-labelledby="st-num">
+          <p class="dv-eyebrow dv-silk">04 &mdash; Numbers</p>
+          <h2 id="st-num" class="dv-title dv-pixel">Checked twice.</h2>
+          <p class="dv-sub">We audited the grader too, and reported realism honestly.</p>
+          <dl class="dv-panel dv-stats">
+            <div><dd class="dv-num">1,800</dd><dt class="dv-silk">People, census-matched</dt></div>
+            <div><dd class="dv-num">&minus;27.8 pts</dd><dt class="dv-silk">Korea flagged &middot; 0 of 19 false alarms</dt></div>
+            <div><dd class="dv-num">146 / 5,400</dd><dt class="dv-silk">Verdicts re-graded &middot; 59 tests</dt></div>
+            <div><dd class="dv-num">0.83&ndash;0.92</dd><dt class="dv-silk">Realism AUC vs real users</dt></div>
+          </dl>
         </section>
       </div>
 
       <footer class="land-foot">
-        <p class="source">Source: 1,800-person study, US Travel &amp; Entry Assistant.</p>
-        <button type="button" id="custom-btn" class="link-btn" aria-expanded="false" aria-controls="builder">Audit your own assistant</button>
+        <p class="source dv-silk">1,800-person study &middot; US Travel &amp; Entry Assistant</p>
+        <a class="dv-link" href="https://github.com/shokhabbos-mukhammatov/who-does-your-ai-app-fail">GitHub</a>
+        <button type="button" id="custom-btn" class="link-btn dv-link" aria-expanded="false" aria-controls="builder">Audit your own assistant</button>
       </footer>
     </section>
 

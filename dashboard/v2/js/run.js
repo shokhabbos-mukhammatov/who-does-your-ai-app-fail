@@ -80,8 +80,7 @@
 
     var h1 = $("finding");
     var lo = items[0], hi = items.reduce(function (m, it) { return it.failExact > m.failExact ? it : m; }, items[0]);
-    h1.textContent = "The same travel assistant gets " + hi.lang + " speakers wrong " + hi.fail +
-      "% of the time. " + lo.lang + " speakers: " + lo.fail + "%.";
+    h1.textContent = "Your AI app fails " + hi.lang + " speakers " + hi.fail + "% of the time.";
 
     // One dot per person; wrong answers first so each cluster reads as a share.
     var svgNS = "http://www.w3.org/2000/svg", COLS = 40, STEP = 10, R = 3.6;

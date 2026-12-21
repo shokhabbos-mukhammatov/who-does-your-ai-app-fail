@@ -19,31 +19,31 @@
   color-scheme: light;
 
   /* Surfaces and ink */
-  --ground: #F6F7F9;          /* page: cool paper */
-  --surface: #FFFFFF;         /* figure surfaces, panels */
-  --surface-sunken: #EEF1F5;  /* quiet tracks, missing-cell wash */
-  --ink: #17203A;             /* primary text: passport-cover navy */
-  --muted: #5D6675;           /* secondary text, axes, source lines (5.8:1 on white) */
-  --rule: #DCE0E6;            /* gridlines, table rules */
-  --rule-strong: #B9C1CD;     /* axes, baselines, control borders */
-  --select: #E8EEFA;          /* selection tint */
-  --accent: #2a3fc7;          /* the one rich accent: wrong answers, key numerals (dataviz validator: 41.6 CVD ΔE vs --dot-right, 7.3:1 on ground) */
-  --dot-right: #cdd3de;       /* context grey for right answers; relief = direct % labels */
+  --ground: #f3f0e8;          /* page: cool paper */
+  --surface: #fbfaf6;         /* figure surfaces, panels */
+  --surface-sunken: #ebe7dd;  /* quiet tracks, missing-cell wash */
+  --ink: #0d0d0c;             /* primary text: passport-cover navy */
+  --muted: #4f4c45;           /* secondary text, axes, source lines (5.8:1 on white) */
+  --rule: #cfc9bc;            /* gridlines, table rules */
+  --rule-strong: #8c887e;     /* axes, baselines, control borders */
+  --select: #ebe7dd;          /* selection tint */
+  --accent: #d23a06; --hot: #ff4a14; --lime: #c6f432;          /* the one rich accent: wrong answers, key numerals (dataviz validator: 41.6 CVD ΔE vs --dot-right, 7.3:1 on ground) */
+  --dot-right: #4f4c45;       /* context grey for right answers; relief = direct % labels */
 
   /* Sequential fail ramp: light = few failures, dark = many failures */
-  --fail-1: #84b9f3;
-  --fail-2: #519ced;
-  --fail-3: #257de0;
-  --fail-4: #1757ac;
-  --fail-5: #0e3d7e;
-  --fail-ink: #0e3d7e;        /* darkest fail-ramp ink: verdict emphasis */
+  --fail-1: #8c887e;
+  --fail-2: #ff9a70;
+  --fail-3: #ff4a14;
+  --fail-4: #d23a06;
+  --fail-5: #a82d04;
+  --fail-ink: #a82d04;        /* darkest fail-ramp ink: verdict emphasis */
   --fail-on-light: #17203A;   /* label inside fail-1 / fail-2 (7.8:1, 5.6:1) */
   --fail-on-dark: #FFFFFF;    /* label inside fail-3 / fail-4 / fail-5 (4.1:1, 7.0:1, 10.6:1) */
   --fail-0: #FFFFFF;          /* zero failures: empty cell, distinct from missing (hatched grey) */
 
   /* Diverging delta: fewer failures (blue) <-> more failures (orange), grey = no change */
   --div-mid: #efefef;
-  --div-pos: #257de0;         /* improvement */
+  --div-pos: #0d0d0c;         /* improvement */
   --div-neg: #f47230;         /* regression */
   --div-pos-soft: #cfe2fb;    /* small improvement (derived from --div-pos on surface) */
   --div-neg-soft: #fbdccb;    /* small regression (derived from --div-neg on surface) */
@@ -53,11 +53,11 @@
   --status-warning: #fbb315;
   --status-serious: #f18a59;
   --status-critical: #dc3c3d;
-  --status-good-text: #006c10; /* success text, 6.7:1 on white */
-  --status-bad-text: #a82424;  /* failure text, 7.0:1 on white */
+  --status-good-text: #237a1c; /* success text, 6.7:1 on white */
+  --status-bad-text: #d23a06;  /* failure text, 7.0:1 on white */
 
   /* Type */
-  --font-sans: "Instrument Sans", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-sans: "Inter", "Instrument Sans", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   --fs-verdict: 56px;
   --lh-verdict: 1.125;        /* 72px */
   --fs-h2: 32px;
@@ -93,9 +93,9 @@
   --gutter: 48px;
 
   /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
   --radius-pill: 999px;
 
   /* Added: muted series bar (non-emphasised rows), sticky bar height, chat tint */
@@ -104,7 +104,7 @@
   --select-rule: #CFDCF4;
 
   /* Focus, shadow, motion */
-  --focus: #1b64be;
+  --focus: #0d0d0c;
   --focus-ring: 0 0 0 3px var(--surface), 0 0 0 6px var(--focus);
   --shadow-tip: 0 8px 28px rgba(23, 32, 58, 0.16), 0 1px 3px rgba(23, 32, 58, 0.12);
   --dur-fast: 120ms;

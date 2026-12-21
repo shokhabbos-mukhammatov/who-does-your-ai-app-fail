@@ -87,6 +87,8 @@ Models: `deepseek-v4p1-flash-1214-ultrafast` via the Fireworks OpenAI-compatible
 - **The audit used the default generator,** not the few-shot (v3) style generator, which was validated only on the realism comparison.
 
 ## Credits and data
+
+- Landing page visual style (paper palette, pixel display type, grid and grain texture, bordered panels) adapted from the Deja View landing page, https://github.com/vincivv/deja-view.
 - **NVIDIA Nemotron-Personas** USA / Germany / Korea, CC BY 4.0.
 - **allenai/WildChat-1M**, ODC-BY.
 - **US federal web pages** (usa.gov, cbp.gov, dhs.gov), public domain.
