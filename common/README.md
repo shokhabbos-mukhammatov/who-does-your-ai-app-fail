@@ -10,7 +10,7 @@ chat_many(list_of_message_lists, model=None, concurrency=16, **kw) -> list[str] 
 
 - Default model: **`deepseek-v4p1-flash-1214-ultrafast`** (Fireworks Nexus).
 - It is a reasoning model: responses carry `reasoning_content` plus `content`. `chat()` returns **only `content`**, floors `max_tokens` at 600, and retries with a 1.6× larger budget if reasoning consumed the whole allowance (so callers can pass 512 safely).
-- Retries: up to 5 attempts with exponential backoff (capped 20 s), on 429/5xx/timeouts; other 4xx raise immediately.
+- Retries: up to 3 attempts with exponential backoff, on 429/5xx/timeouts; other 4xx raise immediately. Per-call timeout 20 s (env `LLM_TIMEOUT`), so one hung call can't stall a live audit for minutes.
 - `python common/bench.py` reproduces the numbers below (`BENCH_N`, `BENCH_CONC` env vars).
 
 ## Measured throughput (`python common/bench.py`, N=32 short prompts, max_tokens=600)

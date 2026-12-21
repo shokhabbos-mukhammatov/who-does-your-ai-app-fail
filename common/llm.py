@@ -30,7 +30,8 @@ def _get_client():
             _client = OpenAI(
                 api_key=key,
                 base_url=os.getenv("FIREWORKS_BASE_URL", "https://api.fireworks.ai/inference/v1"),
-                timeout=120.0,
+                # A normal ultra-fast call takes <1 s (p95 0.9 s); a hung call must not stall a live audit.
+                timeout=float(os.getenv("LLM_TIMEOUT", "20")),
                 max_retries=0,  # retries handled below so we can back off on 429
             )
         return _client
@@ -41,7 +42,7 @@ def _is_rate_limit(exc):
     return status == 429 or "rate" in str(exc).lower() and "limit" in str(exc).lower()
 
 
-def chat(messages, model=None, temperature=0.7, max_tokens=512, retries=5, **kw):
+def chat(messages, model=None, temperature=0.7, max_tokens=512, retries=3, **kw):
     """Return only the assistant `content` string (reasoning_content is dropped)."""
     client = _get_client()
     model = model or DEFAULT_MODEL

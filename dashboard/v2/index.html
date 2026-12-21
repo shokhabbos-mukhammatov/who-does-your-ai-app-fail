@@ -19,6 +19,7 @@
   <main class="page">
     <header class="masthead">
       <p class="masthead-kicker">Who does your AI app fail?</p>
+      <a class="btn" href="run.html" style="align-self:flex-start;text-decoration:none">Run a new audit</a>
       <p class="masthead-meta" id="run-meta"></p>
     </header>
 
@@ -33,8 +34,14 @@
 
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
-  <script src="data.js"></script>
-  <script>if (window.AUDIT === undefined) document.write('<script src="../mock_data.js"><\/script>');</script>
+  <script>
+    (function () {
+      var m = /[?&]run=([A-Za-z0-9_-]+)/.exec(location.search);
+      if (m) document.write('<script src="/runs/' + m[1] + '/data.js"><\/script>');
+      else document.write('<script src="data.js"><\/script>');
+    })();
+  </script>
+  <script>if (window.AUDIT === undefined && !/[?&]run=/.test(location.search)) document.write('<script src="../mock_data.js"><\/script>');</script>
   <script src="js/core.js"></script>
   <script src="js/verdict.js"></script>
   <script src="js/realism.js"></script>

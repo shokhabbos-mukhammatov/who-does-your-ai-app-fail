@@ -68,6 +68,15 @@
 
   /* ================= V1: Verdict ================= */
 
+  function describeTarget(t) {
+    if (!t) return "";
+    if (typeof t === "string") return t;
+    if (t.type === "demo") return "Demo travel assistant (" + App.modeName(t.mode) + ")";
+    if (t.type === "prompt") return "System prompt" + (t.model ? " (" + t.model + ")" : "");
+    if (t.type === "endpoint") return "Endpoint " + (t.url || "");
+    return String(t.type || "");
+  }
+
   function fillMeta(App) {
     var box = document.getElementById("run-meta");
     if (!box) return;
@@ -75,15 +84,27 @@
     var meta = metaOf(App);
     var ov = App.overall("baseline");
     var countries = App.totals("baseline").length;
+    var m = /[?&]run=([A-Za-z0-9_-]+)/.exec(location.search);
     if (meta.n_requests && meta.wall_seconds) {
       box.appendChild(h("span", {
         class: "masthead-throughput",
         text: App.fmtN(meta.n_requests) + " conversations per mode, graded in " + Math.round(meta.wall_seconds) + " s on Fireworks ultra-fast inference"
       }));
     }
-    if (meta.app) box.appendChild(h("span", { text: meta.app }));
+    if (m) {
+      box.appendChild(h("span", {
+        text: "Run " + (meta.label || meta.app || m[1]) + (meta.timestamp ? ", " + fmtDate(meta.timestamp) : "")
+      }));
+    } else if (meta.app) {
+      box.appendChild(h("span", { text: meta.app }));
+    }
+    if (meta.target_a) {
+      var tLine = "Target A: " + describeTarget(meta.target_a);
+      if (meta.target_b) tLine += " / Target B: " + describeTarget(meta.target_b);
+      box.appendChild(h("span", { text: tLine }));
+    }
     if (meta.model) box.appendChild(h("span", { text: "model " + meta.model }));
-    if (meta.timestamp) box.appendChild(h("span", { text: "run " + fmtDate(meta.timestamp) }));
+    if (!m && meta.timestamp) box.appendChild(h("span", { text: "run " + fmtDate(meta.timestamp) }));
     if (ov.n) box.appendChild(h("span", { text: App.fmtN(ov.n) + " people in " + countries + " countries" }));
   }
 

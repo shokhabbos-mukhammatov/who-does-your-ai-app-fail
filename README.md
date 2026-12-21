@@ -98,3 +98,31 @@ Models: `deepseek-v4p1-flash-1214-ultrafast` via the Fireworks OpenAI-compatible
 - **Implementation:** done by Claude Code agents **routed through Fireworks Nexus (Nexus Auto)**, running in parallel: realism gate, test app, personas, audit, grader audit and the dashboard (3 front-end builders + 1 polish pass).
 - **Planning:** planning, research, idea selection and orchestration ran in a Claude Code session started before Nexus was connected, so not through Nexus.
 - **Prior work:** the methods draw on the builder's earlier work (contributor to NVIDIA SDG-PGMs; a Stanford Converge buildathon simulation project). No code was reused.
+
+## Deploy
+
+The app is a single stdlib HTTP server (`server.py`) serving the dashboard and a run API.
+
+**Run locally**
+```bash
+./.venv/Scripts/python server.py --port 8800
+# open http://127.0.0.1:8800/  ->  /dashboard/v2/run.html
+```
+`FIREWORKS_API_KEY` (and optionally `FIREWORKS_BASE_URL`) are read from the environment or `.env`. Without the key the dashboard and stored results still load; `POST /api/runs` returns `503 FIREWORKS_API_KEY not set`.
+
+**Railway (Hobby)**
+1. Push the repo to GitHub and create a Railway service from it (Nixpacks, Python 3.12 via `.python-version`; `railway.json` sets the start command `HOST=0.0.0.0 python server.py` and healthcheck `/api/defaults`).
+2. Set service variables: `FIREWORKS_API_KEY` (required for new runs), optionally `FIREWORKS_BASE_URL`.
+3. Generate a public domain. Railway injects `PORT`; `server.py` binds `HOST=0.0.0.0` from the start command, which turns on the public guardrails automatically (`PUBLIC=1` is implied when `HOST` is not `127.0.0.1`).
+
+**Public guardrails** (env-configurable, safe defaults when public):
+- `MAX_N` (default `100` public, `600` local) — max personas per country.
+- `RUNS_PER_HOUR` (default `20`) — global cap; extra requests get `429`.
+- 1 concurrent run — a second `POST /api/runs` while one is running gets `429`.
+- `RUN_ACCESS_CODE` — if set, `POST /api/runs` requires header `X-Access-Code` (`403` otherwise); viewing results stays open. `/api/defaults` reports `access_code_required` and `max_n`.
+- Endpoint targets: `http`/`https` only; the hostname is resolved and private/loopback/link-local/metadata addresses are rejected (SSRF guard); 30 s timeout, 1 MB response cap; the server's own `/demo-bot/chat` URL is handled in-process. System prompt max 4,000 chars; custom questions max 40.
+- `PUBLIC=0` / `PUBLIC=1` can override the HOST-based default.
+
+**Data and persistence:** everything needed to start (`personas/out/*.jsonl`, `app/corpus/`, `app/questions.json`, `results/audit_*.json`, `realism/realism_v{2,3}.json`, `dashboard/`) is committed. New runs are written to `results/runs/<run_id>/` (`audit_baseline.json`, `audit_fixed.json`, `data.js`, `status.json`). On Railway the filesystem is ephemeral: runs survive restarts only within the same deployment and are lost on redeploy. Do not commit `.env`.
+
+**Checks:** `./.venv/Scripts/python audit/test_engine.py` (offline unit tests) and `./.venv/Scripts/python audit/test_engine.py --e2e` (starts the server, runs demo/endpoint/prompt audits, and tests the guardrails; needs the API key).

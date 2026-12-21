@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run an audit: Who does your AI app fail?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fonts/font.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/run.css">
+</head>
+<body>
+  <main class="page run-page">
+    <header class="masthead">
+      <p class="masthead-kicker"><a class="masthead-home" href="index.html">Who does your AI app fail?</a></p>
+      <h1 class="run-title">Run an audit</h1>
+      <p class="run-lede">Pick the assistant to test, who should test it, and what they ask. Each synthetic person sends one question; the audit grades every answer and shows who the assistant fails.</p>
+    </header>
+
+    <div id="file-warning" class="notice" hidden>
+      <p><strong>This page needs the app server.</strong> In the project folder run <code>./.venv/Scripts/python server.py</code>, then open <a href="http://127.0.0.1:8800/">http://127.0.0.1:8800/</a>.</p>
+    </div>
+
+    <form id="run-form" novalidate>
+      <section class="step" aria-labelledby="s1-title">
+        <h2 id="s1-title" class="step-title">What do you want to test?</h2>
+        <div id="target-a" class="target-picker" data-target="a"></div>
+      </section>
+
+      <section class="step" aria-labelledby="s2-title">
+        <h2 id="s2-title" class="step-title">Compare with a second version</h2>
+        <label class="switch">
+          <input type="checkbox" id="compare-toggle" aria-controls="target-b-wrap" aria-expanded="false">
+          <span>Run the same people against a second version</span>
+        </label>
+        <p class="field-note">Both versions get the same questions from the same people, so the difference is the change you made, not a different crowd.</p>
+        <div id="target-b-wrap" hidden>
+          <div id="target-b" class="target-picker" data-target="b"></div>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="s3-title">
+        <h2 id="s3-title" class="step-title">Who should test it?</h2>
+        <fieldset class="plain">
+          <legend class="field-label">Countries</legend>
+          <div class="country-row" id="country-row"></div>
+          <p class="field-note">Each person writes in their country's language: English, German or Korean, in their own voice and at their own education level.</p>
+        </fieldset>
+
+        <div class="slider-block">
+          <label class="field-label" for="n-per-country">People per country</label>
+          <div class="slider-row">
+            <input type="range" id="n-per-country" min="10" max="600" step="10" value="100">
+            <output class="slider-value num" id="n-value" for="n-per-country">100</output>
+          </div>
+          <p class="estimate" id="estimate"></p>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="s4-title">
+        <h2 id="s4-title" class="step-title">Questions</h2>
+        <fieldset class="choices plain">
+          <legend class="sr-only">Questions</legend>
+          <div class="choice" data-choice>
+            <label class="choice-head">
+              <input type="radio" name="questions_mode" value="default" checked>
+              <span class="choice-name">Default travel questions <span class="muted" id="q-count"></span></span>
+            </label>
+            <p class="choice-desc">Questions about US passports, ESTA and the Visa Waiver Program, each with an answer key of required facts.</p>
+            <details class="q-list" id="q-list-wrap" hidden>
+              <summary>Show the questions</summary>
+              <ol id="q-list" class="q-list-items"></ol>
+            </details>
+          </div>
+          <div class="choice" data-choice>
+            <label class="choice-head">
+              <input type="radio" name="questions_mode" value="custom">
+              <span class="choice-name">Upload your own (JSON)</span>
+            </label>
+            <p class="choice-desc">A JSON list of your own questions and answer keys. New persona requests are written for them.</p>
+            <div class="choice-body" data-body="custom">
+              <label class="field-label" for="q-file">Questions file</label>
+              <input type="file" id="q-file" accept=".json,application/json">
+              <details class="q-schema">
+                <summary>File format</summary>
+                <p class="field-note">A JSON list. Each question needs <code>question_id</code>, <code>audience</code> (country codes), <code>intent_en</code> (the question in English) and <code>facts</code> (the answer key). Each fact has a <code>type</code> (<code>keyword</code>, <code>number</code> or <code>yesno</code>), a <code>value</code> and the accepted <code>accept</code> spellings. <code>source_url</code> is optional.</p>
+                <pre class="schema-pre">[
+  {
+    "question_id": "us_form_new",
+    "audience": ["US"],
+    "intent_en": "Which form do you use to apply for a new adult U.S. passport?",
+    "facts": [{"type": "keyword", "value": "DS-11", "accept": ["DS-11", "DS11"]}],
+    "source_url": "https://www.usa.gov/apply-adult-passport"
+  }
+]</pre>
+              </details>
+              <p id="q-error" class="field-error" role="alert" hidden></p>
+              <p id="q-ok" class="field-note" role="status" hidden></p>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="step">
+        <details class="advanced">
+          <summary>Advanced</summary>
+          <div class="adv-grid">
+            <label class="check">
+              <input type="checkbox" id="fresh-requests">
+              <span>Write new persona requests instead of reusing the saved ones</span>
+            </label>
+            <p class="field-note" id="fresh-note">Saved requests are reused by default so runs can be compared with each other. Turn this on to have the model write fresh requests for each person.</p>
+            <label class="field-label" for="run-seed">Random seed</label>
+            <input type="number" id="run-seed" value="42" step="1">
+            <label class="field-label" for="run-label">Run name (optional)</label>
+            <input type="text" id="run-label" maxlength="80" placeholder="e.g. Support bot before launch">
+          </div>
+        </details>
+      </section>
+
+      <section class="step" id="access-wrap" hidden aria-labelledby="access-title">
+        <h2 id="access-title" class="step-title">Access code</h2>
+        <label class="field-label" for="access-code">Access code</label>
+        <input type="password" id="access-code" autocomplete="off" aria-describedby="access-note">
+        <p class="field-note" id="access-note">This server asks for a code before it starts a run. Ask the person who shared the link.</p>
+      </section>
+
+      <div class="submit-row">
+        <button type="submit" class="btn-primary" id="run-btn">Run audit</button>
+        <p id="form-error" class="field-error" role="alert" hidden></p>
+      </div>
+    </form>
+
+    <section id="progress-panel" class="step progress-panel" hidden aria-labelledby="prog-title">
+      <h2 id="prog-title" class="step-title">Running the audit</h2>
+      <p id="prog-status" class="prog-status" role="status" aria-live="polite"></p>
+      <ol id="stages" class="stages" aria-label="Stages"></ol>
+      <div class="progress-bar" id="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Requests finished">
+        <div id="pbar-fill" class="progress-fill"></div>
+      </div>
+      <p id="pbar-text" class="pbar-text num"></p>
+
+      <div class="live">
+        <p class="live-num"><span id="rpm" class="rpm num">0</span> <span class="rpm-label">requests per minute</span></p>
+        <p id="timing" class="timing num"></p>
+      </div>
+
+      <div id="prog-error" class="error-box" hidden>
+        <p id="prog-error-msg"></p>
+        <p id="prog-error-fix" class="field-note"></p>
+        <button type="button" id="retry-btn" class="btn">Back to the form</button>
+      </div>
+
+      <div id="prog-done" hidden>
+        <h3 class="step-subtitle">Answers that were right, by country</h3>
+        <table class="data-table summary-table" id="summary-table">
+          <thead><tr><th scope="col">Country</th><th scope="col" class="num">Target A</th><th scope="col" class="num" id="sum-b-head" hidden>Target B</th><th scope="col" class="num">People</th></tr></thead>
+          <tbody id="summary-body"></tbody>
+        </table>
+        <div class="done-row">
+          <a id="open-results" class="btn-primary" href="index.html">Open results</a>
+          <button type="button" id="again-btn" class="btn">Run another audit</button>
+        </div>
+        <p id="open-note" class="field-note" role="status"></p>
+      </div>
+    </section>
+
+    <section id="recent" class="step recent" aria-labelledby="recent-title" hidden>
+      <h2 id="recent-title" class="step-title">Recent runs</h2>
+      <ul id="recent-list" class="recent-list"></ul>
+    </section>
+  </main>
+
+  <script src="js/run.js"></script>
+</body>
+</html>
