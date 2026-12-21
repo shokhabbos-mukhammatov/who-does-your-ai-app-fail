@@ -13,48 +13,39 @@
 }
 
 /* ---------- opening ---------- */
-.opening { padding-top: var(--s-7); }
+.opening { padding-top: var(--s-6); padding-bottom: var(--s-8); }
 .finding {
-  font-size: clamp(34px, 3.3vw, 52px);
-  line-height: 1.14;
+  font-size: clamp(34px, 3.1vw, 54px);
+  line-height: 1.08;
   font-weight: var(--fw-title);
-  letter-spacing: -0.018em;
-  max-width: 30ch;
-  text-wrap: pretty;
+  letter-spacing: -0.025em;
+  max-width: 24ch;
+  text-wrap: balance;
 }
-.finding-num { color: var(--fail-ink); font-weight: var(--fw-strong); }
-.what { margin-top: var(--s-4); font-size: var(--fs-lead); line-height: 1.45; color: var(--muted); max-width: 60ch; }
+.what { margin-top: var(--s-4); font-size: var(--fs-lead); line-height: 1.5; color: var(--muted); max-width: 56ch; }
 
-.hero-fig {
-  margin-top: 34px;
-  max-width: 920px;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  padding: 22px 28px 16px;
+.run-page .hero-fig { margin-top: var(--s-7); max-width: 1180px; padding: 0; background: none; border: 0; border-radius: 0; }
+.run-page .hero-fig .source { margin-top: var(--s-4); }
+.fig-cap { font-size: var(--fs-label); line-height: 1.4; color: var(--muted); margin-bottom: var(--s-5); }
+.dotfield { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7); }
+.cluster { display: flex; flex-direction: column; gap: var(--s-3); }
+.cluster-head { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-3); align-items: baseline; }
+.cluster-pct {
+  grid-row: span 2; font-size: clamp(52px, 5vw, 88px); line-height: 0.9;
+  font-weight: var(--fw-strong); letter-spacing: -0.04em; color: var(--ink);
 }
-.fig-cap { font-size: 15px; line-height: 1.4; color: var(--muted); font-weight: var(--fw-medium); margin-bottom: 14px; }
-.bars { display: flex; flex-direction: column; gap: 8px; }
-.bar-row { display: grid; grid-template-columns: 150px 1fr 128px; align-items: center; gap: 18px; }
-.bar-name { display: flex; flex-direction: column; line-height: 1.25; }
-.bar-lang { font-size: 18px; font-weight: var(--fw-title); }
-.bar-sub { font-size: 14px; color: var(--muted); }
-.bar-track { position: relative; height: 24px; background: var(--surface-sunken); border-radius: 3px; overflow: hidden; }
-.bar-fill { height: 100%; background: var(--fail-3); border-radius: 0 4px 4px 0; transition: width 450ms var(--ease-out); }
-.bar-fill.is-worst { background: var(--fail-5); }
-.bar-val { font-size: 15px; color: var(--muted); text-align: right; white-space: nowrap; }
-.bar-val strong { font-size: 22px; font-weight: var(--fw-strong); color: var(--ink); margin-right: 2px; }
-.bar-axis { margin-top: 0; }
-.bar-tick-track { position: relative; height: 18px; }
-.bar-ticks { position: absolute; inset: 0; }
-.bar-ticks span { position: absolute; top: 2px; font-size: 13px; color: var(--muted); transform: translateX(-50%); }
-.bar-ticks span:nth-child(1) { left: 0; transform: none; }
-.bar-ticks span:nth-child(2) { left: 25%; }
-.bar-ticks span:nth-child(3) { left: 50%; }
-.bar-ticks span:nth-child(4) { left: 75%; }
-.bar-ticks span:nth-child(5) { left: 100%; transform: translateX(-100%); }
+.cluster.is-worst .cluster-pct { color: var(--accent); }
+.cluster-name { font-size: var(--fs-h3); font-weight: var(--fw-title); line-height: 1.2; align-self: end; }
+.cluster-sub { font-size: var(--fs-label); color: var(--muted); }
+.dots { width: 100%; height: auto; display: block; }
+.dots .d-right { fill: var(--dot-right); }
+.dots .d-wrong { fill: var(--accent); }
+.dotfield.is-settling circle { animation: dot-settle 420ms var(--ease-out) backwards; }
+@keyframes dot-settle { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .dotfield.is-settling circle { animation: none; } }
+@media (max-width: 720px) { .dotfield { grid-template-columns: 1fr; gap: var(--s-6); } }
 .run-page .source { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.run-page .source a { color: var(--fail-4); text-decoration: underline; text-underline-offset: 3px; }
+.run-page .source a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .run-page .source a:hover { color: var(--fail-5); }
 
 /* ---------- buttons ---------- */

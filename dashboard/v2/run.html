@@ -25,17 +25,18 @@
       <h1 id="finding" class="finding">Who does your AI app fail?</h1>
       <p class="what" id="what">We send synthetic people, matched to each country's census, to ask your AI assistant real questions in their own language, then show who it fails.</p>
 
-      <figure class="hero-fig" id="hero-fig" hidden>
-        <figcaption class="fig-cap">Wrong or incomplete answers in our baseline test, by language</figcaption>
-        <div id="hero-bars" class="bars"></div>
-        <p class="source" id="hero-source"></p>
-      </figure>
-
       <div class="actions" id="opening-actions">
         <button type="button" id="live-btn" class="btn-primary btn-lg">Run it live</button>
         <button type="button" id="custom-btn" class="btn-secondary btn-lg" aria-expanded="false" aria-controls="builder">Audit your own assistant</button>
         <p id="open-error" class="field-error" role="alert" hidden></p>
       </div>
+
+      <figure class="hero-fig" id="hero-fig" hidden>
+        <div id="hero-dots" class="dotfield"></div>
+        <figcaption class="source" id="hero-source"></figcaption>
+      </figure>
+
+
     </section>
 
     <!-- CUSTOM BUILDER -->

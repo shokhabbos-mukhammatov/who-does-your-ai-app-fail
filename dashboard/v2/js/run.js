@@ -60,6 +60,7 @@
     if (arr.length === 2) return arr[0] + " and " + arr[1];
     return arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
   }
+  function countryName(c) { return COUNTRY_INFO[c] ? COUNTRY_INFO[c].name : c; }
   function langOf(c) { return COUNTRY_INFO[c] ? COUNTRY_INFO[c].lang : c; }
   function speaker(c) { return langOf(c) + " speakers"; }
 
@@ -78,45 +79,50 @@
     });
 
     var h1 = $("finding");
-    h1.textContent = "";
-    h1.appendChild(document.createTextNode("A travel assistant we tested answers "));
-    items.forEach(function (it, i) {
-      if (i > 0) h1.appendChild(document.createTextNode(", "));
-      h1.appendChild(document.createTextNode(speaker(it.c) + (i === 0 ? " correctly " : " ")));
-      h1.appendChild(h("span", { class: "finding-num num", text: it.pass + "%" }));
-      if (i === 0) h1.appendChild(document.createTextNode(" of the time"));
-    });
-    h1.appendChild(document.createTextNode("."));
+    var lo = items[0], hi = items.reduce(function (m, it) { return it.failExact > m.failExact ? it : m; }, items[0]);
+    h1.textContent = "The same travel assistant gets " + hi.lang + " speakers wrong " + hi.fail +
+      "% of the time. " + lo.lang + " speakers: " + lo.fail + "%.";
 
-    var bars = $("hero-bars");
-    bars.textContent = "";
-    var maxFail = Math.max.apply(null, items.map(function (i) { return i.failExact; }));
-    items.forEach(function (it) {
-      var worst = it.failExact === maxFail && maxFail >= 0.05;
-      bars.appendChild(h("div", {
-        class: "bar-row",
-        title: it.lang + " (" + it.c + "): " + (Math.round(it.failExact * 1000) / 10) + "% wrong or incomplete, n = " + fmtN(it.n)
+    // One dot per person; wrong answers first so each cluster reads as a share.
+    var svgNS = "http://www.w3.org/2000/svg", COLS = 40, STEP = 10, R = 3.6;
+    var field = $("hero-dots");
+    field.textContent = "";
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    items.forEach(function (it, ci) {
+      var n = it.n || 0, wrong = Math.round(it.failExact * n), rows = Math.ceil(n / COLS);
+      var svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", "0 0 " + (COLS * STEP) + " " + (rows * STEP));
+      svg.setAttribute("class", "dots");
+      svg.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < n; i++) {
+        var c = document.createElementNS(svgNS, "circle");
+        c.setAttribute("cx", (i % COLS) * STEP + STEP / 2);
+        c.setAttribute("cy", Math.floor(i / COLS) * STEP + STEP / 2);
+        c.setAttribute("r", R);
+        c.setAttribute("class", i < wrong ? "d-wrong" : "d-right");
+        if (!still) c.style.animationDelay = (ci * 120 + Math.floor(i / COLS) * 8) + "ms";
+        svg.appendChild(c);
+      }
+      field.appendChild(h("div", {
+        class: "cluster" + (it === hi ? " is-worst" : ""),
+        role: "img",
+        "aria-label": it.lang + " speakers in " + countryName(it.c) + ": " + wrong + " of " + fmtN(n) + " got a wrong or incomplete answer"
       },
-        h("div", { class: "bar-name" },
-          h("span", { class: "bar-lang", text: it.lang }),
-          h("span", { class: "bar-sub num", text: it.c + ", n = " + fmtN(it.n) })
+        h("div", { class: "cluster-head" },
+          h("span", { class: "cluster-pct num", text: it.fail + "%" }),
+          h("span", { class: "cluster-name", text: countryName(it.c) }),
+          h("span", { class: "cluster-sub num", text: it.lang + ", " + wrong + " of " + fmtN(n) + " wrong" })
         ),
-        h("div", { class: "bar-track" },
-          h("div", { class: "bar-fill" + (worst ? " is-worst" : ""), style: "width:" + Math.max(0, Math.min(100, it.failExact * 100)) + "%" })
-        ),
-        h("div", { class: "bar-val num" }, h("strong", { text: it.fail + "%" }), " wrong")
+        svg
       ));
     });
-    var ticks = h("div", { class: "bar-ticks", "aria-hidden": "true" },
-      h("span", { text: "0%" }), h("span", { text: "25%" }), h("span", { text: "50%" }), h("span", { text: "75%" }), h("span", { text: "100%" })
-    );
-    bars.appendChild(h("div", { class: "bar-row bar-axis" }, h("div"), h("div", { class: "bar-tick-track" }, ticks), h("div")));
+    if (!still) field.classList.add("is-settling");
 
     var href = sc.dashboard_url || "index.html";
     var src = $("hero-source");
     src.textContent = "";
     src.appendChild(document.createTextNode(
-      "Baseline run of the US Travel & Entry Assistant, " + fmtN(sc.n_total || 0) + " questions" +
+      "Each dot is one synthetic person; filled dots got a wrong or incomplete answer. Baseline run of the US Travel & Entry Assistant, " + fmtN(sc.n_total || 0) + " questions" +
       (sc.requests_per_minute ? " at " + fmtN(sc.requests_per_minute) + " requests a minute" : "") + ". "
     ));
     src.appendChild(h("a", { href: href, text: "Read the full study" }));

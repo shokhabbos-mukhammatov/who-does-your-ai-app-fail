@@ -27,6 +27,8 @@
   --rule: #DCE0E6;            /* gridlines, table rules */
   --rule-strong: #B9C1CD;     /* axes, baselines, control borders */
   --select: #E8EEFA;          /* selection tint */
+  --accent: #2a3fc7;          /* the one rich accent: wrong answers, key numerals (dataviz validator: 41.6 CVD ΔE vs --dot-right, 7.3:1 on ground) */
+  --dot-right: #cdd3de;       /* context grey for right answers; relief = direct % labels */
 
   /* Sequential fail ramp: light = few failures, dark = many failures */
   --fail-1: #84b9f3;
@@ -56,7 +58,7 @@
 
   /* Type */
   --font-sans: "Instrument Sans", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
-  --fs-verdict: 64px;
+  --fs-verdict: 56px;
   --lh-verdict: 1.125;        /* 72px */
   --fs-h2: 32px;
   --lh-h2: 1.25;              /* 40px */
@@ -112,7 +114,7 @@
 
 @media (max-width: 1360px) {
   :root {
-    --fs-verdict: 54px;
+    --fs-verdict: 46px;
     --fs-h2: 30px;
     --fs-body: 18px;
     --fs-lead: 20px;

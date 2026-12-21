@@ -110,12 +110,11 @@ a:hover { color: var(--fail-5); }
   border-radius: 3px;
 }
 .verdict-group, .verdict-num {
-  color: var(--fail-ink);
   font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
   text-decoration: underline;
   text-decoration-thickness: 2px;
-  text-decoration-color: rgba(14, 61, 126, 0.3);
+  text-decoration-color: transparent;
   text-underline-offset: 0.12em;
   text-decoration-skip-ink: none;
 }
@@ -123,8 +122,9 @@ a:hover { color: var(--fail-5); }
 .verdict-link:hover .verdict-num,
 .verdict-link:focus-visible .verdict-group,
 .verdict-link:focus-visible .verdict-num {
-  text-decoration-color: var(--fail-ink);
+  text-decoration-color: currentColor;
 }
+.verdict-num { color: var(--accent); }
 .verdict-against { font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; }
 .verdict-sub {
   margin-top: var(--s-4);
