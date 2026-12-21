@@ -144,7 +144,7 @@ def _showcase():
     def totals(d):
         return {g["country"]: g for g in d["groups"] if g.get("age_band") is None and g.get("education") is None}
     base, fix = totals(docs[0]), totals(docs[1])
-    langs = {"US": "English", "DE": "German", "KR": "Korean"}
+    langs = {"US": "English", "DE": "German", "KR": "Korean", "JP": "Japanese"}
     countries = {c: {"lang": langs.get(c, c), "fail_baseline": round(1 - g["pass_rate"], 3),
                      "fail_fixed": round(1 - fix[c]["pass_rate"], 3) if c in fix else None, "n": g["n"]}
                  for c, g in base.items()}
@@ -207,7 +207,7 @@ def _start_job(run_id, cfg):
 
 def _defaults():
     qs = json.loads((ROOT / "app" / "questions.json").read_text(encoding="utf-8"))
-    return {"countries": ["US", "DE", "KR"], "max_n": SETTINGS["max_n"], "questions": qs,
+    return {"countries": ["US", "DE", "KR", "JP"], "max_n": SETTINGS["max_n"], "questions": qs,
             "demo_modes": ["baseline", "broken", "fixed"],
             "access_code_required": bool(SETTINGS["access_code"])}
 

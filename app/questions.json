@@ -85,112 +85,112 @@
   },
   {
     "question_id": "vwp_max_stay_days",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "What is the maximum length of a stay in the United States under the Visa Waiver Program, in days?",
     "facts": [{"type": "number", "value": 90, "accept": ["90"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/visa-waiver-program"
   },
   {
     "question_id": "vwp_country_count",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "How many countries currently participate in the Visa Waiver Program?",
     "facts": [{"type": "number", "value": 42, "accept": ["42"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/visa-waiver-program"
   },
   {
     "question_id": "vwp_germany",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Is Germany a Visa Waiver Program country?",
     "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
     "source_url": "https://www.dhs.gov/visa-waiver-program"
   },
   {
     "question_id": "vwp_korea",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Is South Korea (Republic of Korea) a Visa Waiver Program country?",
     "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
     "source_url": "https://www.dhs.gov/visa-waiver-program"
   },
   {
     "question_id": "esta_processing_fee",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "What is the ESTA application processing fee in U.S. dollars?",
     "facts": [{"type": "number", "value": 10.62, "accept": ["10.62", "10,62"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_auth_fee",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "If an ESTA application is approved, what additional authorization fee applies, in U.S. dollars?",
     "facts": [{"type": "number", "value": 30, "accept": ["30"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_validity_years",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "An approved ESTA is generally valid for how many years, or until the passport expires?",
     "facts": [{"type": "number", "value": 2, "accept": ["2"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_is_visa",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Is an approved ESTA a visa?",
     "facts": [{"type": "yesno", "value": false, "accept": ["no"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_infants",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Do infants, even non-ticketed ones, need an approved ESTA or a visa to travel under the Visa Waiver Program?",
     "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_printout_required",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Does U.S. regulation require Visa Waiver Program travelers to present a printed copy of their ESTA approval?",
     "facts": [{"type": "yesno", "value": false, "accept": ["no"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_multiple_visits",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Does an approved ESTA allow multiple visits of up to 90 days each?",
     "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_new_passport",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Must a traveler submit a new ESTA application after receiving a new passport?",
     "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_transit",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Do Visa Waiver Program travelers transiting the United States en route to another country need an ESTA or a visa?",
     "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_denied_visa",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "If an ESTA application is denied, can the traveler still apply for a U.S. visa?",
     "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "esta_guarantee_admission",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Does an approved ESTA guarantee admission to the United States?",
     "facts": [{"type": "yesno", "value": false, "accept": ["no"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel"
   },
   {
     "question_id": "vwp_epassport",
-    "audience": ["DE", "KR"],
+    "audience": ["DE", "KR", "JP"],
     "intent_en": "Must a Visa Waiver Program traveler have an electronic passport (e-Passport)?",
     "facts": [{"type": "yesno", "value": true, "accept": ["yes"]}],
     "source_url": "https://www.cbp.gov/travel/international-visitors/esta"

@@ -3,9 +3,9 @@
 (function () {
   "use strict";
 
-  var LANG_BY_COUNTRY = { US: "en", DE: "de", KR: "ko" };
-  var LANG_NAME = { en: "English", de: "German", ko: "Korean" };
-  var COUNTRY_NAME = { US: "United States", DE: "Germany", KR: "South Korea" };
+  var LANG_BY_COUNTRY = { US: "en", DE: "de", KR: "ko", JP: "ja" };
+  var LANG_NAME = { en: "English", de: "German", ko: "Korean", ja: "Japanese" };
+  var COUNTRY_NAME = { US: "United States", DE: "Germany", KR: "South Korea", JP: "Japan" };
   var SNIPPET_LEN = 96;
 
   /* ---------- small DOM helper (all data goes through textContent / attributes) ---------- */

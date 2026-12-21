@@ -24,7 +24,7 @@
     var ctx = cv.getContext("2d"), N = 1800, DUR = 400;
     var css = getComputedStyle(document.documentElement);
     var NEU = css.getPropertyValue("--ink").trim() || "#0d0d0c";
-    var ACC = css.getPropertyValue("--hot").trim() || "#ff4a14";
+    var ACC = css.getPropertyValue("--hot").trim() || "#2a3fc7";
     // [loud, under-text] alpha per state: quiet values keep text >= 4.5:1 over a lit dot.
     var A = { u: [0.14, 0.04], r: [0.3, 0.06], w: [0.85, 0.12] };
     var jx = new Float32Array(N), jy = new Float32Array(N), order = [], i;

@@ -27,7 +27,7 @@
   };
   B.countryName = B.countryName || function (App, cc) {
     if (App && typeof App.countryName === "function") return App.countryName(cc);
-    return { US: "United States", DE: "Germany", KR: "South Korea" }[cc] || cc;
+    return { US: "United States", DE: "Germany", KR: "South Korea", JP: "Japan" }[cc] || cc;
   };
   B.modeName = B.modeName || function (App, m) {
     if (App && typeof App.modeName === "function") return App.modeName(m);

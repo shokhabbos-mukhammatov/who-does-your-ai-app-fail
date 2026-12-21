@@ -8,9 +8,9 @@
   var listeners = {};
   var state = { mode: "baseline", rowDim: "age_band", selected: null };
 
-  var COUNTRY_ADJ = { US: "American", DE: "German", KR: "Korean" };
-  var COUNTRY_NAME = { US: "United States", DE: "Germany", KR: "South Korea" };
-  var COUNTRY_SPEAKER = { US: "English speakers (US)", DE: "German speakers", KR: "Korean speakers" };
+  var COUNTRY_ADJ = { US: "American", DE: "German", KR: "Korean", JP: "Japanese" };
+  var COUNTRY_NAME = { US: "United States", DE: "Germany", KR: "South Korea", JP: "Japan" };
+  var COUNTRY_SPEAKER = { US: "English speakers (US)", DE: "German speakers", KR: "Korean speakers", JP: "Japanese speakers" };
   var TOTAL_KEY = "__total__";
   var AGE_ORDER = ["18-29", "30-44", "45-59", "60+"];
   var EDU_ORDER = ["No degree", "High school", "Some college", "Bachelor's", "Graduate"];
@@ -86,7 +86,7 @@
   function countryRank(gs) {
     var seen = [];
     gs.forEach(function (g) { if (seen.indexOf(g.country) < 0) seen.push(g.country); });
-    ["US", "DE", "KR"].forEach(function (c) { if (seen.indexOf(c) < 0) seen.push(c); });
+    ["US", "DE", "KR", "JP"].forEach(function (c) { if (seen.indexOf(c) < 0) seen.push(c); });
     return seen;
   }
 

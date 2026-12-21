@@ -372,7 +372,7 @@ body.dv { background: var(--ground); color: var(--ink); }
 .run-page .hero-fig.dv-panel { border: 2px solid var(--ink); }
 @media (max-width: 720px) { .dv .hx-track { display: none; } }
 
-.finding-num { font-family: "Inter", ui-sans-serif, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.04em; color: #d23a06; }
+.finding-num { font-family: "Inter", ui-sans-serif, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.04em; color: var(--accent); }
 
 /* ---------- fit pass: each section fits one 1440x900 / 1280x800 viewport ---------- */
 .run-page { max-width: calc(1200px + 2 * var(--gutter)); }
@@ -459,3 +459,15 @@ body.dv { background: var(--ground); color: var(--ink); }
   .cx-q { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cx-body > * { animation: none; } }
+
+/* Ask: country chips (Japan added) */
+.ask-row .ask-countries { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-countries .pick { position: relative; display: inline-flex; cursor: pointer; }
+.ask-countries .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ask-countries .pick-ui { display: inline-flex; align-items: center; gap: 6px; border: 2px solid #0d0d0c; background: #fbfaf6; color: #0d0d0c; padding: 6px 10px; font-size: 13px; line-height: 1; }
+.ask-countries .pick-check { visibility: hidden; font-weight: 700; }
+.ask-countries .pick-lang { color: #4f4c45; }
+.ask-countries .pick input:checked + .pick-ui { background: #0d0d0c; color: #fbfaf6; }
+.ask-countries .pick input:checked + .pick-ui .pick-lang { color: #cfc9bc; }
+.ask-countries .pick input:checked + .pick-ui .pick-check { visibility: visible; }
+.ask-countries .pick input:focus-visible + .pick-ui { outline: 2px solid var(--accent); outline-offset: 2px; }

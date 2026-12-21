@@ -29,7 +29,7 @@ if str(ROOT) not in sys.path:
 from common.llm import DEFAULT_MODEL, chat, chat_many  # noqa: E402
 import common.llm as _llm  # noqa: E402
 
-COUNTRIES = ["US", "DE", "KR"]
+COUNTRIES = ["US", "DE", "KR", "JP"]
 DEMO_MODES = ["baseline", "broken", "fixed"]
 MAX_SYSTEM_PROMPT = 4000
 MAX_QUESTIONS = 40
@@ -248,9 +248,15 @@ def generate_requests(country, n, seed, questions):
              "question_id": q["question_id"], "text": t} for (p, q), t in zip(pairs, texts)]
 
 
+def _needs_generation(cfg):
+    # A country with no stored requests (e.g. newly added JP) is generated fresh.
+    return (cfg["questions"] is not None or cfg["fresh_requests"]
+            or any(not (ROOT / "personas" / "out" / f"requests_{c}.jsonl").exists() for c in cfg["countries"]))
+
+
 def build_rows(cfg, questions, progress, base_done, total):
     n, seed, countries = cfg["n_per_country"], cfg["seed"], cfg["countries"]
-    generate = cfg["questions"] is not None or cfg["fresh_requests"]
+    generate = _needs_generation(cfg)
     rows = []
     for c in countries:
         pers = {p["pid"]: p for p in _personas(c)}
@@ -476,7 +482,7 @@ def run_audit_job(config, progress_cb, run_dir=None, server_port=None):
 
     n, countries = cfg["n_per_country"], cfg["countries"]
     n_rows = n * len(countries)
-    generate = cfg["questions"] is not None or cfg["fresh_requests"]
+    generate = _needs_generation(cfg)
     has_b = cfg["target_b"] is not None
     total = n_rows * ((1 if generate else 0) + 1 + (1 if has_b else 0))
 

@@ -89,7 +89,7 @@ Models: `deepseek-v4p1-flash-1214-ultrafast` via the Fireworks OpenAI-compatible
 ## Credits and data
 
 - Landing page visual style (paper palette, pixel display type, grid and grain texture, bordered panels) adapted from the Deja View landing page, https://github.com/vincivv/deja-view.
-- **NVIDIA Nemotron-Personas** USA / Germany / Korea, CC BY 4.0.
+- **NVIDIA Nemotron-Personas** USA / Germany / Korea / Japan, CC BY 4.0. Japan is available in "Ask your own question" runs; the 1,800-person study covers US, Germany and Korea.
 - **allenai/WildChat-1M**, ODC-BY.
 - **US federal web pages** (usa.gov, cbp.gov, dhs.gov), public domain.
 - **Design guidance:** [taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT); Instrument Sans (OFL).

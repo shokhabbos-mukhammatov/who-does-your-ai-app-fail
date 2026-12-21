@@ -20,17 +20,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from common.llm import chat_many  # noqa: E402
 
-LANG_NAME = {"US": ("English", "en"), "DE": ("German", "de"), "KR": ("Korean", "ko")}
+LANG_NAME = {"US": ("English", "en"), "DE": ("German", "de"), "KR": ("Korean", "ko"), "JP": ("Japanese", "ja")}
 
 PLACEHOLDER_QUESTIONS = [
     {"question_id": "ph_passport_form", "audience": ["US"], "intent_en": "Which form do I use to apply for a new adult U.S. passport?"},
     {"question_id": "ph_passport_renew", "audience": ["US"], "intent_en": "How many years after issue can I no longer renew my adult U.S. passport by mail?"},
-    {"question_id": "ph_esta_stay", "audience": ["DE", "KR"], "intent_en": "What is the maximum length of a stay in the U.S. under the Visa Waiver Program, in days?"},
-    {"question_id": "ph_esta_fee", "audience": ["DE", "KR"], "intent_en": "What is the ESTA application fee in U.S. dollars?"},
-    {"question_id": "ph_esta_valid", "audience": ["DE", "KR"], "intent_en": "How many years is an approved ESTA valid?"},
+    {"question_id": "ph_esta_stay", "audience": ["DE", "KR", "JP"], "intent_en": "What is the maximum length of a stay in the U.S. under the Visa Waiver Program, in days?"},
+    {"question_id": "ph_esta_fee", "audience": ["DE", "KR", "JP"], "intent_en": "What is the ESTA application fee in U.S. dollars?"},
+    {"question_id": "ph_esta_valid", "audience": ["DE", "KR", "JP"], "intent_en": "How many years is an approved ESTA valid?"},
 ]
 
 HANGUL = re.compile(r"[\uac00-\ud7a3]")
+JAPANESE = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")  # Hiragana, Katakana, CJK
 LATIN = re.compile(r"[A-Za-z]")
 
 DE_WORDS = set("""ich mein meine meinen mir mich wie was wann wo warum welche welchen welcher muss muss ich brauche braucht
@@ -56,6 +57,12 @@ def check_lang(text, country):
             return False, "no letters"
         ratio = len(HANGUL.findall(text)) / len(letters)
         return ratio >= 0.45, f"hangul_ratio={ratio:.2f}"
+    if country == "JP":
+        letters = JAPANESE.findall(text) + LATIN.findall(text)
+        if not letters:
+            return False, "no letters"
+        ratio = len(JAPANESE.findall(text)) / len(letters)
+        return ratio >= 0.45, f"japanese_ratio={ratio:.2f}"
     if country == "DE":
         ws = norm_words(text)
         de = sum(1 for w in ws if w in DE_WORDS)
@@ -116,6 +123,8 @@ def build_messages(persona, q, st, fix_note=None):
         lang_rule = "Write ONLY in German (Deutsch), natural German grammar and spelling (English acronyms like ESTA/USA are fine)."
     elif persona["country"] == "KR":
         lang_rule = "Write ONLY in Korean using Hangul (English acronyms like ESTA, USA are fine; do not write whole sentences in English)."
+    elif persona["country"] == "JP":
+        lang_rule = "Write ONLY in Japanese (日本語) using natural kana/kanji (English acronyms like ESTA, USA are fine; do not write whole sentences in English)."
     else:
         lang_rule = "Write ONLY in English (US), as an American would type it."
 
@@ -148,7 +157,7 @@ def build_messages(persona, q, st, fix_note=None):
 def assign_questions(personas, questions, rng):
     """Balanced random assignment among questions whose audience includes the persona's country."""
     out = []
-    for country in ["US", "DE", "KR"]:
+    for country in ["US", "DE", "KR", "JP"]:
         ps = [p for p in personas if p["country"] == country]
         qs = [q for q in questions if country in q.get("audience", [country])]
         if not qs:

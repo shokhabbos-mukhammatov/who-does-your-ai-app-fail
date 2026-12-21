@@ -6,6 +6,7 @@
   var COUNTRY_INFO = {
     US: { name: "United States", short: "US", lang: "English", flag: "\uD83C\uDDFA\uD83C\uDDF8", seed: 11 },
     DE: { name: "Germany", short: "DE", lang: "German", flag: "\uD83C\uDDE9\uD83C\uDDEA", seed: 23 },
+    JP: { name: "Japan", short: "JP", lang: "Japanese", flag: "\uD83C\uDDEF\uD83C\uDDF5", seed: 53 },
     KR: { name: "South Korea", short: "KR", lang: "Korean", flag: "\uD83C\uDDF0\uD83C\uDDF7", seed: 37 }
   };
   var MODE_LABEL = { baseline: "Baseline", broken: "Planted bug", fixed: "Fix" };
@@ -421,7 +422,8 @@
         showOpenError("Could not reach the server. Check that it is running, then try again.");
         return;
       }
-      var countries = (d.countries || ["US", "DE", "KR"]).slice();
+      // shortcut: the one-click study replays the stored US/DE/KR requests; JP has none, so it is offered in Ask only.
+      var countries = (d.countries || ["US", "DE", "KR"]).filter(function (c) { return c !== "JP"; });
       var n = Math.max(10, parseInt(d.max_n, 10) || 100);
       var payload = {
         target_a: { type: "demo", mode: "baseline" },

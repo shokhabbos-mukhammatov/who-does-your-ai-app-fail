@@ -1,8 +1,8 @@
-"""Sample census-grounded personas from NVIDIA Nemotron-Personas (US/DE/KR).
+"""Sample census-grounded personas from NVIDIA Nemotron-Personas (US/DE/KR/JP).
 
 Usage: python personas/sample.py [--n 600] [--seed 42]
 Reads one cached parquet shard per country in personas/cache/ (download with
-`python personas/sample.py --download`), writes personas/out/{US,DE,KR}.jsonl.
+`python personas/sample.py --download`), writes personas/out/{US,DE,KR,JP}.jsonl.
 
 The Nemotron datasets are census-calibrated, so a uniform random sample of
 adults is self-weighting (no reweighting needed). US rows under 18 are dropped.
@@ -22,8 +22,9 @@ SOURCES = {
     "US": ("nvidia/Nemotron-Personas-USA", "data/train-00000-of-00011.parquet"),
     "DE": ("nvidia/Nemotron-Personas-Germany", "data/train-00000-of-00010.parquet"),
     "KR": ("nvidia/Nemotron-Personas-Korea", "data/train-00000-of-00009.parquet"),
+    "JP": ("nvidia/Nemotron-Personas-Japan", "data/train-00000-of-00008.parquet"),
 }
-LANG = {"US": "en", "DE": "de", "KR": "ko"}
+LANG = {"US": "en", "DE": "de", "KR": "ko", "JP": "ja"}
 
 EDU_MAP = {
     # US
@@ -47,9 +48,23 @@ EDU_MAP = {
     "초등학교": "Elementary school",
     "대학원": "Graduate school",
     "무학": "No schooling",
+    # JP
+    "中学卒": "Middle school",
+    "高校卒": "High school",
+    "短大卒": "Junior college",
+    "高専卒": "Technical college",
+    "大学卒 文系": "Bachelor's (humanities)",
+    "大学卒 理系": "Bachelor's (science)",
+    "大学院卒 文系": "Graduate (humanities)",
+    "大学院卒 理系": "Graduate (science)",
+    "大学 文系": "University student",
+    "大学 理系": "University student",
+    "大学院 文系": "Graduate student",
+    "大学院 理系": "Graduate student",
 }
-SEX_MAP = {"Female": "female", "Male": "male", "Weiblich": "female", "Männlich": "male", "여자": "female", "남자": "male"}
-REGION_COL = {"US": "state", "DE": "bundesland", "KR": "province"}
+SEX_MAP = {"Female": "female", "Male": "male", "Weiblich": "female", "Männlich": "male", "여자": "female", "남자": "male",
+           "女": "female", "男": "male", "女性": "female", "男性": "male"}
+REGION_COL = {"US": "state", "DE": "bundesland", "KR": "province", "JP": "prefecture"}
 
 
 def age_band(a):
@@ -109,7 +124,7 @@ def main():
         download()
         return
     os.makedirs(OUT, exist_ok=True)
-    for c in ["US", "DE", "KR"]:
+    for c in SOURCES:
         df = load_country(c)
         rows = build(c, df, a.n, a.seed)
         path = os.path.join(OUT, f"{c}.jsonl")

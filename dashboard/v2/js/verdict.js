@@ -359,7 +359,7 @@
       });
       return out;
     }
-    var cOrder = ["US", "DE", "KR"].filter(function (c) { return people[c]; });
+    var cOrder = ["US", "DE", "KR", "JP"].filter(function (c) { return people[c]; });
     order.forEach(function (c) { if (cOrder.indexOf(c) < 0) cOrder.push(c); });
     cOrder.forEach(function (country) {
       var pids = people[country];
@@ -539,7 +539,7 @@
     );
 
     var creditsP = h("p", {},
-      "Personas: NVIDIA Nemotron-Personas (United States, Germany, South Korea), CC BY 4.0. ",
+      "Personas: NVIDIA Nemotron-Personas (United States, Germany, South Korea, Japan), CC BY 4.0. ",
       "Real-user comparison: allenai WildChat-1M, ODC-BY. ",
       "Facts: US federal public-domain pages"
     );

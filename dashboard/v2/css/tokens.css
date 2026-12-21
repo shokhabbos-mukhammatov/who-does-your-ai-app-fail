@@ -27,16 +27,16 @@
   --rule: #cfc9bc;            /* gridlines, table rules */
   --rule-strong: #8c887e;     /* axes, baselines, control borders */
   --select: #ebe7dd;          /* selection tint */
-  --accent: #d23a06; --hot: #ff4a14; --lime: #c6f432;          /* the one rich accent: wrong answers, key numerals (dataviz validator: 41.6 CVD ΔE vs --dot-right, 7.3:1 on ground) */
+  --accent: #2a3fc7; --hot: #2a3fc7; --lime: #c6f432;          /* the one rich accent: wrong answers, key numerals (dataviz validator: 41.6 CVD ΔE vs --dot-right, 7.3:1 on ground) */
   --dot-right: #4f4c45;       /* context grey for right answers; relief = direct % labels */
 
   /* Sequential fail ramp: light = few failures, dark = many failures */
-  --fail-1: #8c887e;
-  --fail-2: #ff9a70;
-  --fail-3: #ff4a14;
-  --fail-4: #d23a06;
-  --fail-5: #a82d04;
-  --fail-ink: #a82d04;        /* darkest fail-ramp ink: verdict emphasis */
+  --fail-1: #84b9f3;
+  --fail-2: #519ced;
+  --fail-3: #257de0;
+  --fail-4: #1757ac;
+  --fail-5: #0e3d7e;
+  --fail-ink: #0e3d7e;        /* darkest fail-ramp ink: verdict emphasis */
   --fail-on-light: #17203A;   /* label inside fail-1 / fail-2 (7.8:1, 5.6:1) */
   --fail-on-dark: #FFFFFF;    /* label inside fail-3 / fail-4 / fail-5 (4.1:1, 7.0:1, 10.6:1) */
   --fail-0: #FFFFFF;          /* zero failures: empty cell, distinct from missing (hatched grey) */
@@ -54,7 +54,7 @@
   --status-serious: #f18a59;
   --status-critical: #dc3c3d;
   --status-good-text: #237a1c; /* success text, 6.7:1 on white */
-  --status-bad-text: #d23a06;  /* failure text, 7.0:1 on white */
+  --status-bad-text: #a82424;  /* failure text, 7.0:1 on white */
 
   /* Type */
   --font-sans: "Inter", "Instrument Sans", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
