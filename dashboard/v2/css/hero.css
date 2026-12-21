@@ -85,3 +85,94 @@
   .ba-row .ba-track { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .hx-track .tok { transition: none; } }
+
+/* ---------- impeccable pass: scale contrast, full-bleed bands, asymmetric sections ---------- */
+/* Full-bleed band without extra markup: the shadow paints the band, clip-path trims it vertically. */
+.run-page .hero-fig, .st-sec.is-band, .st-cta {
+  box-shadow: 0 0 0 100vmax var(--band, var(--surface));
+  clip-path: inset(0 -100vmax);
+  background: var(--band, var(--surface));
+}
+.run-page .finding {
+  font-size: clamp(40px, 4.6vw, 84px); line-height: 1.02; font-weight: 560;
+  letter-spacing: -0.035em; max-width: 20ch;
+}
+.run-page .what { font-size: clamp(17px, 1.25vw, 21px); line-height: 1.5; max-width: 52ch; margin-top: var(--s-5); }
+.run-page .opening .actions { margin-top: var(--s-6); }
+.run-page .hero-fig { margin-top: var(--s-7); padding: var(--s-6) 0 var(--s-6); border-bottom: 1px solid var(--rule); }
+.run-page .cluster-pct { font-size: clamp(56px, 6vw, 112px); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+
+/* Buttons: eased hover, a 1px press, a visible ring. */
+.btn-primary, .btn-secondary { transition: background 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out); }
+.btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled) { transform: translateY(1px); }
+.btn-primary:focus-visible, .btn-secondary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.btn-secondary:hover { border-color: var(--ink); background: var(--surface); }
+
+/* Section heads sit in a left column; the content takes the wide right column. */
+.story { margin-top: 0; }
+.st-sec, .ask { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--s-8); align-items: start; }
+.st-sec > *, .ask > * { grid-column: 2; }
+.st-sec > .st-title, .st-sec > .st-lede, .ask > .ask-intro { grid-column: 1; }
+.st-sec > .st-title { grid-row: 1; }
+.st-sec > .st-lede { grid-row: 2; }
+.st-sec > .hw-steps, .st-sec > .tr-row, .st-sec > .res-grid { grid-row: 1 / span 3; margin-top: 0; }
+.st-sec > .st-link, .st-sec > .source { grid-column: 2; }
+.st-sec { padding: var(--s-9) 0; margin-top: 0; border-top: 0; }
+.st-sec + .st-sec:not(.is-band):not(.st-cta) { border-top: 1px solid var(--rule); }
+.st-title { font-size: clamp(30px, 2.5vw, 44px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 560; text-wrap: balance; }
+.st-lede { margin-top: var(--s-3); font-size: var(--fs-small); line-height: var(--lh-small); max-width: 34ch; }
+
+.ask { max-width: none; margin-top: 0; padding: var(--s-9) 0; border-top: 0; }
+.ask-intro { position: sticky; top: calc(var(--topbar-h) + var(--s-5)); }
+.ask-form { margin-top: 0; max-width: 680px; }
+
+/* How it works: big step numerals in the accent, a hairline above each step. */
+.hw-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); row-gap: var(--s-8); }
+.hw-step { padding-top: var(--s-4); border-top: 2px solid var(--ink); }
+.hw-n { font-size: 44px; line-height: 1; font-weight: 560; letter-spacing: -0.03em; color: var(--accent); }
+.hw-h { margin-top: var(--s-3); font-size: 20px; }
+.hw-t { font-size: var(--fs-small); line-height: var(--lh-small); }
+.hw-vis { border-top: 0; padding-top: 0; }
+.hw-bar { height: 12px; }
+.hw-big { font-size: 22px; letter-spacing: -0.01em; }
+
+/* Trust: its own white band, numerals at display size. */
+.tr-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.tr-item { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: var(--s-6); align-items: baseline; padding: var(--s-5) 0; border-top: 1px solid var(--rule); }
+.tr-item:first-child { border-top: 0; padding-top: 0; }
+.tr-item .tr-num { grid-row: span 2; white-space: nowrap; font-size: clamp(34px, 3.2vw, 60px); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.tr-item .hw-h { margin-top: 0; }
+
+/* Results: before/after above, the real failure as one sunken quotation. */
+.res-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+.ba-row { font-size: var(--fs-small); grid-template-columns: 190px minmax(0, 1fr) 110px; }
+.ba-track { height: 18px; }
+.ba-line { top: 8px; height: 3px; background: var(--fail-2); }
+.ba-dot { top: 3px; width: 14px; height: 14px; margin-left: -7px; }
+.ba-val { font-size: 18px; font-weight: var(--fw-title); }
+.ex { background: var(--surface-sunken); padding: var(--s-6); border-radius: var(--radius-md); }
+.ex-text { font-size: 18px; line-height: 1.65; }
+
+/* Closing call: the one dark band. */
+.st-cta { --band: var(--ink); color: #FFFFFF; display: block; border: 0; padding: var(--s-9) 0; margin-top: var(--s-9); }
+.st-cta .st-title { color: #FFFFFF; font-size: clamp(36px, 3.6vw, 64px); max-width: 18ch; }
+.st-cta .btn-primary { background: #FFFFFF; color: var(--ink); border-color: #FFFFFF; }
+.st-cta .btn-primary:hover { background: var(--select); border-color: var(--select); color: var(--ink); }
+.st-cta .btn-secondary { background: transparent; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.6); }
+.st-cta .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); border-color: #FFFFFF; }
+.st-cta .btn-primary:focus-visible, .st-cta .btn-secondary:focus-visible { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #FFFFFF; }
+
+@media (max-width: 1000px) {
+  .st-sec, .ask { grid-template-columns: minmax(0, 1fr); }
+  .st-sec > *, .ask > *, .st-sec > .st-title, .st-sec > .st-lede, .ask > .ask-intro { grid-column: 1; grid-row: auto; }
+  .st-sec > .hw-steps, .st-sec > .tr-row, .st-sec > .res-grid, .ask-form { margin-top: var(--s-6); }
+  .ask-intro { position: static; }
+  .st-lede { max-width: 60ch; }
+}
+@media (max-width: 720px) {
+  .hw-steps { grid-template-columns: minmax(0, 1fr); }
+  .tr-item { grid-template-columns: minmax(0, 1fr); }
+  .ba-row { grid-template-columns: 1fr 100px; }
+  .st-sec, .ask { padding: var(--s-8) 0; }
+}
+@media (prefers-reduced-motion: reduce) { .btn-primary, .btn-secondary { transition: none; } .btn-primary:active, .btn-secondary:active { transform: none; } }
